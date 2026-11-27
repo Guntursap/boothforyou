@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app.dart';
+import 'core/env/app_env.dart';
+import 'data/providers/app_providers.dart';
+import 'data/services/preferences_service.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // .env opsional saat dev; default kode dipakai.
+  }
+  final env = AppEnv.fromDotEnv();
+  final prefs = await SharedPreferences.getInstance();
+  final svc = PreferencesService(prefs);
+
+  if (env.sentryDsn.isEmpty) {
+    _run(env, svc, prefs);
+  } else {
+    await SentryFlutter.init(
+      (o) {
+        o.dsn = env.sentryDsn;
+        o.tracesSampleRate = env.sentryTracesRate;
+      },
+      appRunner: () => _run(env, svc, prefs),
+    );
+  }
+}
+
+void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
+  runApp(
+    ProviderScope(
+      overrides: [
+        envProvider.overrideWithValue(env),
+        sharedPrefsProvider.overrideWithValue(prefs),
+        prefsServiceProvider.overrideWithValue(svc),
+        localeCodeProvider
+          .overrideWith(() => Seed(resolveLocale(svc.languageCode))),
+      rawLocaleProvider
+          .overrideWith(() => Seed(svc.languageCode)),
+      exportFormatProvider
+          .overrideWith(() => Seed(svc.exportFormat)),
+      exportSizeProvider
+          .overrideWith(() => Seed(svc.exportSize)),
+      themeModeProvider
+          .overrideWith(() => Seed(svc.themeMode)),
+      languageChosenProvider
+          .overrideWith(() => Seed(svc.languageChosen)),
+      onboardingDoneProvider
+          .overrideWith(() => Seed(svc.onboardingDone)),
+      ],
+      child: const BoothForYouApp(),
+    ),
+  );
+}
