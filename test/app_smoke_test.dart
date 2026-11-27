@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jembooth/app.dart';
-import 'package:jembooth/core/env/app_env.dart';
-import 'package:jembooth/data/providers/app_providers.dart';
-import 'package:jembooth/data/services/preferences_service.dart';
-import 'package:jembooth/features/onboarding/language_screen.dart';
+import 'package:boothforyou/app.dart';
+import 'package:boothforyou/core/env/app_env.dart';
+import 'package:boothforyou/data/providers/app_providers.dart';
+import 'package:boothforyou/data/services/preferences_service.dart';
+import 'package:boothforyou/features/onboarding/language_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Boot smoke: app builds to the language gate without crash.

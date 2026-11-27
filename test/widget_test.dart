@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jembooth/core/catalogue/models.dart';
-import 'package:jembooth/data/models/project.dart';
+import 'package:boothforyou/core/catalogue/models.dart';
+import 'package:boothforyou/data/models/project.dart';
 
 void main() {
   test('bundled catalogue parses: layouts, aliases, paywall split', () {

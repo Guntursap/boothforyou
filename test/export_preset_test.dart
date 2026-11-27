@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jembooth/data/models/export_preset.dart';
+import 'package:boothforyou/data/models/export_preset.dart';
 
 void main() {
   test('resolve falls back to medsos', () {

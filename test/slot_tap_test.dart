@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jembooth/core/catalogue/models.dart';
-import 'package:jembooth/widgets/template_canvas.dart';
+import 'package:boothforyou/core/catalogue/models.dart';
+import 'package:boothforyou/widgets/template_canvas.dart';
 
 /// Regression: the full-canvas visual layers (skin background, template
 /// layers, stickers) are CustomPaints that hit-test their whole bounds.
