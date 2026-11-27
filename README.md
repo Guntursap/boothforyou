@@ -1,4 +1,4 @@
-# jembooth
+# boothforyou
 
 A new Flutter project.
 

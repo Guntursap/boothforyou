@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jembooth/core/catalogue/catalogue_repository.dart';
-import 'package:jembooth/core/catalogue/models.dart';
-import 'package:jembooth/features/editor/editor_controller.dart';
+import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
+import 'package:boothforyou/core/catalogue/models.dart';
+import 'package:boothforyou/features/editor/editor_controller.dart';
 
 Catalogue _catalogue() {
   const template = LayoutTemplate(
