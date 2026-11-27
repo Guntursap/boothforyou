@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "_comment": [
+    "JemBooth skins: the decoration drawn around any layout at runtime.",
+    "",
+    "Sizes are fractions of the canvas's shorter side, so a skin reads the",
+    "same on a 600 unit strip and a 1080 unit grid. Colours are #RRGGBB or",
+    "#AARRGGBB. Stickers are drawn shapes (heart, star, sparkle, dot, flower,",
+    "cloud) or an image via \"asset\".",
+    "",
+    "plain must stay first and Free: it is what a free export falls back to",
+    "when a Pro skin is not unlocked."
+  ],
+  "skins": [
+    {
+      "id": "plain",
+      "name": "Plain",
+      "isPro": false,
+      "theme": "basic"
+    },
+    {
+      "id": "soft_dots",
+      "name": "Soft Dots",
+      "isPro": false,
+      "theme": "cute",
+      "background": "#FDEEF2",
+      "accent": "#B8456A",
+      "pattern": {
+        "kind": "dots",
+        "color": "#F6C9D6",
+        "size": 0.018,
+        "spacing": 0.055
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.012
+      },
+      "plate": {
+        "color": "#FFFFFF",
+        "radius": 0.5,
+        "padding": 0.01
+      }
+    },
+    {
+      "id": "notebook",
+      "name": "Notebook",
+      "isPro": false,
+      "theme": "basic",
+      "background": "#FBFAF5",
+      "accent": "#2F4F8F",
+      "pattern": {
+        "kind": "grid",
+        "color": "#D5E1F2",
+        "size": 0.002,
+        "spacing": 0.045
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.008,
+        "shadow": 0.01
+      }
+    },
+    {
+      "id": "seoul_pastel",
+      "name": "Seoul Pastel",
+      "isPro": true,
+      "theme": "korean",
+      "background": "#BFDDF7",
+      "accent": "#34507A",
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.012
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "heart",
+            "color": "#F4A6B8"
+          },
+          {
+            "shape": "star",
+            "color": "#FFD978"
+          },
+          {
+            "shape": "cloud",
+            "color": "#FFFFFF"
+          },
+          {
+            "shape": "sparkle",
+            "color": "#FFFFFF"
+          }
+        ],
+        "placement": "corners",
+        "density": 1.8,
+        "minSize": 0.08,
+        "maxSize": 0.17,
+        "max": 14,
+        "overlap": 0.5
+      }
+    },
+    {
+      "id": "cherry_picnic",
+      "name": "Cherry Picnic",
+      "isPro": true,
+      "theme": "cute",
+      "background": "#FFFFFF",
+      "accent": "#C8102E",
+      "pattern": {
+        "kind": "gingham",
+        "color": "#66D7263D",
+        "spacing": 0.06
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.018
+      },
+      "plate": {
+        "color": "#FFFFFF",
+        "radius": 0.5,
+        "padding": 0.012
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "heart",
+            "color": "#D7263D"
+          },
+          {
+            "shape": "flower",
+            "color": "#FFFFFF"
+          }
+        ],
+        "placement": "corners",
+        "minSize": 0.08,
+        "maxSize": 0.17,
+        "max": 14,
+        "overlap": 0.5,
+        "density": 1.8
+      }
+    },
+    {
+      "id": "film",
+      "name": "Film",
+      "isPro": true,
+      "theme": "retro",
+      "background": "#14100F",
+      "accent": "#E9E1D4",
+      "window": {
+        "color": "#E9E1D4",
+        "width": 0
+      },
+      "frame": "film"
+    },
+    {
+      "id": "y2k_sparkle",
+      "name": "Y2K Sparkle",
+      "isPro": true,
+      "theme": "y2k",
+      "background": "#E4D4F4",
+      "accent": "#7A2E8C",
+      "pattern": {
+        "kind": "checker",
+        "color": "#1AFFFFFF",
+        "spacing": 0.05
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.01
+      },
+      "plate": {
+        "color": "#F7EEFC",
+        "radius": 0.5,
+        "padding": 0.01
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "sparkle",
+            "color": "#FFFFFF"
+          },
+          {
+            "shape": "sparkle",
+            "color": "#FF7AC8"
+          },
+          {
+            "shape": "star",
+            "color": "#B98CFF"
+          },
+          {
+            "shape": "heart",
+            "color": "#FF7AC8"
+          }
+        ],
+        "placement": "corners",
+        "density": 1.8,
+        "minSize": 0.07,
+        "maxSize": 0.16,
+        "max": 16,
+        "rotation": 25,
+        "overlap": 0.5
+      }
+    },
+    {
+      "id": "midnight_stars",
+      "name": "Midnight Stars",
+      "isPro": true,
+      "theme": "night",
+      "background": "#0E0C18",
+      "accent": "#F2E6C9",
+      "window": {
+        "color": "#3A3550",
+        "width": 0.004
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "sparkle",
+            "color": "#F2D48A"
+          },
+          {
+            "shape": "star",
+            "color": "#F2D48A"
+          },
+          {
+            "shape": "dot",
+            "color": "#8C86A8"
+          }
+        ],
+        "placement": "corners",
+        "density": 2.0,
+        "minSize": 0.05,
+        "maxSize": 0.13,
+        "max": 18,
+        "rotation": 30,
+        "overlap": 0.45
+      }
+    },
+    {
+      "id": "candy_stripe",
+      "name": "Candy Stripe",
+      "isPro": true,
+      "theme": "cute",
+      "background": "#FFF6F9",
+      "accent": "#D6336C",
+      "pattern": {
+        "kind": "stripes",
+        "color": "#FFC9DA",
+        "size": 0.025,
+        "spacing": 0.05,
+        "angle": 35
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.014
+      },
+      "plate": {
+        "color": "#FFFFFF",
+        "radius": 0.5,
+        "padding": 0.01
+      }
+    },
+    {
+      "id": "confetti_party",
+      "name": "Confetti Party",
+      "isPro": true,
+      "theme": "party",
+      "background": "#FFFFFF",
+      "accent": "#C23A5E",
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "dot",
+            "color": "#FF6B8B"
+          },
+          {
+            "shape": "dot",
+            "color": "#FFC857"
+          },
+          {
+            "shape": "dot",
+            "color": "#4ECDC4"
+          },
+          {
+            "shape": "star",
+            "color": "#7B6CF6"
+          },
+          {
+            "shape": "dot",
+            "color": "#7B6CF6"
+          }
+        ],
+        "placement": "scatter",
+        "density": 2.4,
+        "minSize": 0.035,
+        "maxSize": 0.085,
+        "max": 30,
+        "rotation": 40,
+        "overlap": 0.4
+      }
+    },
+    {
+      "id": "cream_paper",
+      "name": "Cream Paper",
+      "isPro": true,
+      "theme": "classic",
+      "background": "#F4EBDD",
+      "accent": "#B3232F",
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.01,
+        "shadow": 0.014
+      }
+    },
+    {
+      "id": "mint_garden",
+      "name": "Mint Garden",
+      "isPro": true,
+      "theme": "nature",
+      "background": "#DCEFE8",
+      "accent": "#256B57",
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.01
+      },
+      "stickers": {
+        "items": [
+          {
+            "shape": "flower",
+            "color": "#FFFFFF"
+          },
+          {
+            "shape": "flower",
+            "color": "#FFD978"
+          },
+          {
+            "shape": "dot",
+            "color": "#9ED9C3"
+          }
+        ],
+        "placement": "corners",
+        "density": 1.8,
+        "minSize": 0.08,
+        "maxSize": 0.17,
+        "max": 14,
+        "overlap": 0.5
+      }
+    },
+    {
+      "id": "halloween",
+      "name": "Haunted",
+      "isPro": true,
+      "theme": "halloween",
+      "background": "#1E1433",
+      "accent": "#FF9F43",
+      "pattern": {
+        "kind": "tile",
+        "asset": "assets/templates/skins/halloween/tile.webp",
+        "spacing": 0.32
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.01
+      },
+      "plate": {
+        "color": "#2E2150",
+        "radius": 0.5,
+        "padding": 0.01
+      },
+      "stickers": {
+        "items": [
+          {
+            "asset": "assets/templates/skins/halloween/pumpkin.webp"
+          },
+          {
+            "asset": "assets/templates/skins/halloween/ghost.webp"
+          },
+          {
+            "asset": "assets/templates/skins/halloween/bat.webp"
+          },
+          {
+            "asset": "assets/templates/skins/halloween/candy.webp"
+          },
+          {
+            "asset": "assets/templates/skins/halloween/moon.webp"
+          }
+        ],
+        "placement": "corners",
+        "density": 2.0,
+        "minSize": 0.09,
+        "maxSize": 0.2,
+        "max": 14,
+        "rotation": 14,
+        "overlap": 0.5
+      }
+    },
+    {
+      "id": "kawung",
+      "name": "Kawung",
+      "isPro": true,
+      "theme": "batik",
+      "background": "#F3EBDD",
+      "accent": "#243B6B",
+      "pattern": {
+        "kind": "tile",
+        "asset": "assets/templates/skins/kawung/tile.webp",
+        "spacing": 0.3,
+        "opacity": 0.7
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.012
+      },
+      "plate": {
+        "color": "#F3EBDD",
+        "radius": 0.5,
+        "padding": 0.012
+      },
+      "stickers": {
+        "items": [
+          {
+            "asset": "assets/templates/skins/kawung/flower.webp"
+          },
+          {
+            "asset": "assets/templates/skins/kawung/leaf.webp"
+          }
+        ],
+        "placement": "corners",
+        "minSize": 0.09,
+        "maxSize": 0.19,
+        "max": 12,
+        "rotation": 10,
+        "overlap": 0.5,
+        "density": 1.8
+      }
+    },
+    {
+      "id": "mega_mendung",
+      "name": "Mega Mendung",
+      "isPro": true,
+      "theme": "batik",
+      "background": "#EEF4FA",
+      "accent": "#1F4E79",
+      "pattern": {
+        "kind": "tile",
+        "asset": "assets/templates/skins/mega_mendung/tile.webp",
+        "spacing": 0.35,
+        "opacity": 0.55
+      },
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.012
+      },
+      "plate": {
+        "color": "#FFFFFF",
+        "radius": 0.5,
+        "padding": 0.012
+      },
+      "stickers": {
+        "items": [
+          {
+            "asset": "assets/templates/skins/mega_mendung/cloud.webp"
+          },
+          {
+            "asset": "assets/templates/skins/mega_mendung/cloud_small.webp"
+          }
+        ],
+        "placement": "corners",
+        "minSize": 0.1,
+        "maxSize": 0.2,
+        "max": 12,
+        "rotation": 6,
+        "overlap": 0.5,
+        "density": 1.8
+      }
+    },
+    {
+      "id": "jack_o_lantern",
+      "name": "Jack-o'-Lantern",
+      "isPro": false,
+      "theme": "halloween",
+      "background": "#140D1F",
+      "accent": "#FF9F43",
+      "window": {
+        "color": "#FFFFFF",
+        "width": 0.01
+      },
+      "plate": {
+        "color": "#241733",
+        "radius": 0.5,
+        "padding": 0.012
+      },
+      "stickers": {
+        "items": [
+          {
+            "asset": "assets/templates/skins/halloween/pumpkin.webp"
+          },
+          {
+            "asset": "assets/templates/skins/halloween/candy.webp"
+          }
+        ],
+        "placement": "corners",
+        "density": 2.0,
+        "minSize": 0.09,
+        "maxSize": 0.2,
+        "max": 14,
+        "rotation": 15,
+        "overlap": 0.5
+      }
+    }
+  ]
+}

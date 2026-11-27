@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "filters": [
+    {
+      "id": "none",
+      "name": "Original",
+      "isPro": false
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "isPro": false,
+      "lut": "assets/luts/classic.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "isPro": false,
+      "lut": "assets/luts/noir.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "sunbleach",
+      "name": "Sunbleach",
+      "isPro": false,
+      "lut": "assets/luts/sunbleach.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "polar",
+      "name": "Polar",
+      "isPro": false,
+      "lut": "assets/luts/polar.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "candy",
+      "name": "Candy",
+      "isPro": false,
+      "lut": "assets/luts/candy.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "kodachrome",
+      "name": "Kodachrome",
+      "isPro": true,
+      "lut": "assets/luts/kodachrome.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "portra",
+      "name": "Portra",
+      "isPro": true,
+      "lut": "assets/luts/portra.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "cinestill",
+      "name": "Cinestill",
+      "isPro": true,
+      "lut": "assets/luts/cinestill.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "vhs",
+      "name": "VHS",
+      "isPro": true,
+      "lut": "assets/luts/vhs.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "photobooth",
+      "name": "Booth 1972",
+      "isPro": true,
+      "lut": "assets/luts/photobooth.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "isPro": true,
+      "lut": "assets/luts/chrome.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "mint",
+      "name": "Mint",
+      "isPro": true,
+      "lut": "assets/luts/mint.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "blush",
+      "name": "Blush",
+      "isPro": true,
+      "lut": "assets/luts/blush.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "isPro": true,
+      "lut": "assets/luts/midnight.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "goldhour",
+      "name": "Gold Hour",
+      "isPro": true,
+      "lut": "assets/luts/goldhour.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "mono_soft",
+      "name": "Mono Soft",
+      "isPro": true,
+      "lut": "assets/luts/mono_soft.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "crossed",
+      "name": "Crossed",
+      "isPro": true,
+      "lut": "assets/luts/crossed.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "fade",
+      "name": "Fade",
+      "isPro": true,
+      "lut": "assets/luts/fade.png",
+      "defaultIntensity": 1.0
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "isPro": true,
+      "lut": "assets/luts/neon.png",
+      "defaultIntensity": 1.0
+    }
+  ]
+}
