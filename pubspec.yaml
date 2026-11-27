@@ -1,0 +1,199 @@
+name: jembooth
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.2.4+23
+
+environment:
+  sdk: ^3.12.2
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
+  camera: ^0.12.2
+  share_plus: ^13.3.1
+  printing: ^5.15.1
+  url_launcher: ^6.3.3
+  sentry_flutter: ^10.6.0
+  path_provider: ^2.1.6
+  flutter_dotenv: ^6.0.2
+  go_router: ^18.1.4
+  flutter_riverpod: ^3.5.0
+  shared_preferences: ^2.5.6
+  gal: ^3.0.1
+  in_app_review: ^2.0.12
+  image_cropper: ^12.2.1
+  package_info_plus: ^10.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  assets:
+    - .env
+    - assets/brand/
+    - assets/luts/
+    - assets/templates/templates.json
+    - assets/templates/filters.json
+    - assets/templates/skins.json
+    - assets/templates/events.json
+    - assets/templates/skins/themes.json
+    - assets/templates/events/
+    - assets/templates/skins/halloween/
+    - assets/templates/skins/kawung/
+    - assets/templates/skins/mega_mendung/
+    - assets/templates/skins/themes/apple_picking/
+    - assets/templates/skins/themes/april_showers/
+    - assets/templates/skins/themes/ball_drop/
+    - assets/templates/skins/themes/batik_kawung/
+    - assets/templates/skins/themes/beach_day/
+    - assets/templates/skins/themes/boo/
+    - assets/templates/skins/themes/butterfly_garden/
+    - assets/templates/skins/themes/cabin_days/
+    - assets/templates/skins/themes/candy_shop/
+    - assets/templates/skins/themes/cheers/
+    - assets/templates/skins/themes/cherry_blossom/
+    - assets/templates/skins/themes/cherry_picnic/
+    - assets/templates/skins/themes/chill_vibes/
+    - assets/templates/skins/themes/cookies_for_santa/
+    - assets/templates/skins/themes/countdown/
+    - assets/templates/skins/themes/cozy_cocoa/
+    - assets/templates/skins/themes/cozy_crew/
+    - assets/templates/skins/themes/dear_diary/
+    - assets/templates/skins/themes/dear_santa/
+    - assets/templates/skins/themes/deck_the_halls/
+    - assets/templates/skins/themes/disco_night/
+    - assets/templates/skins/themes/falling_leaves/
+    - assets/templates/skins/themes/film_roll/
+    - assets/templates/skins/themes/first_frost/
+    - assets/templates/skins/themes/forest_walk/
+    - assets/templates/skins/themes/friendsgiving/
+    - assets/templates/skins/themes/frosty_friends/
+    - assets/templates/skins/themes/garden_bloom/
+    - assets/templates/skins/themes/gather_together/
+    - assets/templates/skins/themes/ghost_squad/
+    - assets/templates/skins/themes/gingerbread_house/
+    - assets/templates/skins/themes/give_thanks/
+    - assets/templates/skins/themes/gobble_gobble/
+    - assets/templates/skins/themes/golden_hour/
+    - assets/templates/skins/themes/grateful/
+    - assets/templates/skins/themes/halloween_party/
+    - assets/templates/skins/themes/happy_halloween/
+    - assets/templates/skins/themes/happy_new_year/
+    - assets/templates/skins/themes/happy_thanksgiving/
+    - assets/templates/skins/themes/harvest_time/
+    - assets/templates/skins/themes/hello_fall/
+    - assets/templates/skins/themes/hello_spring/
+    - assets/templates/skins/themes/little_moments/
+    - assets/templates/skins/themes/mega_mendung/
+    - assets/templates/skins/themes/merry_christmas/
+    - assets/templates/skins/themes/midnight_kiss/
+    - assets/templates/skins/themes/mistletoe/
+    - assets/templates/skins/themes/movie_night/
+    - assets/templates/skins/themes/nice_list/
+    - assets/templates/skins/themes/one_in_a_melon/
+    - assets/templates/skins/themes/party_time/
+    - assets/templates/skins/themes/party_ticket/
+    - assets/templates/skins/themes/pass_the_pie/
+    - assets/templates/skins/themes/polka_day/
+    - assets/templates/skins/themes/pumpkin_spice/
+    - assets/templates/skins/themes/rainbow_days/
+    - assets/templates/skins/themes/resolutions/
+    - assets/templates/skins/themes/seoul_days/
+    - assets/templates/skins/themes/sleigh_ride/
+    - assets/templates/skins/themes/snow_globe/
+    - assets/templates/skins/themes/snow_day/
+    - assets/templates/skins/themes/spooky_night/
+    - assets/templates/skins/themes/spring_bloom/
+    - assets/templates/skins/themes/starry_night/
+    - assets/templates/skins/themes/summer_nights/
+    - assets/templates/skins/themes/sunny_days/
+    - assets/templates/skins/themes/sweater_weather/
+    - assets/templates/skins/themes/sweet_spooky/
+    - assets/templates/skins/themes/thankful/
+    - assets/templates/skins/themes/trick_or_treat/
+    - assets/templates/skins/themes/tropical_vibes/
+    - assets/templates/skins/themes/turkey_day/
+    - assets/templates/skins/themes/two_scoops/
+    - assets/templates/skins/themes/ugly_sweater/
+    - assets/templates/skins/themes/witchy_vibes/
+    - assets/templates/skins/themes/wrapped_up/
+    - assets/templates/skins/themes/y2k_baby/
+    - assets/templates/strips/
+
+  shaders:
+    - assets/shaders/lut_filter.frag
+    - assets/shaders/ink_sparkle.frag
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package

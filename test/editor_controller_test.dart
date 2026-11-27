@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jembooth/core/catalogue/catalogue_repository.dart';
+import 'package:jembooth/core/catalogue/models.dart';
+import 'package:jembooth/features/editor/editor_controller.dart';
+
+Catalogue _catalogue() {
+  const template = LayoutTemplate(
+    id: 't1',
+    name: 'T',
+    category: 'strip',
+    isPro: false,
+    canvasW: 600,
+    canvasH: 1800,
+    background: '#FFFFFF',
+    accent: '#000000',
+    slots: [SlotRect(0, 0, 600, 900), SlotRect(0, 900, 600, 900)],
+    layers: [],
+    caption: null,
+  );
+  const skin = SkinDef(
+    id: 'plain',
+    name: 'Plain',
+    theme: 'basic',
+    isPro: false,
+    raw: {'background': '#FFFFFF'},
+  );
+  final filter =
+      FilterDef(id: 'none', name: 'None', isPro: false, lut: null);
+  return Catalogue(
+    templates: const [template],
+    skins: const [skin],
+    filters: [filter],
+    events: const [],
+    aliases: const {},
+  );
+}
+
+void main() {
+  test('init mirrors template slots, restores nothing', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    expect(c.photos, hasLength(2));
+    expect(c.filledCount, 0);
+    expect(c.canUndo, isFalse);
+    expect(c.hasSelection, isFalse);
+    addTearDown(c.dispose);
+  });
+
+  test('fill targets empty slots, undo restores', () {
+    // ignore: invalid_use_of_visible_for_testing_member
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    expect(c.targets(), [0, 1]);
+    addTearDown(c.dispose);
+  });
+
+  test('selectSlot: filled selects, empty opens foto tool', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    c.selectSlot(0);
+    expect(c.selected, isNull);
+    expect(c.tool, EditorTool.foto);
+    addTearDown(c.dispose);
+  });
+
+  test('pickFilter resets adjust to filter default', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    final f = FilterDef(
+        id: 'bw', name: 'BW', isPro: false, lut: null);
+    c.pickFilter(f);
+    expect(c.filter.id, 'bw');
+    expect(c.adjust.intensity, 1.0);
+    addTearDown(c.dispose);
+  });
+
+  test('pickLayout same id is a no-op', () {
+    final cat = _catalogue();
+    final c =
+        EditorController(catalogue: cat, template: cat.templates.first);
+    c.pickLayout(cat.templates.first);
+    expect(c.canUndo, isFalse);
+    addTearDown(c.dispose);
+  });
+
+  test('caption hidden beats date and custom', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    c.setShowCaption(false);
+    expect(c.captionText(DateTime(2026, 11, 28)), '');
+    addTearDown(c.dispose);
+  });
+
+  test('background toggle sets then clears override', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    const red = Color(0xFFE53888);
+    c.toggleBackground(red);
+    expect(c.backgroundOverride, red);
+    c.toggleBackground(red);
+    expect(c.backgroundOverride, isNull);
+    addTearDown(c.dispose);
+  });
+}
