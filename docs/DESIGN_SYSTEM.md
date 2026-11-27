@@ -1,0 +1,77 @@
+# DESIGN_SYSTEM.md — Jembooth
+
+Diekstrak dari `lib/core/theme/app_theme.dart` + `app_tokens.dart`.
+Warna = `ColorScheme`, angka = `AppTokens`. Jangan hardcode di widget.
+
+## Token angka (`AppTokens`)
+
+```dart
+radiusCard = 16.0
+pad = 20.0
+```
+
+Lainnya (dari `app_theme.dart`, jangan ubah tanpa update file ini):
+button tinggi 60, font 19 bold, radius 16, full-width
+(`minimumSize: Size(double.infinity, 60)`).
+BottomSheet: background `surfaceContainer`, radius atas 24.
+Chip: background `surfaceContainer`, selected `surfaceContainerHighest`,
+border `outline`, bentuk stadium.
+
+## Warna
+
+| Role | Dark (default, historic) | Light |
+|------|--------------------------|-------|
+| `primary` | `#F0A35E` | `#C2410C` |
+| `onPrimary` | `#2A1A08` | `#FFFFFF` |
+| `surface` | `#101214` | `#F6F3EE` |
+| `onSurface` | `#FFFFFF` | `#1A1718` |
+| `surfaceContainer` | `#1C2023` | `#FFFFFF` |
+| `surfaceContainerHighest` | `#3A2A1C` | `#F3E3D3` |
+| `onSurfaceVariant` | `#9AA0A6` | `#6B6F76` |
+| `outline` | `#2A2E33` | `#E0DAD8` |
+
+`themeModeProvider`: `'system'`/`'light'`/`'dark'`, default `'dark'`.
+`MaterialApp.router`: `theme` + `darkTheme` dari `buildAppTheme()`,
+`themeMode` dari provider. AppBar: background `surface`, `centerTitle: false`.
+
+## Komponen standar
+
+- **Primary action**: `FilledButton` theme default (jangan style manual).
+  Label bold 19, tinggi 60. Contoh: "Proyek baru", "Ekspor".
+- **FAB**: `FloatingActionButton`, background `primary`. Dipakai di home
+  (`Icons.add` → `/new`).
+- **Chip**: `Chip` theme default untuk pilihan format/ukuran/filter.
+- **Sheet**: `showModalBottomSheet` default theme (radius 24 otomatis).
+  Dipakai: `export_sheet.dart`, panel editor.
+- **Judul halaman**: `TextStyle(fontSize: 26, fontWeight: bold,
+  color: onSurface)` (lihat `home_screen.dart`). Padding halaman 20.
+- **Ikon settings**: `Icons.settings_outlined`, warna `onSurface`.
+
+## Canvas / strip (bukan Material standar)
+
+- Aspek selalu `canvasH / canvasW` dari `LayoutTemplate`. Widget terima
+  `width`, tinggi = `width * canvasH / canvasW`. Jangan `MediaQuery`.
+- Radius slot: `SlotRect.displayRadius(scale)` — radius ≥ setengah sisi
+  pendek = lingkaran/oval. Satu-satunya implementasi ada di
+  `StripThumb` (`lib/widgets/strip_thumb.dart`); jangan hitung manual.
+- Thumb (`StripThumb`, `mode` schematic vs dressed): skematik = kertas
+  putih, slot abu `#9AA0A6`, caption = bar abu 60% lebar. Doc-comment
+  di file untuk param (`catalogBase`, `loader` opsional).
+- Caption tanggal: `CaptionDef.resolve(now)` → `"27 NOV 2026"`
+  (uppercase + bulan Inggris 3 huruf). Override warna via `captionColor`,
+  background via `backgroundOverride` (panel Bingkai, session-only).
+
+## Foto / filter
+
+- Grading: uniform `lut_filter.frag` urutan `PhotoAdjust.uniforms`
+  (intensity 0..1, lalu brightness/contrast/saturation/warmth/vignette/
+  grain -1..1, uSeed 0). Cap render foto 2048px sisi panjang.
+- Gagal shader/asset → fallback foto polos. Jangan crash, jangan blank.
+
+## Aturan tambah komponen baru
+
+1. Token baru masuk `AppTokens`/`app_theme.dart` dulu, bukan di widget.
+2. Tulis di file ini: tabel warna/token bila nambah + API (param
+   wajib/opsional + contoh ≤10 baris).
+3. Ikut Reusability contract di `AGENTS.md` (pure props, mode pasif, `width`
+   dari luar).
