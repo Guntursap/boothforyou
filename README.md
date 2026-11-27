@@ -1,17 +1,45 @@
-# boothforyou
+# BoothForYou
 
-A new Flutter project.
+Photo booth app (Flutter): pick a template, fill the slots, dress it with
+seasonal skins, grade with LUT filters, export a strip.
 
-## Getting Started
+- 100+ bundled templates + optional remote catalogue overlay
+- Editor: Foto / Layout / Bingkai / Filter / Atur / Teks panels
+- Export presets: Medsos (1440px JPG), full-res, strip/photo print (300dpi)
+- 15 locales (default `id`), dark + light theme
+- State: Riverpod 3 + GoRouter (`/language → /welcome → /home`)
 
-This project is a starting point for a Flutter application.
+## Setup
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+cp .env.example .env   # fill in; optional — every key has a code default
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+`.env` ships inside the binary: public/client keys only, never secrets.
+It is git-ignored; never commit it.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Checks
+
+```sh
+flutter analyze lib test   # must be clean
+flutter test               # unit + widget suites, incl. boot smoke test
+```
+
+## Map
+
+- `AGENTS.md` — source of truth for AI agents (commands, architecture,
+  conventions, reusability contract). Read it first.
+- `docs/DESIGN_SYSTEM.md` — theme tokens + component API.
+- `docs/REUSE_AUDIT.md` — per-component reuse status.
+- `lib/core/image/` — image services (`ImageLoader`, `PhotoSource`,
+  `PhotoImageCache`, `PhotoCapture`, `photo_import`).
+- `lib/components/` — reusable UI (`EmptyState`, `ProjectTile`,
+  `ProjectMenu`).
+- `lib/features/editor/` — `EditorController` + `panels/` + thin page.
+
+## CI
+
+GitHub Actions runs `flutter analyze` + `flutter test` on every push
+and pull request (`.github/workflows/ci.yml`).
