@@ -1,0 +1,18 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jembooth/data/models/export_preset.dart';
+
+void main() {
+  test('resolve falls back to medsos', () {
+    expect(ExportPreset.resolve('nope').id, 'medsos');
+    expect(ExportPreset.resolve('full').id, 'full');
+    expect(ExportPreset.resolve('strip').id, 'strip');
+    expect(ExportPreset.resolve('photo').id, 'photo');
+  });
+
+  test('medsos caps at 1440, prints at 1800, full is native x2', () {
+    expect(ExportPreset.medsos.edgeFor(4000), 1440);
+    expect(ExportPreset.stripPrint.edgeFor(4000), 1800);
+    expect(ExportPreset.photoPrint.edgeFor(100), 1800);
+    expect(ExportPreset.full.edgeFor(1080), 2160);
+  });
+}
