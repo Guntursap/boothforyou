@@ -17,11 +17,32 @@ import '../../widgets/template_canvas.dart';
 import '../../l10n/strings.dart';
 import 'event_promo.dart';
 
+/// Project home: title + settings shortcut, active event card, project
+/// list (or the empty state), "Proyek baru" entry points.
+/// Shows the active-event promo sheet once per event (like the original).
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _promoArmed = true;
+
+  @override
+  Widget build(BuildContext context) {
     final env = ref.watch(envProvider);
     final projects = ref.watch(projectsProvider);
     final catalogue = ref.watch(catalogueProvider).asData?.value;
+    final event = catalogue?.activeEvent(DateTime.now());
+    if (_promoArmed && event != null) {
+      _promoArmed = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        maybeShowEventPromo(context, event, ref.read(prefsServiceProvider));
+      });
+    }
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/new'),
@@ -34,8 +55,7 @@ import 'event_promo.dart';
           padding: const EdgeInsets.all(AppTokens.pad),
           child: Builder(
             builder: (context) {
-              final event = catalogue
-                  ?.activeEvent(DateTime.now());
+              final event = catalogue?.activeEvent(DateTime.now());
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -51,11 +71,9 @@ import 'event_promo.dart';
                       ),
                       Spacer(),
                       IconButton(
-                        icon:
-                            Icon(Icons.settings_outlined),
+                        icon: Icon(Icons.settings_outlined),
                         color: Theme.of(context).colorScheme.onSurface,
-                        onPressed: () =>
-                            context.push('/settings'),
+                        onPressed: () => context.push('/settings'),
                       ),
                     ],
                   ),
@@ -66,16 +84,11 @@ import 'event_promo.dart';
                   Expanded(
                     child: projects.isEmpty || catalogue == null
                         ? EmptyState(
-                            illustration:
-                                _EmptyIllustration(),
-                            title:
-                                tr(context, 'homeEmpty'),
-                            subtitle: tr(
-                                context, 'homeEmptySub'),
-                            actionLabel:
-                                tr(context, 'newProject'),
-                            onAction: () =>
-                                context.push('/new'),
+                            illustration: _EmptyIllustration(),
+                            title: tr(context, 'homeEmpty'),
+                            subtitle: tr(context, 'homeEmptySub'),
+                            actionLabel: tr(context, 'newProject'),
+                            onAction: () => context.push('/new'),
                           )
                         : _ProjectList(
                             projects: projects,
@@ -132,68 +145,67 @@ class _ProjectList extends ConsumerWidget {
               : '${p.photoCount} · ${_editedStatic(context, p.updatedAt)}',
           preview: t == null
               ? ColoredBox(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest,
-                  child: Icon(Icons.broken_image_outlined,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurfaceVariant),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 )
               : FittedBox(
                   fit: BoxFit.contain,
                   child: TemplateCanvas(
                     layout: t,
-                    skin: _skinOfStatic(
-                        catalogue, p.skinId),
-                    filter:
-                        catalogue.filters.first,
+                    skin: _skinOfStatic(catalogue, p.skinId),
+                    filters: [catalogue.filters.first],
                     photos: const [],
-                    captionText: t.caption
-                            ?.resolve(DateTime.now()) ??
-                        '',
+                    captionText: t.caption?.resolve(DateTime.now()) ?? '',
                     displayWidth: t.canvasW,
-                    catalogBase:
-                        catalogBaseOf(env.catalogUrl),
+                    catalogBase: catalogBaseOf(env.catalogUrl),
                   ),
                 ),
           onOpen: t == null
               ? null
-              : () => context.push('/editor', extra: {
+              : () => context.push(
+                  '/editor',
+                  extra: {
                     'env': env,
                     'template': t,
                     'catalogue': catalogue,
                     'projectId': p.id,
-                  }),
+                  },
+                ),
           onMenu: t == null ? null : () => _tileMenu(context, ref, p),
         );
       },
     );
   }
 
-  Future<void> _tileMenu(
-      BuildContext context, WidgetRef ref, Project p) async {
+  Future<void> _tileMenu(BuildContext context, WidgetRef ref, Project p) async {
     final action = await showProjectMenuSheet(
       context,
       title: p.name,
       items: [
         ProjectMenuItem(
-            icon: Icons.edit_outlined,
-            label: tr(context, 'menuEdit'),
-            value: 'edit'),
+          icon: Icons.edit_outlined,
+          label: tr(context, 'menuEdit'),
+          value: 'edit',
+        ),
         ProjectMenuItem(
-            icon: Icons.copy_outlined,
-            label: tr(context, 'menuDuplicate'),
-            value: 'duplicate'),
+          icon: Icons.copy_outlined,
+          label: tr(context, 'menuDuplicate'),
+          value: 'duplicate',
+        ),
         ProjectMenuItem(
-            icon: Icons.drive_file_rename_outline,
-            label: tr(context, 'renameTitle'),
-            value: 'rename'),
+          icon: Icons.drive_file_rename_outline,
+          label: tr(context, 'renameTitle'),
+          value: 'rename',
+        ),
         ProjectMenuItem(
-            icon: Icons.delete_outlined,
-            label: tr(context, 'delete'),
-            value: 'delete',
-            danger: true),
+          icon: Icons.delete_outlined,
+          label: tr(context, 'delete'),
+          value: 'delete',
+          danger: true,
+        ),
       ],
     );
     if (!context.mounted || action == null) return;
@@ -202,12 +214,15 @@ class _ProjectList extends ConsumerWidget {
       case 'edit':
         final t = _template(p.templateId);
         if (t != null && context.mounted) {
-          context.push('/editor', extra: {
-            'env': env,
-            'template': t,
-            'catalogue': catalogue,
-            'projectId': p.id,
-          });
+          context.push(
+            '/editor',
+            extra: {
+              'env': env,
+              'template': t,
+              'catalogue': catalogue,
+              'projectId': p.id,
+            },
+          );
         }
       case 'duplicate':
         await notifier.duplicate(p.id);
@@ -220,7 +235,10 @@ class _ProjectList extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, Project p) async {
+    BuildContext context,
+    WidgetRef ref,
+    Project p,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
@@ -228,8 +246,9 @@ class _ProjectList extends ConsumerWidget {
         title: Text(tr(context, 'deleteAsk')),
         content: Text(
           tr(context, 'deleteBody'),
-          style:
-              TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         actions: [
           TextButton(
@@ -237,8 +256,7 @@ class _ProjectList extends ConsumerWidget {
             child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
-            style:
-                FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
             child: Text(tr(context, 'delete')),
           ),
@@ -251,7 +269,7 @@ class _ProjectList extends ConsumerWidget {
   }
 }
 
- /// Strip outline + orange "+" badge, approximating the original empty art.
+/// Strip outline + orange "+" badge, approximating the original empty art.
 class _EmptyIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -264,7 +282,9 @@ class _EmptyIllustration extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 border: Border.all(
-                    color: Theme.of(context).colorScheme.outline, width: 3),
+                  color: Theme.of(context).colorScheme.outline,
+                  width: 3,
+                ),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -275,8 +295,7 @@ class _EmptyIllustration extends StatelessWidget {
                         margin: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surfaceContainer,
-                          borderRadius:
-                              BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
@@ -294,8 +313,11 @@ class _EmptyIllustration extends StatelessWidget {
                 color: Theme.of(context).colorScheme.primary,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.add,
-                  color: Theme.of(context).colorScheme.onPrimary, size: 32),
+              child: Icon(
+                Icons.add,
+                color: Theme.of(context).colorScheme.onPrimary,
+                size: 32,
+              ),
             ),
           ),
         ],
@@ -303,7 +325,6 @@ class _EmptyIllustration extends StatelessWidget {
     );
   }
 }
-
 
 SkinDef _skinOfStatic(Catalogue catalogue, String id) {
   for (final s in catalogue.skins) {
@@ -323,4 +344,3 @@ String _editedStatic(BuildContext context, DateTime d) {
   final mm = d.month.toString().padLeft(2, '0');
   return '$dd/$mm/${d.year}';
 }
-

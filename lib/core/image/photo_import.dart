@@ -13,18 +13,21 @@ Future<List<File>> importFromGallery(int max, {double? aspect}) async {
   final files = await ImagePicker().pickMultiImage();
   final out = <File>[];
   for (final f in files.take(max)) {
-    out.add(await _cropToAspect(File(f.path), aspect));
+    out.add(await cropToAspect(File(f.path), aspect));
   }
   return out;
 }
+
+/// Re-crop an existing file (Potong action). Cancelling keeps [file].
+Future<File> cropToAspect(File file, double? aspect) =>
+    _cropToAspect(file, aspect);
 
 Future<File> _cropToAspect(File file, double? aspect) async {
   if (aspect == null || aspect <= 0) return file;
   try {
     final cropped = await ImageCropper().cropImage(
       sourcePath: file.path,
-      aspectRatio: CropAspectRatio(
-          ratioX: aspect, ratioY: 1),
+      aspectRatio: CropAspectRatio(ratioX: aspect, ratioY: 1),
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop',

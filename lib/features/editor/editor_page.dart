@@ -13,7 +13,9 @@ import '../../core/catalogue/catalogue_repository.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/env/app_env.dart';
 import '../../core/export/strip_exporter.dart';
+import '../../core/image/photo_import.dart';
 import '../../core/image/photo_source.dart';
+import '../../core/render/photo_adjust.dart';
 import '../../core/widgets/rename_project_dialog.dart';
 import '../../data/models/export_preset.dart';
 import '../../data/models/project.dart';
@@ -61,6 +63,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   late final EditorController _c;
   final _gallery = const GalleryPhotoCapture();
   late final BoothPhotoCapture _booth;
+  bool _exporting = false;
 
   @override
   void initState() {
@@ -120,13 +123,49 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     _syncProjectPhotos();
   }
 
+  /// Ganti: pick one photo straight into the selected slot.
+  Future<void> _replaceFromGallery(int slot) async {
+    final s = _c.layout.slots[slot.clamp(0, _c.layout.slots.length - 1)];
+    final picked = await _gallery.capture(slots: 1, aspect: s.w / s.h);
+    if (!mounted || picked.isEmpty) return;
+    _c.fill([slot], picked);
+    _syncProjectPhotos();
+  }
+
+  /// Potong: re-crop the selected slot's file in place.
+  Future<void> _cropSelected(int slot) async {
+    final cur = _c.photos[slot];
+    if (cur == null) return;
+    final s = _c.layout.slots[slot.clamp(0, _c.layout.slots.length - 1)];
+    final next = await cropToAspect(cur, s.w / s.h);
+    if (!mounted) return;
+    _c.fill([slot], [next]);
+    _syncProjectPhotos();
+  }
+
   Future<void> _export() async {
-    if (_c.filledCount == 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(tr(context, 'fillFirst'))));
-      return;
-    }
+    final prefs = ref.read(prefsServiceProvider);
+    final longest = _c.layout.canvasW > _c.layout.canvasH
+        ? _c.layout.canvasW
+        : _c.layout.canvasH;
+    final choice = await showExportOptions(
+      context,
+      empty: _c.filledCount == 0,
+      format: prefs.exportFormat,
+      sizeId: prefs.exportSize,
+      canvasLongest: longest.round(),
+    );
+    if (choice == null || !mounted) return;
+    await prefs.setExportFormat(choice.format);
+    await prefs.setExportSize(choice.sizeId);
+    final preset = ExportPreset.resolve(choice.sizeId);
+    final useJpg = choice.format == 'jpg';
+    // Hide the selection ring so it never lands in the export.
+    _c.clearSelection();
+    setState(() => _exporting = true);
+    // Let one frame settle without chrome before capture.
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    if (!mounted) return;
     _c.setBusy(true);
     try {
       final maxEdge = preset.edgeFor(longest.round());
@@ -149,6 +188,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       );
       await file.writeAsBytes(bytes);
       if (!mounted) return;
+      await saveExportToGallery(context, file.path);
       if (!mounted) return;
       await ref.read(prefsServiceProvider).bumpExportCount();
       _syncProjectPhotos();
@@ -167,7 +207,10 @@ class _EditorPageState extends ConsumerState<EditorPage> {
         ).showSnackBar(SnackBar(content: Text('Export gagal: $e')));
       }
     } finally {
-      if (mounted) _c.setBusy(false);
+      if (mounted) {
+        _c.setBusy(false);
+        setState(() => _exporting = false);
+      }
     }
   }
 
@@ -286,10 +329,21 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                           child: RepaintBoundary(
                             key: _boundary,
                             child: TemplateCanvas(
+                              hideChrome: _exporting,
                               layout: _c.layout,
                               skin: _c.skin,
-                              filter: _c.filter,
-                              adjust: _c.adjust,
+                              filters: [
+                                for (var i = 0; i < _c.layout.slots.length; i++)
+                                  _c.slotFilter(i),
+                              ],
+                              adjusts: [
+                                for (var i = 0; i < _c.layout.slots.length; i++)
+                                  _c.slotAdjust(i),
+                              ],
+                              mirrored: [
+                                for (var i = 0; i < _c.layout.slots.length; i++)
+                                  _c.slotMirrored(i),
+                              ],
                               photos: [
                                 for (final f in _c.photos)
                                   f == null ? null : PhotoSource.file(f),
@@ -326,6 +380,14 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     canRemove: _c.hasSelection,
                     onGallery: () => _addFromGallery(_c.targets(_c.selected)),
                     onBooth: () => _addFromBooth(_c.targets(_c.selected)),
+                    onReplace: _c.hasSelection
+                        ? () => _replaceFromGallery(_c.selected!)
+                        : null,
+                    onCrop: _c.hasSelection
+                        ? () => _cropSelected(_c.selected!)
+                        : null,
+                    onMirror: _c.hasSelection ? _c.toggleMirror : null,
+                    onReset: _c.hasSelection ? _c.resetAdjust : null,
                     onRemove: () {
                       _c.removeAt(_c.selected!);
                       _syncProjectPhotos();
@@ -354,14 +416,44 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   ),
                   EditorTool.filter => FilterPanel(
                     filters: widget.catalogue.filters,
-                    activeId: _c.filter.id,
+                    activeId: _c.hasSelection
+                        ? _c.slotFilterId(_c.selected!)
+                        : EditorController.defaultFilterId,
                     hasSelection: _c.hasSelection,
-                    onPick: _c.pickFilter,
+                    photo: _c.hasSelection
+                        ? PhotoSource.file(_c.photos[_c.selected!]!)
+                        : null,
+                    intensity: _c.hasSelection
+                        ? _c.slotAdjust(_c.selected!).intensity
+                        : 1.0,
+                    onPick: (f) => _c.pickFilter(f),
+                    onIntensity: (v) => _c.setAdjust(
+                      _c
+                          .slotAdjust(_c.selected!)
+                          .copyWith(intensity: v.clamp(0.0, 1.0)),
+                    ),
+                    onApplyAll: _c.hasSelection
+                        ? () {
+                            final f = _c.slotFilter(_c.selected!);
+                            final a = _c.slotAdjust(_c.selected!);
+                            _c.pickFilter(f, all: true);
+                            _c.setAdjust(a, all: true);
+                          }
+                        : null,
                   ),
                   EditorTool.atur => AdjustPanel(
-                    adjust: _c.adjust,
+                    adjust: _c.hasSelection
+                        ? _c.slotAdjust(_c.selected!)
+                        : const PhotoAdjust(),
                     hasSelection: _c.hasSelection,
-                    onChanged: _c.setAdjust,
+                    onChanged: (a) => _c.setAdjust(a),
+                    onReset: _c.hasSelection ? _c.resetAdjust : null,
+                    onApplyAll: _c.hasSelection
+                        ? () => _c.setAdjust(
+                            _c.slotAdjust(_c.selected!),
+                            all: true,
+                          )
+                        : null,
                   ),
                   EditorTool.teks => CaptionPanel(
                     show: _c.showCaption,
