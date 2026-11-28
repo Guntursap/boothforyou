@@ -169,9 +169,6 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     Color fillColor = light ? const Color(0xFFEEEEEE) : const Color(0x00000000);
     Color plusColor = light ? const Color(0xFFBDBDBD) : cream;
     if (newEngine) {
-      final shortSide = math
-          .min(widget.layout.canvasW, widget.layout.canvasH)
-          .toDouble();
       final win = widget.skin.raw['window'] as Map?;
       final winColors = win?['colors'] as List?;
       frameColor = parseHex(

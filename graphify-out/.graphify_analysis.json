@@ -1,70 +1,3 @@
-{
-  "communities": {
-    "0": [
-      "pluginregistry",
-      "point",
-      "size",
-      "unique_ptr",
-      "windows_flutter_generated_plugin_registrant_cc_windows_flutter_generated_plugin_registrant",
-      "windows_flutter_generated_plugin_registrant_h_windows_flutter_generated_plugin_registrant",
-      "windows_flutter_generated_plugin_registrant_registerplugins",
-      "windows_runner_flutter_window_cpp_dartproject",
-      "windows_runner_flutter_window_cpp_hwnd",
-      "windows_runner_flutter_window_cpp_lparam",
-      "windows_runner_flutter_window_cpp_lresult",
-      "windows_runner_flutter_window_cpp_uint",
-      "windows_runner_flutter_window_cpp_windows_runner_flutter_window",
-      "windows_runner_flutter_window_cpp_wparam",
-      "windows_runner_flutter_window_flutterwindow",
-      "windows_runner_flutter_window_flutterwindow_flutter_controller",
-      "windows_runner_flutter_window_flutterwindow_flutterwindow",
-      "windows_runner_flutter_window_flutterwindow_messagehandler",
-      "windows_runner_flutter_window_flutterwindow_oncreate",
-      "windows_runner_flutter_window_flutterwindow_ondestroy",
-      "windows_runner_flutter_window_flutterwindow_project",
-      "windows_runner_flutter_window_h_dartproject",
-      "windows_runner_flutter_window_h_windows_runner_flutter_window",
-      "windows_runner_resource",
-      "windows_runner_win32_window_cpp_hwnd",
-      "windows_runner_win32_window_cpp_lparam",
-      "windows_runner_win32_window_cpp_lresult",
-      "windows_runner_win32_window_cpp_rect",
-      "windows_runner_win32_window_cpp_uint",
-      "windows_runner_win32_window_cpp_wchar_t",
-      "windows_runner_win32_window_cpp_windows_runner_win32_window",
-      "windows_runner_win32_window_cpp_wparam",
-      "windows_runner_win32_window_enablefulldpisupportifavailable",
-      "windows_runner_win32_window_h_hwnd",
-      "windows_runner_win32_window_h_windows_runner_win32_window",
-      "windows_runner_win32_window_scale",
-      "windows_runner_win32_window_win32window",
-      "windows_runner_win32_window_win32window_child_content",
-      "windows_runner_win32_window_win32window_create",
-      "windows_runner_win32_window_win32window_destroy",
-      "windows_runner_win32_window_win32window_getclientarea",
-      "windows_runner_win32_window_win32window_gethandle",
-      "windows_runner_win32_window_win32window_getthisfromhandle",
-      "windows_runner_win32_window_win32window_messagehandler",
-      "windows_runner_win32_window_win32window_oncreate",
-      "windows_runner_win32_window_win32window_ondestroy",
-      "windows_runner_win32_window_win32window_quit_on_close",
-      "windows_runner_win32_window_win32window_setchildcontent",
-      "windows_runner_win32_window_win32window_setquitonclose",
-      "windows_runner_win32_window_win32window_show",
-      "windows_runner_win32_window_win32window_updatetheme",
-      "windows_runner_win32_window_win32window_win32window",
-      "windows_runner_win32_window_win32window_window_handle",
-      "windows_runner_win32_window_win32window_wndproc",
-      "windows_runner_win32_window_windowclassregistrar",
-      "windows_runner_win32_window_windowclassregistrar_class_registered",
-      "windows_runner_win32_window_windowclassregistrar_getinstance",
-      "windows_runner_win32_window_windowclassregistrar_getwindowclass",
-      "windows_runner_win32_window_windowclassregistrar_instance",
-      "windows_runner_win32_window_windowclassregistrar_unregisterwindowclass",
-      "windows_runner_win32_window_windowclassregistrar_windowclassregistrar",
-      "wstring"
-    ],
-    "1": [
       "color_get",
       "datetime_start",
       "double_canvasw",
@@ -111,90 +44,8 @@
       "string_id",
       "string_id_name",
       "string_id_season_category"
-    ],
-    "2": [
-      "any",
-      "cocoa",
-      "file_selector_macos",
-      "flutter",
-      "flutterappdelegate",
-      "flutterimplicitenginebridge",
-      "flutterimplicitenginedelegate",
-      "fluttermacos",
-      "flutterpluginregistry",
-      "flutterscenedelegate",
-      "flutterviewcontroller",
-      "foundation",
-      "gal",
-      "in_app_review",
-      "ios_runner_appdelegate",
-      "ios_runner_appdelegate_appdelegate",
-      "ios_runner_appdelegate_appdelegate_application",
-      "ios_runner_appdelegate_appdelegate_didinitializeimplicitflutterengine",
-      "ios_runner_appdelegate_swift_bool",
-      "ios_runner_scenedelegate",
-      "ios_runner_scenedelegate_scenedelegate",
-      "ios_runnertests_runnertests",
-      "ios_runnertests_runnertests_runnertests",
-      "ios_runnertests_runnertests_runnertests_testexample",
-      "macos_flutter_generatedpluginregistrant",
-      "macos_flutter_generatedpluginregistrant_registergeneratedplugins",
-      "macos_runner_appdelegate",
-      "macos_runner_appdelegate_appdelegate",
-      "macos_runner_appdelegate_appdelegate_applicationshouldterminateafterlastwindowclosed",
-      "macos_runner_appdelegate_appdelegate_applicationsupportssecurerestorablestate",
-      "macos_runner_appdelegate_swift_bool",
-      "macos_runner_mainflutterwindow",
-      "macos_runner_mainflutterwindow_mainflutterwindow",
-      "macos_runner_mainflutterwindow_mainflutterwindow_awakefromnib",
-      "macos_runnertests_runnertests",
-      "macos_runnertests_runnertests_runnertests",
-      "macos_runnertests_runnertests_runnertests_testexample",
-      "nsapplication",
-      "nswindow",
-      "package_info_plus",
-      "printing",
-      "sentry_flutter",
-      "share_plus",
-      "shared_preferences_foundation",
-      "uiapplication",
-      "uikit",
-      "url_launcher_macos",
-      "xctest",
-      "xctestcase"
-    ],
-    "3": [
-      "capture_booth_capture_dart",
-      "core_export_strip_exporter_dart",
       "data_models_export_preset_dart",
-      "export_sheet_dart",
-      "lib_features_editor_editor_page",
-      "lib_features_editor_editor_page_addfrombooth",
-      "lib_features_editor_editor_page_addfromgallery",
-      "lib_features_editor_editor_page_booth",
-      "lib_features_editor_editor_page_boundary",
-      "lib_features_editor_editor_page_c",
-      "lib_features_editor_editor_page_catalogue",
-      "lib_features_editor_editor_page_createstate",
-      "lib_features_editor_editor_page_dispose",
-      "lib_features_editor_editor_page_env",
-      "lib_features_editor_editor_page_gallery",
-      "lib_features_editor_editor_page_initstate",
-      "lib_features_editor_editor_page_photostatus",
       "lib_features_editor_editor_page_picklayout",
-      "lib_features_editor_editor_page_projectid",
-      "lib_features_editor_editor_page_projectname",
-      "lib_features_editor_editor_page_syncprojectphotos",
-      "lib_features_editor_editor_page_template",
-      "package_image_image_dart",
-      "panels_adjust_panel_dart",
-      "panels_caption_panel_dart",
-      "panels_filter_panel_dart",
-      "panels_foto_panel_dart",
-      "panels_layout_panel_dart",
-      "panels_skin_panel_dart",
-      "panels_tool_rail_dart"
-    ],
     "4": [
       "lib_core_filter_lut_filter_filteredphoto",
       "lib_core_filter_lut_filter_filteredphotostate",
@@ -206,7 +57,6 @@
       "lib_widgets_template_canvas_templatecanvasstate",
       "state",
       "statefulwidget"
-    ],
     "5": [
       "lib_core_catalogue_catalogue_repository",
       "lib_core_catalogue_catalogue_repository_activeevent",
@@ -246,36 +96,7 @@
       "package_flutter_services_dart",
       "package_http_http_dart",
       "package_path_provider_path_provider_dart"
-    ],
     "6": [
-      "flpluginregistry",
-      "flview",
-      "gapplication",
-      "gboolean",
-      "gchar",
-      "gobject",
-      "gtkapplication",
-      "linux_flutter_generated_plugin_registrant_cc_linux_flutter_generated_plugin_registrant",
-      "linux_flutter_generated_plugin_registrant_fl_register_plugins",
-      "linux_flutter_generated_plugin_registrant_h_linux_flutter_generated_plugin_registrant",
-      "linux_runner_main",
-      "linux_runner_main_main",
-      "linux_runner_my_application_cc_linux_runner_my_application",
-      "linux_runner_my_application_first_frame_cb",
-      "linux_runner_my_application_h_linux_runner_my_application",
-      "linux_runner_my_application_my_application_activate",
-      "linux_runner_my_application_my_application_class_init",
-      "linux_runner_my_application_my_application_dispose",
-      "linux_runner_my_application_my_application_init",
-      "linux_runner_my_application_my_application_local_command_line",
-      "linux_runner_my_application_my_application_new",
-      "linux_runner_my_application_my_application_shutdown",
-      "linux_runner_my_application_my_application_startup",
-      "linux_runner_my_application_myapplication",
-      "linux_runner_my_application_myapplication_dart_entrypoint_arguments",
-      "linux_runner_my_application_myapplication_parent_instance",
-      "myapplicationclass"
-    ],
     "7": [
       "bool_get",
       "int_get",
@@ -322,15 +143,7 @@
       "lib_features_editor_panels_skin_panel_skins"
     ],
     "9": [
-      "lib_core_env_app_env",
-      "lib_core_env_app_env_appenv",
-      "lib_core_env_app_env_catalogurl",
-      "lib_core_env_app_env_debugoverlay",
-      "lib_core_env_app_env_fromdotenv",
-      "lib_core_env_app_env_sentrydsn",
-      "lib_core_env_app_env_sentrytracesrate",
       "package_flutter_dotenv_flutter_dotenv_dart"
-    ],
     "10": [
       "editortool_get",
       "filterdef_get",
@@ -430,7 +243,6 @@
       "lib_main_svc",
       "package_sentry_flutter_sentry_flutter_dart"
     ],
-    "15": [
       "changenotifier",
       "lib_features_editor_editor_controller_editorcontroller"
     ],
@@ -673,60 +485,8 @@
       "test_widget_test_main"
     ],
     "30": [
-      "fragmentprogram",
-      "fragmentshader",
-      "future",
-      "image_photo_cache_dart",
-      "image_photo_source_dart",
-      "lib_core_catalogue_models_filterdef",
-      "lib_core_filter_lut_filter",
-      "lib_core_filter_lut_filter_adjust",
-      "lib_core_filter_lut_filter_build",
-      "lib_core_filter_lut_filter_bundled",
-      "lib_core_filter_lut_filter_cache",
-      "lib_core_filter_lut_filter_createstate",
-      "lib_core_filter_lut_filter_crop",
-      "lib_core_filter_lut_filter_didupdatewidget",
-      "lib_core_filter_lut_filter_filter",
-      "lib_core_filter_lut_filter_future",
-      "lib_core_filter_lut_filter_height",
-      "lib_core_filter_lut_filter_initstate",
-      "lib_core_filter_lut_filter_lutloader",
-      "lib_core_filter_lut_filter_maxedge",
-      "lib_core_filter_lut_filter_paint",
-      "lib_core_filter_lut_filter_photo",
-      "lib_core_filter_lut_filter_program",
-      "lib_core_filter_lut_filter_shader",
-      "lib_core_filter_lut_filter_shouldrepaint",
-      "lib_core_filter_lut_filter_width"
-    ],
     "31": [
-      "lib_core_render_sticker_layer",
-      "lib_core_render_sticker_layer_asset",
-      "lib_core_render_sticker_layer_assets",
-      "lib_core_render_sticker_layer_build",
-      "lib_core_render_sticker_layer_bundled",
-      "lib_core_render_sticker_layer_color",
-      "lib_core_render_sticker_layer_createstate",
-      "lib_core_render_sticker_layer_didupdatewidget",
-      "lib_core_render_sticker_layer_heart",
-      "lib_core_render_sticker_layer_image",
-      "lib_core_render_sticker_layer_initstate",
-      "lib_core_render_sticker_layer_layout",
-      "lib_core_render_sticker_layer_load",
-      "lib_core_render_sticker_layer_loader",
-      "lib_core_render_sticker_layer_paint",
-      "lib_core_render_sticker_layer_place",
-      "lib_core_render_sticker_layer_placed",
-      "lib_core_render_sticker_layer_rect",
-      "lib_core_render_sticker_layer_rotation",
-      "lib_core_render_sticker_layer_scale",
-      "lib_core_render_sticker_layer_shape",
-      "lib_core_render_sticker_layer_shouldrepaint",
-      "lib_core_render_sticker_layer_skin",
-      "lib_core_render_sticker_layer_sparkle",
       "lib_core_render_sticker_layer_star"
-    ],
     "32": [
       "core_image_photo_capture_dart",
       "dart_io",
@@ -738,51 +498,8 @@
       "lib_features_capture_booth_capture_boothphotocapture",
       "lib_features_capture_booth_capture_capture",
       "photo_import_dart"
-    ],
     "33": [
-      "catalogue_models_dart",
-      "dart_math",
-      "image_image_loader_dart",
-      "lib_core_render_skin_painter",
-      "lib_core_render_skin_painter_backgroundoverride",
-      "lib_core_render_skin_painter_build",
-      "lib_core_render_skin_painter_bundled",
-      "lib_core_render_skin_painter_createstate",
-      "lib_core_render_skin_painter_didupdatewidget",
-      "lib_core_render_skin_painter_initstate",
-      "lib_core_render_skin_painter_layout",
-      "lib_core_render_skin_painter_load",
-      "lib_core_render_skin_painter_loader",
-      "lib_core_render_skin_painter_paint",
-      "lib_core_render_skin_painter_paintfilmframe",
-      "lib_core_render_skin_painter_paintpattern",
-      "lib_core_render_skin_painter_scale",
-      "lib_core_render_skin_painter_shouldrepaint",
-      "lib_core_render_skin_painter_skin",
-      "lib_core_render_skin_painter_tile",
-      "lib_core_render_skin_painter_tileimage"
-    ],
     "34": [
-      "components_empty_state_dart",
-      "components_project_menu_dart",
-      "components_project_tile_dart",
-      "core_widgets_rename_project_dialog_dart",
-      "data_models_project_dart",
-      "event_promo_dart",
-      "lib_features_home_home_screen",
-      "lib_features_home_home_screen_catalogue",
-      "lib_features_home_home_screen_day",
-      "lib_features_home_home_screen_dd",
-      "lib_features_home_home_screen_diff",
-      "lib_features_home_home_screen_editedstatic",
-      "lib_features_home_home_screen_env",
-      "lib_features_home_home_screen_mm",
-      "lib_features_home_home_screen_now",
-      "lib_features_home_home_screen_projects",
-      "lib_features_home_home_screen_skinofstatic",
-      "lib_features_home_home_screen_template",
-      "lib_features_home_home_screen_today"
-    ],
     "35": [
       "datetime",
       "lib_data_models_project",
@@ -803,28 +520,7 @@
       "lib_data_models_project_touched",
       "lib_data_models_project_updatedat",
       "lib_data_models_project_with"
-    ],
     "36": [
-      "lib_core_catalogue_models_skindef",
-      "lib_core_render_photo_adjust",
-      "lib_core_render_photo_adjust_brightness",
-      "lib_core_render_photo_adjust_contrast",
-      "lib_core_render_photo_adjust_copywith",
-      "lib_core_render_photo_adjust_dx",
-      "lib_core_render_photo_adjust_dy",
-      "lib_core_render_photo_adjust_grain",
-      "lib_core_render_photo_adjust_intensity",
-      "lib_core_render_photo_adjust_key",
-      "lib_core_render_photo_adjust_pickdefaultskin",
-      "lib_core_render_photo_adjust_plain",
-      "lib_core_render_photo_adjust_saturation",
-      "lib_core_render_photo_adjust_scale",
-      "lib_core_render_photo_adjust_slotcrop",
-      "lib_core_render_photo_adjust_uniforms",
-      "lib_core_render_photo_adjust_vignette",
-      "lib_core_render_photo_adjust_warmth",
-      "string_get"
-    ],
     "37": [
       "lib_features_settings_settings_screen",
       "lib_features_settings_settings_screen_children",
@@ -846,7 +542,6 @@
       "package_in_app_review_in_app_review_dart",
       "package_package_info_plus_package_info_plus_dart",
       "package_url_launcher_url_launcher_dart"
-    ],
     "38": [
       "editor_controller_dart",
       "l10n_strings_dart",
@@ -866,7 +561,6 @@
       "lib_features_editor_panels_tool_rail_tool",
       "lib_features_editor_panels_tool_rail_toolrail",
       "package_flutter_material_dart"
-    ],
     "39": [
       "consumerwidget",
       "lib_data_providers_app_providers_catalogueprovider",
@@ -884,7 +578,6 @@
       "lib_features_onboarding_welcome_screen_welcomeart",
       "route_editor",
       "route_settings"
-    ],
     "40": [
       "image",
       "image_loader_dart",
@@ -902,44 +595,11 @@
       "photo_source_dart",
       "render_photo_adjust_dart",
       "static_final_photoimagecache"
-    ],
     "41": [
-      "lib_data_repositories_project_repository",
-      "lib_data_repositories_project_repository_build",
-      "lib_data_repositories_project_repository_byid",
-      "lib_data_repositories_project_repository_create",
-      "lib_data_repositories_project_repository_duplicate",
-      "lib_data_repositories_project_repository_patch",
-      "lib_data_repositories_project_repository_projectsnotifier",
-      "lib_data_repositories_project_repository_remove",
-      "lib_data_repositories_project_repository_rename",
-      "lib_data_repositories_project_repository_save",
-      "lib_data_repositories_project_repository_setskin",
-      "lib_data_repositories_project_repository_settemplate",
-      "lib_data_repositories_project_repository_touch",
-      "lib_data_repositories_project_store_projectstoreprovider",
-      "list",
-      "project_store_dart"
-    ],
     "42": [
       "class",
-      "data_repositories_project_repository_dart",
-      "lib_features_editor_template_picker_screen",
-      "lib_features_editor_template_picker_screen_catalogue",
-      "lib_features_editor_template_picker_screen_category",
-      "lib_features_editor_template_picker_screen_categorykeys",
-      "lib_features_editor_template_picker_screen_chips",
-      "lib_features_editor_template_picker_screen_createstate",
-      "lib_features_editor_template_picker_screen_dressed",
-      "lib_features_editor_template_picker_screen_env",
-      "lib_features_editor_template_picker_screen_skin",
-      "lib_features_editor_template_picker_screen_skinid",
-      "lib_features_editor_template_picker_screen_skininit",
-      "lib_features_editor_template_picker_screen_template",
       "lib_features_editor_template_picker_screen_templatepickerscreen",
       "lib_features_editor_template_picker_screen_templatepickerscreenstate",
-      "widgets_template_canvas_dart"
-    ],
     "43": [
       "lib_data_providers_app_providers",
       "lib_data_providers_app_providers_build",
@@ -956,38 +616,15 @@
       "notifier",
       "sharedpreferences",
       "t"
-    ],
     "44": [
-      "core_catalogue_models_dart",
       "lib_features_editor_panels_filter_panel",
       "lib_features_editor_panels_filter_panel_activeid",
       "lib_features_editor_panels_filter_panel_build",
       "lib_features_editor_panels_filter_panel_filterpanel",
       "lib_features_editor_panels_filter_panel_filters",
       "lib_features_editor_panels_filter_panel_hasselection",
-      "lib_features_editor_panels_layout_panel",
-      "lib_features_editor_panels_layout_panel_activeid",
-      "lib_features_editor_panels_layout_panel_build",
-      "lib_features_editor_panels_layout_panel_layoutpanel",
-      "lib_features_editor_panels_layout_panel_templates",
       "panel_widgets_dart",
-      "widgets_strip_thumb_dart"
-    ],
     "45": [
-      "lib_data_models_project_project",
-      "lib_data_repositories_project_store",
-      "lib_data_repositories_project_store_key",
-      "lib_data_repositories_project_store_load",
-      "lib_data_repositories_project_store_memoryprojectstore",
-      "lib_data_repositories_project_store_projectstore",
-      "lib_data_repositories_project_store_rows",
-      "lib_data_repositories_project_store_save",
-      "lib_data_repositories_project_store_sharedprefsprojectstore",
-      "lib_data_repositories_project_store_svc",
-      "lib_data_services_preferences_service_preferencesservice",
-      "models_project_dart",
-      "services_preferences_service_dart"
-    ],
     "46": [
       "lib_features_capture_camera_permission_view",
       "lib_features_capture_camera_permission_view_build",
@@ -1002,7 +639,6 @@
       "lib_features_editor_panels_caption_panel_usedate",
       "texteditingcontroller",
       "voidcallback"
-    ],
     "47": [
       "core_catalogue_catalogue_repository_dart",
       "features_capture_booth_screen_dart",
@@ -1016,7 +652,6 @@
       "lib_core_router_app_router",
       "lib_core_router_app_router_done",
       "lib_core_router_app_router_langchosen"
-    ],
     "48": [
       "lib_app_boothforyouapp",
       "lib_app_build",
@@ -1029,7 +664,6 @@
       "lib_features_settings_settings_screen_picksize",
       "lib_features_settings_settings_screen_settingsscreen",
       "route_settings_language"
-    ],
     "49": [
       "consumerstate",
       "consumerstatefulwidget",
@@ -1076,16 +710,6 @@
       "lib_features_editor_panels_adjust_panel_value"
     ],
     "52": [
-      "agents",
-      "agents_agents_md_jembooth",
-      "agents_don_t",
-      "agents_konvensi_wajib",
-      "agents_perintah",
-      "agents_peta_arsitektur",
-      "agents_reusability_contract_wajib_untuk_komponen_baru_ubah",
-      "agents_router_gate_lib_core_router_app_router_dart",
-      "agents_state_riverpod_3_tanpa_stateprovider"
-    ],
     "53": [
       "core_theme_app_tokens_dart",
       "lib_components_project_tile",
@@ -1096,7 +720,6 @@
       "lib_components_project_tile_projecttile",
       "lib_components_project_tile_subtitle",
       "lib_components_project_tile_title"
-    ],
     "54": [
       "int",
       "lib_features_editor_panels_foto_panel",
@@ -1109,16 +732,6 @@
       "lib_features_editor_panels_foto_panel_selected"
     ],
     "55": [
-      "lib_components_empty_state",
-      "lib_components_empty_state_actionlabel",
-      "lib_components_empty_state_build",
-      "lib_components_empty_state_emptystate",
-      "lib_components_empty_state_illustration",
-      "lib_components_empty_state_onaction",
-      "lib_components_empty_state_subtitle",
-      "lib_components_empty_state_title",
-      "widget"
-    ],
     "56": [
       "lib_core_catalogue_models_boothevent",
       "lib_features_home_event_promo",
@@ -1129,27 +742,8 @@
       "lib_features_home_event_promo_herothumb",
       "package_go_router_go_router_dart",
       "route_new"
-    ],
     "57": [
-      "docs_design_system",
-      "docs_design_system_aturan_tambah_komponen_baru",
-      "docs_design_system_canvas_strip_bukan_material_standar",
-      "docs_design_system_design_system_md_jembooth",
-      "docs_design_system_foto_filter",
-      "docs_design_system_komponen_standar",
-      "docs_design_system_token_angka_apptokens",
-      "docs_design_system_warna"
-    ],
     "58": [
-      "lib_l10n_strings",
-      "lib_l10n_strings_applocales",
-      "lib_l10n_strings_lang",
-      "lib_l10n_strings_languagenames",
-      "lib_l10n_strings_m",
-      "lib_l10n_strings_strings",
-      "lib_l10n_strings_tr",
-      "package_flutter_widgets_dart"
-    ],
     "59": [
       "package_boothforyou_app_dart",
       "package_boothforyou_core_env_app_env_dart",
@@ -1159,7 +753,6 @@
       "package_shared_preferences_shared_preferences_dart",
       "test_app_smoke_test",
       "test_app_smoke_test_main"
-    ],
     "60": [
       "lib_features_editor_export_sheet",
       "lib_features_editor_export_sheet_debugoverlay",
@@ -1168,7 +761,6 @@
       "package_gal_gal_dart",
       "package_printing_printing_dart",
       "package_share_plus_share_plus_dart"
-    ],
     "61": [
       "duration",
       "lib_features_capture_booth_session",
@@ -1179,21 +771,11 @@
       "return"
     ],
     "62": [
-      "docs_reuse_audit",
-      "docs_reuse_audit_data_service",
-      "docs_reuse_audit_reuse_audit_md_jembooth",
-      "docs_reuse_audit_screen_dominan_tidak_reusable_wajar_tapi_harus_tipis",
-      "docs_reuse_audit_urutan_fase_b_selesai_semua",
-      "docs_reuse_audit_widget_render"
-    ],
-    "63": [
       "lib_core_theme_app_tokens",
       "lib_core_theme_app_tokens_apptokens",
       "lib_core_theme_app_tokens_pad",
       "lib_core_theme_app_tokens_radiuscard",
       "static_const"
-    ],
-    "64": [
       "lib_core_image_photo_import",
       "lib_core_image_photo_import_croptoaspect",
       "lib_core_image_photo_import_files",
@@ -1201,22 +783,13 @@
       "lib_core_image_photo_import_out",
       "package_image_cropper_image_cropper_dart",
       "package_image_picker_image_picker_dart"
-    ],
-    "65": [
       "none_rect"
-    ],
-    "66": [
       "dart_ui",
       "lib_core_export_strip_exporter",
       "lib_core_export_strip_exporter_capture",
       "lib_core_export_strip_exporter_stripexporter",
       "package_flutter_rendering_dart"
-    ]
-  },
-  "cohesion": {
-    "0": 0.0597567424643046,
     "1": 0.043478260869565216,
-    "2": 0.04846938775510204,
     "3": 0.06666666666666667,
     "4": 0.26666666666666666,
     "5": 0.05832147937411095,
@@ -1279,153 +852,43 @@
     "62": 0.3333333333333333,
     "63": 0.4,
     "64": 0.2857142857142857,
-    "65": 1.0,
     "66": 0.4
-  },
-  "gods": [
-    {
-      "id": "windows_runner_win32_window_win32window",
-      "label": "Win32Window",
-      "degree": 22
-    },
-    {
-      "id": "lib_data_models_export_preset",
-      "label": "_",
-      "degree": 13
-    },
-    {
-      "id": "windows_runner_win32_window_win32window_messagehandler",
-      "label": "MessageHandler",
-      "degree": 12
-    },
-    {
       "id": "lib_data_repositories_project_repository_projectsprovider",
       "label": "projectsProvider",
       "degree": 11
     },
     {
-      "id": "lib_core_catalogue_models_layouttemplate",
-      "label": "LayoutTemplate",
-      "degree": 11
-    },
-    {
-      "id": "windows_runner_flutter_window_flutterwindow",
-      "label": "FlutterWindow",
-      "degree": 10
-    },
-    {
-      "id": "windows_runner_win32_window_win32window_create",
-      "label": "Create",
-      "degree": 10
-    },
-    {
-      "id": "windows_runner_win32_window_win32window_wndproc",
-      "label": "WndProc",
-      "degree": 10
-    },
-    {
-      "id": "windows_runner_flutter_window_flutterwindow_messagehandler",
-      "label": "MessageHandler",
-      "degree": 9
-    },
-    {
-      "id": "lib_core_catalogue_models_skindef",
-      "label": "SkinDef",
-      "degree": 8
-    }
-  ],
-  "surprises": [
-    {
-      "source": "iOS launch screen customizable assets",
-      "target": "Flutter web index HTML shell",
-      "source_files": [
-        "ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md",
-        "web/index.html"
-      ],
-      "confidence": "INFERRED",
-      "relation": "conceptually_related_to",
-      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
-    },
-    {
       "source": "Bundled brand LUT template and env assets",
       "target": "Flutter web index HTML shell",
-      "source_files": [
         "pubspec.yaml",
         "web/index.html"
-      ],
-      "confidence": "INFERRED",
       "relation": "shares_data_with",
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
-    },
-    {
       "source": "Flutter app plugin dependencies",
       "target": "Linux project-level CMake build configuration",
-      "source_files": [
         "pubspec.yaml",
         "linux/CMakeLists.txt"
-      ],
-      "confidence": "INFERRED",
       "relation": "conceptually_related_to",
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
-    },
-    {
       "source": "Flutter app plugin dependencies",
-      "target": "Windows project-level CMake build configuration",
-      "source_files": [
         "pubspec.yaml",
-        "windows/CMakeLists.txt"
-      ],
       "confidence": "INFERRED",
-      "relation": "conceptually_related_to",
       "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
-    },
-    {
       "source": "Win32Window::Win32Window()",
       "target": "Destroy",
-      "source_files": [
         "windows/runner/win32_window.cpp",
         "windows/runner/win32_window.h"
-      ],
       "confidence": "INFERRED",
       "relation": "calls",
       "why": "inferred connection - not explicitly stated in source; peripheral node `Win32Window::Win32Window()` unexpectedly reaches hub `Destroy`"
-    }
-  ],
-  "questions": [
-    {
-      "type": "bridge_node",
       "question": "Why does `LayoutTemplate` connect `skin_panel.dart` to `models.dart`, `skin_painter.dart`, `editor_page.dart`, `editor_controller.dart`, `template_picker_screen.dart`, `template_layers.dart`, `template_canvas.dart`, `StatelessWidget`, `sticker_layer.dart`?",
       "why": "High betweenness centrality (0.029) - this node is a cross-community bridge."
-    },
-    {
-      "type": "bridge_node",
       "question": "Why does `_` connect `_` to `static const`?",
       "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
-    },
-    {
-      "type": "bridge_node",
       "question": "Why does `Project` connect `project_store.dart` to `project.dart`?",
       "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
-    },
-    {
-      "type": "isolated_nodes",
-      "question": "What connects `flutter_controller_`, `project_`, `child_content_` to the rest of the system?",
       "why": "583 weakly-connected nodes found - possible documentation gaps or missing edges."
-    },
-    {
-      "type": "low_cohesion",
       "question": "Should `Win32Window` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.0597567424643046 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
       "question": "Should `models.dart` be split into smaller, more focused modules?",
       "why": "Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
       "question": "Should `GeneratedPluginRegistrant.swift` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.04846938775510204 - nodes in this community are weakly interconnected."
-    }
-  ]
-}
