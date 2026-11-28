@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/catalogue/models.dart';
@@ -141,8 +143,8 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final f = i < widget.photos.length ? widget.photos[i] : null;
     final live = _live[i];
     Widget content;
-    final radius = s.displayRadius(scale);
-    final border = (sw * 0.012).clamp(2.0, 5.0);
+    final radius = r.displayRadius(scale);
+    final border = (swPx * 0.012).clamp(2.0, 5.0);
     final selected = widget.selectedSlot == i;
     // Empty slot: light backgrounds get a grey fill with a grey plus and
     final bg =

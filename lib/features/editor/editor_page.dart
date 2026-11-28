@@ -290,8 +290,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                             catalogBaseOf(widget.env.catalogUrl),
                         onSlotTap: _c.selectSlot,
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
               Container(

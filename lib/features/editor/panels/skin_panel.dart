@@ -58,8 +58,9 @@ class SkinPanel extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      width: 92,
-                      padding: const EdgeInsets.all(8),
+                      // Play parity: smaller tiles so panel fits + rows show.
+                      width: 80,
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: panelTileBg(context),
                         borderRadius: BorderRadius.circular(16),
@@ -83,7 +84,7 @@ class SkinPanel extends StatelessWidget {
                       ),
                     ),
                     SizedBox(
-                      width: 100,
+                      width: 80,
                       child: Text(
                         s.name,
                         maxLines: 1,

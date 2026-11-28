@@ -42,7 +42,7 @@ class SkinPainter extends CustomPainter {
     }
 
     final plate = raw['plate'] as Map?;
-    Rect content = Offset.zero & size;
+    Rect content = contentBox;
     if (plate != null) {
       final pad =
           ((plate['padding'] as num?)?.toDouble() ?? 0) * shortSide;
