@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
-import 'package:boothforyou/core/catalogue/models.dart';
-import 'package:boothforyou/features/editor/editor_controller.dart';
+ import 'dart:io';
+ 
+ import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
+ import 'package:boothforyou/core/catalogue/models.dart';
+ import 'package:boothforyou/core/render/photo_adjust.dart';
+ import 'package:boothforyou/features/editor/editor_controller.dart';
 
 Catalogue _catalogue() {
   const template = LayoutTemplate(
@@ -67,17 +70,45 @@ void main() {
     addTearDown(c.dispose);
   });
 
-  test('pickFilter resets adjust to filter default', () {
-    final c = EditorController(
-        catalogue: _catalogue(),
-        template: _catalogue().templates.first);
-    final f = FilterDef(
-        id: 'bw', name: 'BW', isPro: false, lut: null);
-    c.pickFilter(f);
-    expect(c.filter.id, 'bw');
-    expect(c.adjust.intensity, 1.0);
-    addTearDown(c.dispose);
-  });
+   test('pickFilter applies to selected slot only', () {
+     final c = EditorController(
+         catalogue: _catalogue(),
+         template: _catalogue().templates.first);
+     final f = FilterDef(
+         id: 'bw', name: 'BW', isPro: false, lut: null);
+     // No selection yet: still default, nothing applied.
+     c.pickFilter(f);
+     expect(c.slotFilterId(0), 'none');
+     addTearDown(c.dispose);
+   });
+ 
+   test('per-slot filter, adjust, mirror, reset, apply-all', () {
+     final c = EditorController(
+         catalogue: _catalogue(),
+         template: _catalogue().templates.first);
+     final files = [File('a.jpg'), File('b.jpg')];
+     c.fill([0, 1], files);
+     c.selectSlot(0);
+     final f = FilterDef(
+         id: 'bw', name: 'BW', isPro: false, lut: null);
+     c.pickFilter(f);
+     expect(c.slotFilterId(0), 'bw');
+     expect(c.slotFilterId(1), 'none');
+     c.setAdjust(const PhotoAdjust(brightness: 0.5));
+     expect(c.slotAdjust(0).brightness, 0.5);
+     expect(c.slotAdjust(1).brightness, 0.0);
+     c.toggleMirror();
+     expect(c.slotMirrored(0), isTrue);
+     expect(c.slotMirrored(1), isFalse);
+     c.setAdjust(const PhotoAdjust(brightness: 0.5), all: true);
+     expect(c.slotAdjust(1).brightness, 0.5);
+     c.resetAdjust();
+     expect(c.slotAdjust(0).brightness, 0.0);
+     expect(c.slotAdjust(0).intensity, 1.0);
+     c.clearSelection();
+     expect(c.selected, isNull);
+     addTearDown(c.dispose);
+   });
 
   test('pickLayout same id is a no-op', () {
     final cat = _catalogue();

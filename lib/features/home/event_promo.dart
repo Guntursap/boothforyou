@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/theme/app_tokens.dart';
 
-/// Active-event card + bottom sheet, mirroring `event_promo.dart`.
 /// "Lihat koleksinya" jumps to the template grid; "Nanti saja" dismisses.
 class EventPromoCard extends StatelessWidget {
   final BoothEvent event;

@@ -23,8 +23,7 @@ class TemplatePickerScreen extends ConsumerStatefulWidget {
       _TemplatePickerScreenState();
 }
 
-class _TemplatePickerScreenState
-    extends ConsumerState<TemplatePickerScreen> {
+class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
   /// Selected seasonal skin id for row 1. Empty = no seasonal row.
   String _skinId = '';
   bool _skinInit = false;
@@ -49,56 +48,48 @@ class _TemplatePickerScreenState
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, 'templatesTitle'))),
       body: catalogueAsync.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            Center(child: Text('Catalogue failed: $e')),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Catalogue failed: $e')),
         data: (cat) {
           final seasonal = cat.seasonalSkins(
-              cat.activeEvent(DateTime.now())?.season);
+            cat.activeEvent(DateTime.now())?.season,
+          );
           if (!_skinInit && seasonal.isNotEmpty) {
             _skinId = seasonal.first.id;
             _skinInit = true;
           }
           final skin = seasonal.isEmpty
               ? null
-              : seasonal.firstWhere((s) => s.id == _skinId,
-                  orElse: () => seasonal.first);
+              : seasonal.firstWhere(
+                  (s) => s.id == _skinId,
+                  orElse: () => seasonal.first,
+                );
           final dressed = skin != null;
           final items = _category == 'all'
               ? cat.templates
-              : cat.templates
-                  .where((t) => t.category == _category)
-                  .toList();
+              : cat.templates.where((t) => t.category == _category).toList();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (dressed)
                 _chips(
                   labels: [for (final s in seasonal) s.id],
-                  titleOf: (id) => seasonal
-                      .firstWhere((s) => s.id == id)
-                      .name,
+                  titleOf: (id) => seasonal.firstWhere((s) => s.id == id).name,
                   selected: skin.id,
                   onPick: (id) => setState(() => _skinId = id),
                 ),
               _chips(
-                labels: [
-                  'all',
-                  for (final c in cat.categories) c,
-                ],
+                labels: ['all', for (final c in cat.categories) c],
                 titleOf: (c) => c == 'all'
                     ? tr(context, 'all')
-                    : tr(
-                        context, _categoryKeys[c] ?? 'all'),
+                    : tr(context, _categoryKeys[c] ?? 'all'),
                 selected: _category,
                 onPick: (c) => setState(() => _category = c),
               ),
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(12),
-                  gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     childAspectRatio: 0.62,
                     crossAxisSpacing: 12,
@@ -106,11 +97,12 @@ class _TemplatePickerScreenState
                   ),
                   itemCount: items.length,
                   itemBuilder: (_, i) => _Card(
-                      template: items[i],
-                      catalogue: cat,
-                      env: widget.env,
-                      skin: skin,
-                      dressed: dressed),
+                    template: items[i],
+                    catalogue: cat,
+                    env: widget.env,
+                    skin: skin,
+                    dressed: dressed,
+                  ),
                 ),
               ),
             ],
@@ -140,7 +132,9 @@ class _TemplatePickerScreenState
                 borderRadius: BorderRadius.circular(24),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 10),
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: id == selected
                         ? const Color(0xFFF0A35E)
@@ -149,9 +143,7 @@ class _TemplatePickerScreenState
                     border: Border.all(
                       color: id == selected
                           ? const Color(0xFFF0A35E)
-                          : Theme.of(context)
-                              .colorScheme
-                              .outlineVariant,
+                          : Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                   child: Text(
@@ -161,9 +153,7 @@ class _TemplatePickerScreenState
                       fontWeight: FontWeight.w600,
                       color: id == selected
                           ? Colors.black87
-                          : Theme.of(context)
-                              .colorScheme
-                              .onSurface,
+                          : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -179,17 +169,19 @@ class _Card extends ConsumerWidget {
   final LayoutTemplate template;
   final Catalogue catalogue;
   final AppEnv env;
+
   /// Active seasonal skin for the dressed grid, or null for the
   /// schematic fallback (no seasonal content), like the original.
   final SkinDef? skin;
 
   final bool dressed;
-  const _Card(
-      {required this.template,
-      required this.catalogue,
-      required this.env,
-      required this.skin,
-      this.dressed = true});
+  const _Card({
+    required this.template,
+    required this.catalogue,
+    required this.env,
+    required this.skin,
+    this.dressed = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -206,12 +198,15 @@ class _Card extends ConsumerWidget {
           skinId: skin?.id ?? 'plain',
         );
         if (context.mounted) {
-          context.push('/editor', extra: {
-            'env': env,
-            'template': template,
-            'catalogue': catalogue,
-            'projectId': p.id,
-          });
+          context.push(
+            '/editor',
+            extra: {
+              'env': env,
+              'template': template,
+              'catalogue': catalogue,
+              'projectId': p.id,
+            },
+          );
         }
       },
       child: Column(
@@ -232,17 +227,15 @@ class _Card extends ConsumerWidget {
                                 fit: BoxFit.contain,
                                 child: TemplateCanvas(
                                   layout: template,
-                                  skin: skin ??
-                                      catalogue.skins.first,
-                                  filter:
-                                      catalogue.filters.first,
+                                  skin: skin ?? catalogue.skins.first,
+                                  filters: [catalogue.filters.first],
                                   photos: const [],
-                                  captionText: template.caption
-                                          ?.resolve(
-                                              DateTime.now()) ??
+                                  captionText:
+                                      template.caption?.resolve(
+                                        DateTime.now(),
+                                      ) ??
                                       '',
-                                  displayWidth:
-                                      constraints.maxWidth,
+                                  displayWidth: constraints.maxWidth,
                                   catalogBase: catalogBaseOf(env.catalogUrl),
                                 ),
                               ),
@@ -252,22 +245,17 @@ class _Card extends ConsumerWidget {
                             color: const Color(0xFF1C1C1E),
                             child: Center(
                               child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(8),
-                              child: StripThumb(
+                                borderRadius: BorderRadius.circular(8),
+                                child: StripThumb(
                                   template: template,
-                                  width:
-                                      constraints.maxWidth * 0.42,
-                                )
+                                  width: constraints.maxWidth * 0.42,
+                                ),
+                              ),
                             ),
                           ),
-                  )),
+                  ),
                   if (template.isPro)
-                    const Positioned(
-                      top: 6,
-                      right: 6,
-                      child: _ProBadge(),
-                    ),
+                    const Positioned(top: 6, right: 6, child: _ProBadge()),
                 ],
               ),
             ),
@@ -283,8 +271,10 @@ class _Card extends ConsumerWidget {
             ),
           ),
           Text(
-            tr(context, 'photosCount')
-                .replaceAll('{n}', '${template.slots.length}'),
+            tr(
+              context,
+              'photosCount',
+            ).replaceAll('{n}', '${template.slots.length}'),
             style: TextStyle(
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -302,8 +292,7 @@ class _ProBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFFA8A25E),
         borderRadius: BorderRadius.circular(8),
