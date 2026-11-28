@@ -98,27 +98,68 @@ class _StickerLayerState extends State<StickerLayer> {
     final placed = stickers == null
         ? const <_Placed>[]
         : _place(items, stickers, w, h, shortSide);
+    // Bands design-space mapping (Play parity): with `bands`, decor
+    // positions are band-local in design space (header at (0,0), body
+    // below header, footer at the bottom); design space maps
+    // non-uniformly onto the canvas.
+    final bands = widget.skin.raw['bands'] as Map?;
+    double dxx = 1.0, dyy = 1.0, designH = 0.0;
+    if (bands != null) {
+      final dw = (bands['designWidth'] as num?)?.toDouble() ??
+          widget.layout.canvasW;
+      designH = (bands['designHeight'] as num?)?.toDouble() ??
+          widget.layout.canvasH;
+      if (dw > 0) dxx = widget.layout.canvasW / dw;
+      if (designH > 0) dyy = widget.layout.canvasH / designH;
+    }
     return SizedBox(
       width: w,
       height: h,
       child: Stack(
         children: [
-          // Theme dressing (headers, footers, characters): centered
-          // on its design point, in template units.
+          // Theme dressing (headers, footers, characters), band-local.
           for (final m in decor)
             if (m is Map &&
                 m['asset'] is String &&
-                _assets[m['asset']] != null)
-              Positioned(
-                left: (m['x'] as num).toDouble() * s -
-                    (m['width'] as num).toDouble() * s / 2,
-                top: (m['y'] as num).toDouble() * s -
-                    (m['height'] as num).toDouble() * s / 2,
-                width: (m['width'] as num).toDouble() * s,
-                height: (m['height'] as num).toDouble() * s,
-                child: _AssetSticker(
-                    image: _assets[m['asset'] as String]!),
-              ),
+                _assets[m['asset'] as String] != null)
+              Builder(builder: (context) {
+                double bx = 0, by = 0;
+                if (bands != null) {
+                  switch (m['band'] as String?) {
+                    case 'body':
+                      by = (bands['header'] as num?)?.toDouble() ?? 0;
+                    case 'footer':
+                      by = designH -
+                          ((bands['footer'] as num?)?.toDouble() ?? 0);
+                  }
+                }
+                final ww =
+                    (m['width'] as num).toDouble() * dxx * s;
+                final hh =
+                    (m['height'] as num).toDouble() * dyy * s;
+                var left =
+                    ((m['x'] as num).toDouble() + bx) * dxx * s;
+                var top =
+                    ((m['y'] as num).toDouble() + by) * dyy * s;
+                switch (m['anchor'] as String?) {
+                  case 'left':
+                    top -= hh / 2;
+                  case 'right':
+                    left -= ww;
+                    top -= hh / 2;
+                  default:
+                    left -= ww / 2;
+                    top -= hh / 2;
+                }
+                return Positioned(
+                  left: left,
+                  top: top,
+                  width: ww,
+                  height: hh,
+                  child: _AssetSticker(
+                      image: _assets[m['asset'] as String]!),
+                );
+              }),
           for (final p in placed)
             if (p.asset == null)
               Positioned(

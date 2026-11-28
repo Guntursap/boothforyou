@@ -45,8 +45,8 @@ class NewStarBadge extends StatelessWidget {
   }
 }
 
-/// Small full-strip render of [layout] dressed in [skin], with grey
-/// slot placeholders like the original frame carousel.
+/// Small full-strip render of [layout] dressed in [skin], with white slot
+/// placeholders and an optional caption pill, like the original carousel.
 class SkinThumbMini extends StatelessWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
@@ -54,8 +54,6 @@ class SkinThumbMini extends StatelessWidget {
       {super.key, required this.layout, required this.skin});
   @override
   Widget build(BuildContext context) {
-    const w = 76.0;
-    const h = 104.0;
     final scale = (w / layout.canvasW < h / layout.canvasH)
         ? w / layout.canvasW
         : h / layout.canvasH;
@@ -82,8 +80,7 @@ class SkinThumbMini extends StatelessWidget {
                   height: s.h * scale,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF9AA0A6)
-                          .withValues(alpha: 0.85),
+                      color: Colors.white,
                       borderRadius: BorderRadius.all(
                           Radius.circular(
                               s.displayRadius(scale).x)),

@@ -8,17 +8,21 @@ Color parseHex(String? hex, [Color fallback = Colors.white]) {
   return Color(int.tryParse(h, radix: 16) ?? 0xFFFFFFFF);
 }
 
-class SlotRect {
-  final double x, y, w, h;
-  final double cornerRadius;
-  const SlotRect(this.x, this.y, this.w, this.h, [this.cornerRadius = 0]);
-  factory SlotRect.fromJson(Map<String, dynamic> j) => SlotRect(
-        (j['x'] as num).toDouble(),
-        (j['y'] as num).toDouble(),
-        (j['width'] as num).toDouble(),
-        (j['height'] as num).toDouble(),
-        (j['cornerRadius'] as num?)?.toDouble() ?? 0,
-      );
+ class SlotRect {
+   final double x, y, w, h;
+   final double cornerRadius;
+   /// Clockwise degrees (Play parity: tilt layouts rotate slots).
+   final double rotation;
+   const SlotRect(this.x, this.y, this.w, this.h,
+       [this.cornerRadius = 0, this.rotation = 0]);
+   factory SlotRect.fromJson(Map<String, dynamic> j) => SlotRect(
+         (j['x'] as num).toDouble(),
+         (j['y'] as num).toDouble(),
+         (j['width'] as num).toDouble(),
+         (j['height'] as num).toDouble(),
+         (j['cornerRadius'] as num?)?.toDouble() ?? 0,
+         (j['rotation'] as num?)?.toDouble() ?? 0,
+       );
 
   /// Rounded rect for this slot at display scale; a radius at least half
   /// the shortest edge collapses to a circle/ellipse.

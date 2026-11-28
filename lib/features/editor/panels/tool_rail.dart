@@ -26,7 +26,8 @@ class ToolRail extends StatelessWidget {
           tr(context, 'toolTeks')),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      // Play parity: bar ~67px @1080p (icon 28 + label 11 + gaps).
+      padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
         border: Border(
