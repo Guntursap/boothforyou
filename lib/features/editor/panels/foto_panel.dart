@@ -41,9 +41,9 @@ class FotoPanel extends StatelessWidget {
               ? tr(context, 'fotoHint')
               : tr(context, 'fotoHintSel').replaceAll('{n}', '${sel + 1}'),
           style: TextStyle(
-              fontSize: 13,
-              color:
-                  Theme.of(context).colorScheme.onSurfaceVariant),
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -66,14 +66,94 @@ class FotoPanel extends StatelessWidget {
             if (canRemove) ...[
               const SizedBox(width: 8),
               IconButton(
-                icon: Icon(Icons.delete_outlined,
-                    color: Theme.of(context).colorScheme.primary),
+                icon: Icon(
+                  Icons.delete_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: onRemove,
               ),
             ],
           ],
         ),
       ],
+    );
+  }
+
+  Widget _toolbar(BuildContext context, int sel) {
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        Text(
+          tr(context, 'fotoHintSel').replaceAll('{n}', '${sel + 1}'),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _ToolButton(
+              icon: Icons.photo_library_outlined,
+              label: tr(context, 'replace'),
+              onPressed: onReplace,
+            ),
+            _ToolButton(
+              icon: Icons.crop_outlined,
+              label: tr(context, 'cropPhoto'),
+              onPressed: onCrop,
+            ),
+            _ToolButton(
+              icon: Icons.flip_outlined,
+              label: tr(context, 'mirror'),
+              onPressed: onMirror,
+            ),
+            _ToolButton(
+              icon: Icons.restart_alt_outlined,
+              label: tr(context, 'reset'),
+              onPressed: onReset,
+            ),
+            _ToolButton(
+              icon: Icons.delete_outlined,
+              label: tr(context, 'delete'),
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ToolButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _ToolButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(fontSize: 11, color: color)),
+          ],
+        ),
+      ),
     );
   }
 }

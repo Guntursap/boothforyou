@@ -16,13 +16,18 @@ import 'template_layers.dart';
 class TemplateCanvas extends StatefulWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
-  final FilterDef filter;
-  final PhotoAdjust adjust;
+  final List<FilterDef> filters;
+  final List<PhotoAdjust> adjusts;
+  final List<bool> mirrored;
   final List<PhotoSource?> photos;
   final String captionText;
   final int? selectedSlot;
   final void Function(int slot)? onSlotTap;
   final double displayWidth;
+
+  /// When true (export capture): no selection ring, no empty-slot plus
+  /// or fill — empty slots show the skin background, like the original.
+  final bool hideChrome;
 
   /// "Latar" background override (Bingkai panel). Null = skin background.
   final Color? backgroundOverride;
@@ -36,13 +41,15 @@ class TemplateCanvas extends StatefulWidget {
     super.key,
     required this.layout,
     required this.skin,
-    required this.filter,
-    this.adjust = const PhotoAdjust(),
+    required this.filters,
+    this.adjusts = const [],
+    this.mirrored = const [],
     required this.photos,
     required this.captionText,
     this.selectedSlot,
     this.onSlotTap,
     this.displayWidth = 300,
+    this.hideChrome = false,
     this.backgroundOverride,
     this.captionColor,
     this.catalogBase = '',
@@ -190,30 +197,48 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       plusColor = Color.lerp(fillColor, const Color(0xFFFFFFFF), 0.36)!;
     }
     if (f == null) {
-      content = Container(
-        decoration: BoxDecoration(
-          color: fillColor,
-          borderRadius: BorderRadius.all(radius),
-          border: (light && !selected && !newEngine)
-              ? null
-              : Border.all(
-                  color: selected ? const Color(0xFFF0A35E) : frameColor,
-                  width: selected ? frameWidth + 1 : frameWidth,
+      content = widget.hideChrome
+          ? const SizedBox.expand()
+          : Container(
+              decoration: BoxDecoration(
+                color: fillColor,
+                borderRadius: BorderRadius.all(radius),
+                border: (light && !selected && !newEngine)
+                    ? null
+                    : Border.all(
+                        color: selected ? const Color(0xFFF0A35E) : frameColor,
+                        width: selected ? frameWidth + 1 : frameWidth,
+                      ),
+              ),
+              child: Center(
+                child: Text(
+                  '+',
+                  style: TextStyle(color: plusColor, fontSize: 28),
                 ),
-        ),
-        child: Center(
-          child: Text('+', style: TextStyle(color: plusColor, fontSize: 28)),
-        ),
-      );
+              ),
+            );
     } else {
+      final slotFilter = i < widget.filters.length
+          ? widget.filters[i]
+          : widget.filters.first;
+      final slotAdjust = i < widget.adjusts.length
+          ? widget.adjusts[i]
+          : const PhotoAdjust();
       content = FilteredPhoto(
         photo: f,
-        filter: widget.filter,
-        adjust: widget.adjust,
+        filter: slotFilter,
+        adjust: slotAdjust,
         crop: _cropOf(i),
         width: swPx,
         height: sh,
       );
+      if (i < widget.mirrored.length && widget.mirrored[i]) {
+        content = Transform(
+          transform: Matrix4.identity()..scaleByDouble(-1.0, 1.0, 1.0, 1.0),
+          alignment: Alignment.center,
+          child: content,
+        );
+      }
       if (live != null) {
         content = Transform(
           transform: Matrix4.identity()
@@ -224,49 +249,44 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
         );
       }
     }
-     // Tilt layouts rotate the slot rect about its own center (Play parity);
-     // gestures stay axis-aligned on the unrotated box.
-     final visual = Container(
-       decoration: BoxDecoration(
-         borderRadius: BorderRadius.all(radius),
-         border: (f != null || selected)
-             ? Border.all(
-                 color: selected
-                     ? const Color(0xFFF0A35E)
-                     : const Color(0xFFF5E8D5),
-                 width: selected ? border + 1 : border,
-               )
-             : null,
-       ),
-       clipBehavior: Clip.antiAlias,
-       child: content,
-     );
-     return Positioned(
-       left: r.x * scale,
-       top: s.y * scale,
-       width: swPx,
-       height: sh,
-       child: GestureDetector(
-         // Opaque: filled photos paint without hit-testing, so the
-         // detector must claim its own rect (empty slots hit via '+').
-         behavior: HitTestBehavior.opaque,
-         onTap: widget.onSlotTap == null ? null : () => widget.onSlotTap!(i),
-         onScaleStart: f == null ? null : (_) => _onScaleStart(i),
-         onScaleUpdate: f == null
-             ? null
-             : (d) => _onScaleUpdate(i, d, swPx, sh),
-         onScaleEnd: f == null
-             ? null
-             : (_) => _onScaleEnd(i, swPx, sh),
-         child: s.rotation == 0
-             ? visual
-             : Transform.rotate(
-                 angle: s.rotation * math.pi / 180,
-                 alignment: Alignment.center,
-                 child: visual,
-               ),
-       ),
-     );
+    // gestures stay axis-aligned on the unrotated box.
+    final visual = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.all(radius),
+        border: (f != null || selected) && !widget.hideChrome
+            ? Border.all(
+                color: selected
+                    ? const Color(0xFFF0A35E)
+                    : const Color(0xFFF5E8D5),
+                width: selected ? border + 1 : border,
+              )
+            : null,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: content,
+    );
+    return Positioned(
+      left: r.x * scale,
+      top: s.y * scale,
+      width: swPx,
+      height: sh,
+      child: GestureDetector(
+        // Opaque: filled photos paint without hit-testing, so the
+        // detector must claim its own rect (empty slots hit via '+').
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onSlotTap == null ? null : () => widget.onSlotTap!(i),
+        onScaleStart: f == null ? null : (_) => _onScaleStart(i),
+        onScaleUpdate: f == null ? null : (d) => _onScaleUpdate(i, d, swPx, sh),
+        onScaleEnd: f == null ? null : (_) => _onScaleEnd(i, swPx, sh),
+        child: s.rotation == 0
+            ? visual
+            : Transform.rotate(
+                angle: s.rotation * math.pi / 180,
+                alignment: Alignment.center,
+                child: visual,
+              ),
+      ),
+    );
   }
 
   Widget _caption(CaptionDef c, double scale) {

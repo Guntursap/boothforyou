@@ -13,21 +13,26 @@ enum EditorTool { foto, layout, bingkai, filter, atur, teks }
 /// caption, overrides Bingkai, tool, seleksi, undo. Tanpa BuildContext,
 /// tanpa Riverpod — page yang wiring side-effect (project store, nav).
 class EditorController extends ChangeNotifier {
-  EditorController(
-      {required this.catalogue,
-      required LayoutTemplate template})
-      : _layout = template,
-        _photos = List<File?>.filled(template.slots.length, null),
-        _skin = pickDefaultSkin(template, catalogue.skins),
-        _filter = catalogue.filters.first,
-        _adjust = PhotoAdjust(
-            intensity:
-                catalogue.filters.first.defaultIntensity);
+  EditorController({required this.catalogue, required LayoutTemplate template})
+    : _layout = template,
+      _photos = List<File?>.filled(template.slots.length, null),
+      _filters = List<String>.filled(template.slots.length, defaultFilterId),
+      _adjusts = List<PhotoAdjust>.generate(
+        template.slots.length,
+        (_) => const PhotoAdjust(),
+      ),
+      _mirrored = List<bool>.filled(template.slots.length, false),
+      _skin = pickDefaultSkin(template, catalogue.skins);
 
-  final Catalogue catalogue;
+   static const String defaultFilterId = 'none';
+ 
+   final Catalogue catalogue;
 
   LayoutTemplate _layout;
   List<File?> _photos;
+  List<String> _filters;
+  List<PhotoAdjust> _adjusts;
+  List<bool> _mirrored;
   SkinDef _skin;
   final TextEditingController caption = TextEditingController();
   final List<List<File?>> _history = [];
@@ -50,8 +55,7 @@ class EditorController extends ChangeNotifier {
   Color? get backgroundOverride => _bgOverride;
   Color? get captionColor => _captionColor;
   bool get canUndo => _history.isNotEmpty;
-  int get filledCount =>
-      _photos.where((f) => f != null).length;
+  int get filledCount => _photos.where((f) => f != null).length;
 
   bool get hasSelection =>
       _selected != null &&
@@ -59,9 +63,9 @@ class EditorController extends ChangeNotifier {
       _photos[_selected!] != null;
 
   List<LayoutTemplate> get sameCategoryTemplates => [
-        for (final t in catalogue.templates)
-          if (t.category == _layout.category) t
-      ];
+    for (final t in catalogue.templates)
+      if (t.category == _layout.category) t,
+  ];
 
   /// Effective caption: hidden, template date, or custom text.
   String captionText(DateTime now) {
@@ -107,11 +111,9 @@ class EditorController extends ChangeNotifier {
     if (only != null) return [only];
     final empty = [
       for (var i = 0; i < _photos.length; i++)
-        if (_photos[i] == null) i
+        if (_photos[i] == null) i,
     ];
-    return empty.isEmpty
-        ? List.generate(_photos.length, (i) => i)
-        : empty;
+    return empty.isEmpty ? List.generate(_photos.length, (i) => i) : empty;
   }
 
   void fill(List<int> slots, List<File> files) {
@@ -130,13 +132,40 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Per-slot grading state, mirroring the original (filter + adjust +
+  /// mirror per photo; "terapkan ke semua" copies the selected slot).
+  String slotFilterId(int i) =>
+      (i >= 0 && i < _filters.length) ? _filters[i] : defaultFilterId;
+
+  FilterDef slotFilter(int i) {
+    final id = slotFilterId(i);
+    return catalogue.filters.firstWhere(
+      (f) => f.id == id,
+      orElse: () => catalogue.filters.first,
+    );
+  }
+
+  PhotoAdjust slotAdjust(int i) =>
+      (i >= 0 && i < _adjusts.length) ? _adjusts[i] : const PhotoAdjust();
+
+  bool slotMirrored(int i) =>
+      (i >= 0 && i < _mirrored.length) ? _mirrored[i] : false;
+
+  List<T> _resized<T>(List<T> src, int n, T fill) =>
+      List<T>.generate(n, (i) => i < src.length ? src[i] : fill);
+
   void pickLayout(LayoutTemplate t) {
     if (t.id == _layout.id) return;
     snapshot();
     final kept = _photos;
     _layout = t;
     _photos = List<File?>.generate(
-        t.slots.length, (i) => i < kept.length ? kept[i] : null);
+      t.slots.length,
+      (i) => i < kept.length ? kept[i] : null,
+    );
+    _filters = _resized(_filters, t.slots.length, defaultFilterId);
+    _adjusts = _resized(_adjusts, t.slots.length, const PhotoAdjust());
+    _mirrored = _resized(_mirrored, t.slots.length, false);
     _selected = null;
     _useDate = true;
     caption.clear();
@@ -148,9 +177,46 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void pickFilter(FilterDef f, {bool all = false}) {
+    final ids = all
+        ? List<int>.generate(_filters.length, (i) => i)
+        : [if (_selected != null && _photos[_selected!] != null) _selected!];
+    for (final i in ids) {
+      _filters[i] = f.id;
+      _adjusts[i] = PhotoAdjust(intensity: f.defaultIntensity);
+    }
     notifyListeners();
   }
 
+  void setAdjust(PhotoAdjust a, {bool all = false}) {
+    final ids = all
+        ? List<int>.generate(_adjusts.length, (i) => i)
+        : [if (_selected != null && _photos[_selected!] != null) _selected!];
+    for (final i in ids) {
+      _adjusts[i] = a;
+    }
+    notifyListeners();
+  }
+
+  void resetAdjust({bool all = false}) {
+    final ids = all
+        ? List<int>.generate(_adjusts.length, (i) => i)
+        : [if (_selected != null && _photos[_selected!] != null) _selected!];
+    for (final i in ids) {
+      _adjusts[i] = PhotoAdjust(intensity: slotFilter(i).defaultIntensity);
+    }
+    notifyListeners();
+  }
+
+  void toggleMirror() {
+    final s = _selected;
+    if (s == null || _photos[s] == null) return;
+    _mirrored[s] = !_mirrored[s];
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selected = null;
     notifyListeners();
   }
 
@@ -193,9 +259,7 @@ class EditorController extends ChangeNotifier {
   /// (only when colored, like the original).
   Color? get _bgFirst {
     final bg = _skin.background;
-    return bg.computeLuminance() < 0.85 && !bgPalette.contains(bg)
-        ? bg
-        : null;
+    return bg.computeLuminance() < 0.85 && !bgPalette.contains(bg) ? bg : null;
   }
 
   List<Color> get bgOptions {
@@ -207,16 +271,13 @@ class EditorController extends ChangeNotifier {
 
   void toggleBackground(Color c) {
     final sb = _skin.background;
-    _bgOverride =
-        (c == sb || c == _bgOverride) ? null : c;
+    _bgOverride = (c == sb || c == _bgOverride) ? null : c;
     notifyListeners();
   }
 
   Color? get dateDefault {
     final cap = _layout.caption;
-    return cap == null
-        ? null
-        : (cap.useAccent ? _skin.accent : Colors.black87);
+    return cap == null ? null : (cap.useAccent ? _skin.accent : Colors.black87);
   }
 
   List<Color> get dateOptions {
@@ -228,8 +289,7 @@ class EditorController extends ChangeNotifier {
 
   void toggleCaptionColor(Color c) {
     final d = dateDefault;
-    _captionColor =
-        (c == d || c == _captionColor) ? null : c;
+    _captionColor = (c == d || c == _captionColor) ? null : c;
     notifyListeners();
   }
 
