@@ -128,14 +128,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       return;
     }
     _c.setBusy(true);
-    final started = DateTime.now();
     try {
-      final prefs = ref.read(prefsServiceProvider);
-      final preset = ExportPreset.resolve(prefs.exportSize);
-      final useJpg = prefs.exportFormat == 'jpg';
-      final longest = _c.layout.canvasW > _c.layout.canvasH
-          ? _c.layout.canvasW
-          : _c.layout.canvasH;
       final maxEdge = preset.edgeFor(longest.round());
       final raw = await StripExporter.capture(_boundary, maxEdge: maxEdge);
       if (raw == null) throw StateError('render null');
@@ -155,15 +148,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
         '${dir.path}/boothforyou_${_c.layout.id}_${DateTime.now().millisecondsSinceEpoch}.$ext',
       );
       await file.writeAsBytes(bytes);
-      final ms = DateTime.now().difference(started).inMilliseconds;
       if (!mounted) return;
-      await showExportSheet(
-        context,
-        file,
-        bytes,
-        ms,
-        debugOverlay: widget.env.debugOverlay,
-      );
       if (!mounted) return;
       await ref.read(prefsServiceProvider).bumpExportCount();
       _syncProjectPhotos();

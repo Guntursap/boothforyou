@@ -16,10 +16,6 @@ import '../../core/widgets/rename_project_dialog.dart';
 import '../../widgets/template_canvas.dart';
 import '../../l10n/strings.dart';
 import 'event_promo.dart';
-/// Project home: title + settings shortcut, active event card, project
-/// list (or the empty state), "Proyek baru" entry points.
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

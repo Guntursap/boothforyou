@@ -29,27 +29,19 @@ class EditorController extends ChangeNotifier {
   LayoutTemplate _layout;
   List<File?> _photos;
   SkinDef _skin;
-  FilterDef _filter;
-  PhotoAdjust _adjust;
   final TextEditingController caption = TextEditingController();
   final List<List<File?>> _history = [];
   int? _selected;
   EditorTool _tool = EditorTool.foto;
   bool _busy = false;
-
-  /// Teks panel state: show/hide caption dan date-vs-custom source.
   bool _showCaption = true;
   bool _useDate = true;
-
-  /// Bingkai overrides, session-only seperti panel original.
   Color? _bgOverride;
   Color? _captionColor;
 
   LayoutTemplate get layout => _layout;
   List<File?> get photos => _photos;
   SkinDef get skin => _skin;
-  FilterDef get filter => _filter;
-  PhotoAdjust get adjust => _adjust;
   EditorTool get tool => _tool;
   int? get selected => _selected;
   bool get busy => _busy;
@@ -156,14 +148,9 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void pickFilter(FilterDef f) {
-    _filter = f;
-    _adjust = PhotoAdjust(intensity: f.defaultIntensity);
     notifyListeners();
   }
 
-  void setAdjust(PhotoAdjust a) {
-    _adjust = a;
     notifyListeners();
   }
 

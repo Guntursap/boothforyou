@@ -19,16 +19,17 @@ LayoutTemplate _layout() => LayoutTemplate.fromJson({
 Future<void> _pump(WidgetTester t, void Function(int) onTap) async {
   await t.pumpWidget(MaterialApp(
     home: Scaffold(
-      body: TemplateCanvas(
-        layout: _layout(),
-        skin: SkinDef.fromJson(
-            {'id': 's', 'name': 's', 'background': '#333333'}),
-        filter:
-            FilterDef.fromJson({'id': 'f', 'name': 'f', 'intensity': 1.0}),
-        photos: const [null],
-        captionText: '',
-        onSlotTap: onTap,
-      ),
+       body: TemplateCanvas(
+         layout: _layout(),
+         skin: SkinDef.fromJson(
+             {'id': 's', 'name': 's', 'background': '#333333'}),
+         filters: [
+           FilterDef.fromJson({'id': 'f', 'name': 'f', 'intensity': 1.0})
+         ],
+         photos: const [null],
+         captionText: '',
+         onSlotTap: onTap,
+       ),
     ),
   ));
   await t.pump();

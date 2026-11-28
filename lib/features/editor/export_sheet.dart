@@ -1,37 +1,36 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
-import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../data/models/export_preset.dart';
 import '../../l10n/strings.dart';
 
-/// Export bottom sheet + success dialog, mirroring `export_sheet.dart`
-/// and `export_success_dialog.dart`.
-Future<void> showExportSheet(
-  BuildContext context,
-  File file,
-  Uint8List bytes,
-  int ms, {
-  bool debugOverlay = false,
+/// Export options bottom sheet mirroring the original:
+/// warning when empty, FORMAT (JPG/PNG), UKURAN (4 sizes), Simpan.
+/// Returns the chosen (format, sizeId), or null when dismissed.
+Future<({String format, String sizeId})?> showExportOptions(
+  BuildContext context, {
+  required bool empty,
+  required String format,
+  required String sizeId,
+  required int canvasLongest,
 }) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<({String format, String sizeId})>(
     context: context,
+    isScrollControlled: true,
     builder: (_) => SafeArea(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ListTile(
-            leading:
-                Icon(Icons.share, color: Theme.of(context).colorScheme.primary),
-            title: Text(tr(context, 'share')),
-            onTap: () async {
-              Navigator.pop(context);
-              await SharePlus.instance.share(
-                  ShareParams(files: [XFile(file.path)]));
-            },
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: scheme.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.print_outlined,
@@ -70,10 +69,11 @@ Future<void> showExportSheet(
                   'export ${ms}ms · ${bytes.length}B',
                   style: TextStyle(fontSize: 12)),
             ),
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 Future<void> showExportSuccessDialog(BuildContext context) {
