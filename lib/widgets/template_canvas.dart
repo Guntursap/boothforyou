@@ -9,6 +9,7 @@ import '../../core/render/photo_adjust.dart';
 import '../../core/render/skin_painter.dart';
 import '../../core/render/sticker_layer.dart';
 import 'template_layers.dart';
+
 /// Full editor canvas, mirroring `template_canvas.dart`: skin dressing,
 /// gesture-editable photos (pan/zoom committed per slot), divider layers,
 /// stickers, caption. Export captures this subtree via RepaintBoundary.
@@ -54,9 +55,7 @@ class _LiveGesture {
   SlotCrop base;
   Offset acc;
   double factor;
-  _LiveGesture(this.base)
-      : acc = Offset.zero,
-        factor = 1;
+  _LiveGesture(this.base) : acc = Offset.zero, factor = 1;
 }
 
 class _TemplateCanvasState extends State<TemplateCanvas> {
@@ -69,8 +68,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     _live[i] = _LiveGesture(_cropOf(i));
   }
 
-  void _onScaleUpdate(int i, ScaleUpdateDetails d, double slotW,
-      double slotH) {
+  void _onScaleUpdate(int i, ScaleUpdateDetails d, double slotW, double slotH) {
     final live = _live[i];
     if (live == null) return;
     setState(() {
@@ -107,10 +105,11 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
           Positioned.fill(
             child: IgnorePointer(
               child: SkinBackground(
-                  layout: layout,
-                  skin: widget.skin,
-                  scale: scale,
-                  backgroundOverride: widget.backgroundOverride),
+                layout: layout,
+                skin: widget.skin,
+                scale: scale,
+                backgroundOverride: widget.backgroundOverride,
+              ),
             ),
           ),
           for (var i = 0; i < layout.slots.length; i++)
@@ -118,27 +117,34 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
           Positioned.fill(
             child: IgnorePointer(
               child: TemplateLayers(
-                  layout: layout,
-                  sx: scale,
-                  sy: scale,
-                  catalogBase: widget.catalogBase),
+                layout: layout,
+                sx: scale,
+                sy: scale,
+                catalogBase: widget.catalogBase,
+              ),
             ),
           ),
           Positioned.fill(
             child: IgnorePointer(
               child: StickerLayer(
-                  layout: layout, skin: widget.skin, scale: scale),
+                layout: layout,
+                skin: widget.skin,
+                scale: scale,
+              ),
             ),
           ),
-          if (layout.caption != null)
-            _caption(layout.caption!, scale),
+          if (layout.caption != null) _caption(layout.caption!, scale),
         ],
       ),
     );
   }
 
   Widget _slot(SlotRect s, int i, double scale) {
-    final sw = s.w * scale;
+    // Slots sit at template coordinates; the preview box is fit to the
+    // viewport and centered (Play parity), so no extra inset is applied.
+    const cream = Color(0xFFF5E8D5);
+    final r = s;
+    final swPx = s.w * scale;
     final sh = s.h * scale;
     final f = i < widget.photos.length ? widget.photos[i] : null;
     final live = _live[i];
@@ -147,31 +153,56 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final selected = widget.selectedSlot == i;
     // Empty slot: light backgrounds get a grey fill with a grey plus and
-    final bg =
-        widget.backgroundOverride ?? widget.skin.background;
+    final bg = widget.backgroundOverride ?? widget.skin.background;
     final light = bg.computeLuminance() > 0.6;
-    const cream = Color(0xFFF5E8D5);
+    // New-engine skins (Play parity): window-styled frame + plate fill.
+    final newEngine = widget.skin.raw['bands'] is Map;
+    Color frameColor = cream;
+    double frameWidth = border;
+    Color fillColor = light ? const Color(0xFFEEEEEE) : const Color(0x00000000);
+    Color plusColor = light ? const Color(0xFFBDBDBD) : cream;
+    if (newEngine) {
+      final shortSide = math
+          .min(widget.layout.canvasW, widget.layout.canvasH)
+          .toDouble();
+      final win = widget.skin.raw['window'] as Map?;
+      final winColors = win?['colors'] as List?;
+      frameColor = parseHex(
+        (winColors != null && winColors.isNotEmpty
+                ? winColors.first as String?
+                : null) ??
+            win?['color'] as String?,
+        cream,
+      );
+      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * shortSide;
+      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      frameWidth = math.max(2.0, (winW + rimW) * scale);
+      // Play draws the frame slightly translucent so the batik shows
+      // through (mottled gold instead of flat): match measured pixels.
+      frameColor = frameColor.withValues(alpha: 0.65);
+      final plate = widget.skin.raw['plate'] as Map?;
+      // Play parity: flat dark fill (calibrated to Play pixels).
+      fillColor = Color.lerp(
+        parseHex(plate?['color'] as String?, widget.skin.background),
+        const Color(0xFFFFFFFF),
+        0.07,
+      )!;
+      plusColor = Color.lerp(fillColor, const Color(0xFFFFFFFF), 0.36)!;
+    }
     if (f == null) {
       content = Container(
         decoration: BoxDecoration(
-          color: light ? const Color(0xFFEEEEEE) : null,
+          color: fillColor,
           borderRadius: BorderRadius.all(radius),
-          border: light && !selected
+          border: (light && !selected && !newEngine)
               ? null
               : Border.all(
-                  color: selected
-                      ? const Color(0xFFF0A35E)
-                      : cream,
-                  width: selected ? border + 1 : border,
+                  color: selected ? const Color(0xFFF0A35E) : frameColor,
+                  width: selected ? frameWidth + 1 : frameWidth,
                 ),
         ),
         child: Center(
-          child: Text('+',
-              style: TextStyle(
-                  color: light
-                      ? const Color(0xFFBDBDBD)
-                      : cream,
-                  fontSize: 28)),
+          child: Text('+', style: TextStyle(color: plusColor, fontSize: 28)),
         ),
       );
     } else {
@@ -180,7 +211,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
         filter: widget.filter,
         adjust: widget.adjust,
         crop: _cropOf(i),
-        width: sw,
+        width: swPx,
         height: sh,
       );
       if (live != null) {
@@ -193,42 +224,49 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
         );
       }
     }
-    return Positioned(
-      left: s.x * scale,
-      top: s.y * scale,
-      width: sw,
-      height: sh,
-      child: GestureDetector(
-        // Opaque: filled photos paint without hit-testing, so the
-        // detector must claim its own rect (empty slots hit via '+').
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onSlotTap == null
-            ? null
-            : () => widget.onSlotTap!(i),
-        onScaleStart: f == null ? null : (_) => _onScaleStart(i),
-        onScaleUpdate: f == null
-            ? null
-            : (d) => _onScaleUpdate(i, d, sw, sh),
-        onScaleEnd: f == null
-            ? null
-            : (_) => _onScaleEnd(i, sw, sh),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(radius),
-            border: (f != null || selected)
-                ? Border.all(
-                    color: selected
-                        ? const Color(0xFFF0A35E)
-                        : const Color(0xFFF5E8D5),
-                    width: selected ? border + 1 : border,
-                  )
-                : null,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: content,
-        ),
-      ),
-    );
+     // Tilt layouts rotate the slot rect about its own center (Play parity);
+     // gestures stay axis-aligned on the unrotated box.
+     final visual = Container(
+       decoration: BoxDecoration(
+         borderRadius: BorderRadius.all(radius),
+         border: (f != null || selected)
+             ? Border.all(
+                 color: selected
+                     ? const Color(0xFFF0A35E)
+                     : const Color(0xFFF5E8D5),
+                 width: selected ? border + 1 : border,
+               )
+             : null,
+       ),
+       clipBehavior: Clip.antiAlias,
+       child: content,
+     );
+     return Positioned(
+       left: r.x * scale,
+       top: s.y * scale,
+       width: swPx,
+       height: sh,
+       child: GestureDetector(
+         // Opaque: filled photos paint without hit-testing, so the
+         // detector must claim its own rect (empty slots hit via '+').
+         behavior: HitTestBehavior.opaque,
+         onTap: widget.onSlotTap == null ? null : () => widget.onSlotTap!(i),
+         onScaleStart: f == null ? null : (_) => _onScaleStart(i),
+         onScaleUpdate: f == null
+             ? null
+             : (d) => _onScaleUpdate(i, d, swPx, sh),
+         onScaleEnd: f == null
+             ? null
+             : (_) => _onScaleEnd(i, swPx, sh),
+         child: s.rotation == 0
+             ? visual
+             : Transform.rotate(
+                 angle: s.rotation * math.pi / 180,
+                 alignment: Alignment.center,
+                 child: visual,
+               ),
+       ),
+     );
   }
 
   Widget _caption(CaptionDef c, double scale) {
@@ -260,7 +298,8 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             style: TextStyle(
               fontSize: (c.fontSize * scale).clamp(6.0, 40.0),
               letterSpacing: c.letterSpacing * scale,
-              color: widget.captionColor ??
+              color:
+                  widget.captionColor ??
                   (c.useAccent ? widget.skin.accent : Colors.black87),
               fontWeight: FontWeight.w600,
             ),
