@@ -13,17 +13,19 @@ class ProBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: const Color(0xFFA8A25E),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text('PRO',
-          style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87)),
+      child: const Text(
+        'PRO',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+          color: Colors.black87,
+        ),
+      ),
     );
   }
 }
@@ -50,8 +52,19 @@ class NewStarBadge extends StatelessWidget {
 class SkinThumbMini extends StatelessWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
-  const SkinThumbMini(
-      {super.key, required this.layout, required this.skin});
+  final double w;
+  final double h;
+  final String captionText;
+  final Color? captionColor;
+  const SkinThumbMini({
+    super.key,
+    required this.layout,
+    required this.skin,
+    this.w = 76.0,
+    this.h = 104.0,
+    this.captionText = '',
+    this.captionColor,
+  });
   @override
   Widget build(BuildContext context) {
     final scale = (w / layout.canvasW < h / layout.canvasH)
@@ -69,8 +82,7 @@ class SkinThumbMini extends StatelessWidget {
           child: Stack(
             children: [
               Positioned.fill(
-                child: SkinBackground(
-                    layout: layout, skin: skin, scale: scale),
+                child: SkinBackground(layout: layout, skin: skin, scale: scale),
               ),
               for (final s in layout.slots)
                 Positioned(
@@ -82,13 +94,49 @@ class SkinThumbMini extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.all(
-                          Radius.circular(
-                              s.displayRadius(scale).x)),
+                        Radius.circular(s.displayRadius(scale).x),
+                      ),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              if (captionText.isNotEmpty && layout.caption != null)
+                Positioned(
+                  left: layout.caption!.x * scale,
+                  top: layout.caption!.y * scale,
+                  width: layout.caption!.w * scale,
+                  height: layout.caption!.h * scale,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        captionText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: (layout.caption!.fontSize * scale).clamp(
+                            4.0,
+                            10.0,
+                          ),
+                          fontWeight: FontWeight.w700,
+                          color: captionColor ?? Colors.black87,
+                        ),
+                      ),
                     ),
                   ),
                 ),
             ],
-        ),
+          ),
         ),
       ),
     );
@@ -99,8 +147,8 @@ class SkinThumbMini extends StatelessWidget {
 /// light mode, like the original carousel tiles.
 Color panelTileBg(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF1C1C1E)
-        : const Color(0xFFE9E4DE);
+    ? const Color(0xFF1C1C1E)
+    : const Color(0xFFE9E4DE);
 
 /// Horizontal color row with a title and optional trailing preview.
 class ColorSectionRow extends StatelessWidget {
@@ -136,8 +184,7 @@ class ColorSectionRow extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: colors.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (_, i) {
                 final c = colors[i];
                 final active = selected == c;
@@ -152,17 +199,21 @@ class ColorSectionRow extends StatelessWidget {
                       border: active
                           ? Border.all(
                               color: const Color(0xFFF0A35E),
-                              width: 2.5)
+                              width: 2.5,
+                            )
                           : Border.all(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outlineVariant,
+                            ),
                     ),
                     child: active
-                        ? Icon(Icons.check,
+                        ? Icon(
+                            Icons.check,
                             color: c.computeLuminance() > 0.5
                                 ? Colors.black
-                                : Colors.white)
+                                : Colors.white,
+                          )
                         : null,
                   ),
                 );
@@ -180,11 +231,12 @@ class ToggleRow extends StatelessWidget {
   final String label;
   final bool value;
   final void Function(bool) onChanged;
-  const ToggleRow(
-      {super.key,
-      required this.label,
-      required this.value,
-      required this.onChanged});
+  const ToggleRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -201,8 +253,7 @@ class ToggleRow extends StatelessWidget {
         Switch(
           value: value,
           activeThumbColor: const Color(0xFFF0A35E),
-          activeTrackColor:
-              const Color(0xFFF0A35E).withValues(alpha: 0.4),
+          activeTrackColor: const Color(0xFFF0A35E).withValues(alpha: 0.4),
           onChanged: onChanged,
         ),
       ],
@@ -219,10 +270,11 @@ class SelectHint extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.touch_app_outlined,
-              size: 40,
-              color:
-                  Theme.of(context).colorScheme.onSurfaceVariant),
+          Icon(
+            Icons.touch_app_outlined,
+            size: 40,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(height: 12),
           Text(
             tr(context, 'selectPhotoFirst'),

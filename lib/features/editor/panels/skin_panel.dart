@@ -67,13 +67,21 @@ class SkinPanel extends StatelessWidget {
                         border: active
                             ? Border.all(color: orange, width: 2)
                             : Border.all(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .outlineVariant),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outlineVariant,
+                              ),
                       ),
                       child: Stack(
                         children: [
-                          SkinThumbMini(layout: layout, skin: s),
+                          SkinThumbMini(
+                            layout: layout,
+                            skin: s,
+                            w: 68,
+                            h: 94,
+                            captionText: captionPreview,
+                            captionColor: captionPreviewColor,
+                          ),
                           if (s.isNew)
                             const Positioned(
                               top: 0,
@@ -97,9 +105,7 @@ class SkinPanel extends StatelessWidget {
                               : FontWeight.normal,
                           color: active
                               ? orange
-                              : Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -122,15 +128,13 @@ class SkinPanel extends StatelessWidget {
             selected: dateSelected,
             onPick: onPickCaptionColor,
             trailing: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 14, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outlineVariant),
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               child: Text(
                 captionPreview,
