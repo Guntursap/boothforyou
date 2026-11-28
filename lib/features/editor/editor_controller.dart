@@ -13,20 +13,23 @@ enum EditorTool { foto, layout, bingkai, filter, atur, teks }
 /// caption, overrides Bingkai, tool, seleksi, undo. Tanpa BuildContext,
 /// tanpa Riverpod — page yang wiring side-effect (project store, nav).
 class EditorController extends ChangeNotifier {
-  EditorController({required this.catalogue, required LayoutTemplate template})
-    : _layout = template,
-      _photos = List<File?>.filled(template.slots.length, null),
-      _filters = List<String>.filled(template.slots.length, defaultFilterId),
-      _adjusts = List<PhotoAdjust>.generate(
-        template.slots.length,
-        (_) => const PhotoAdjust(),
-      ),
-      _mirrored = List<bool>.filled(template.slots.length, false),
-      _skin = pickDefaultSkin(template, catalogue.skins);
+  EditorController({
+    required this.catalogue,
+    required LayoutTemplate template,
+    SkinDef? initialSkin,
+  }) : _layout = template,
+       _photos = List<File?>.filled(template.slots.length, null),
+       _filters = List<String>.filled(template.slots.length, defaultFilterId),
+       _adjusts = List<PhotoAdjust>.generate(
+         template.slots.length,
+         (_) => const PhotoAdjust(),
+       ),
+       _mirrored = List<bool>.filled(template.slots.length, false),
+       _skin = initialSkin ?? pickDefaultSkin(template, catalogue.skins);
 
-   static const String defaultFilterId = 'none';
- 
-   final Catalogue catalogue;
+  static const String defaultFilterId = 'none';
+
+  final Catalogue catalogue;
 
   LayoutTemplate _layout;
   List<File?> _photos;

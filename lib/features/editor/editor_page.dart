@@ -68,9 +68,22 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   void initState() {
     super.initState();
+    // Restore the project's saved skin (the picker stores the seasonal
+    // pick here); fall back to the template default for old projects.
+    SkinDef? savedSkin;
+    try {
+      final projects = ref.read(projectsProvider);
+      for (final p in projects) {
+        if (p.id == widget.projectId) {
+          savedSkin = widget.catalogue.skinById(p.skinId);
+          break;
+        }
+      }
+    } catch (_) {}
     _c = EditorController(
       catalogue: widget.catalogue,
       template: widget.template,
+      initialSkin: savedSkin,
     );
     _booth = BoothPhotoCapture(
       openBooth: (frames) => context.push<List<File>>('/booth?frames=$frames'),
@@ -399,7 +412,9 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     onPick: _pickLayout,
                   ),
                   EditorTool.bingkai => SkinPanel(
-                    skins: widget.catalogue.skins,
+                    skins: widget.catalogue.bingkaiSkins(
+                      widget.catalogue.activeEvent(DateTime.now())?.season,
+                    ),
                     activeSkinId: _c.skin.id,
                     layout: _c.layout,
                     bgOptions: _c.bgOptions,
