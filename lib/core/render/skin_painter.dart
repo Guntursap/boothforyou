@@ -31,6 +31,10 @@ class SkinPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shortSide = min(layout.canvasW, layout.canvasH) * scale;
     final raw = skin.raw;
+    // Hard clip: pattern strokes (rotated stripes) must never bleed
+    // outside the canvas box (Play parity: viewport stays clean).
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     final contentBox = Offset.zero & size;
     canvas.drawRect(
       contentBox,
@@ -41,14 +45,12 @@ class SkinPainter extends CustomPainter {
     if (pattern != null) {
       _paintPattern(canvas, size, shortSide, pattern);
     }
-
     final plate = raw['plate'] as Map?;
-    Rect content = contentBox;
     if (plate != null) {
       final pad = ((plate['padding'] as num?)?.toDouble() ?? 0) * shortSide;
       // Zero padding means no plate (full-bleed would hide the skin).
       if (pad >= 1.0) {
-        content = Rect.fromLTWH(
+        final plateRect = Rect.fromLTWH(
           pad,
           pad,
           size.width - pad * 2,
@@ -56,9 +58,9 @@ class SkinPainter extends CustomPainter {
         );
         final radius =
             ((plate['radius'] as num?)?.toDouble() ?? 0) *
-            min(content.width, content.height);
+            min(plateRect.width, plateRect.height);
         canvas.drawRRect(
-          RRect.fromRectAndRadius(content, Radius.circular(radius)),
+          RRect.fromRectAndRadius(plateRect, Radius.circular(radius)),
           Paint()..color = parseHex(plate['color'] as String?),
         );
         final outline = parseHex(
@@ -69,7 +71,7 @@ class SkinPainter extends CustomPainter {
             ((plate['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
         if (outlineWidth >= 0.5 && outline.a > 0) {
           canvas.drawRRect(
-            RRect.fromRectAndRadius(content, Radius.circular(radius)),
+            RRect.fromRectAndRadius(plateRect, Radius.circular(radius)),
             Paint()
               ..color = outline
               ..style = PaintingStyle.stroke
@@ -78,44 +80,13 @@ class SkinPainter extends CustomPainter {
         }
       }
     }
-
-    final window = raw['window'] as Map?;
-    if (window != null) {
-      final w = ((window['width'] as num?)?.toDouble() ?? 0) * shortSide;
-      if (w > 0.5) {
-        final inset = content;
-        final winColors = window['colors'] as List?;
-        final windowColor = winColors != null && winColors.isNotEmpty
-            ? parseHex(winColors.first as String?, const Color(0xFFFFFFFF))
-            : parseHex(window['color'] as String?);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(inset, Radius.circular(w)),
-          Paint()
-            ..color = windowColor
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w,
-        );
-        final rimColor = parseHex(
-          window['rimColor'] as String?,
-          Colors.transparent,
-        );
-        final rimWidth =
-            ((window['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
-        if (rimWidth >= 0.5 && rimColor.a > 0) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(inset, Radius.circular(w + rimWidth)),
-            Paint()
-              ..color = rimColor
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = rimWidth,
-          );
-        }
-      }
-    }
-
+    // NOTE: no canvas-level window/rim stroke (Play parity): the original
+    // draws no rim at the canvas edge; window styling lives on the
+    // per-slot frames. Plate + film paths above are kept.
     if ((raw['frame'] as String?) == 'film') {
       _paintFilmFrame(canvas, size);
     }
+    canvas.restore();
   }
 
   void _paintPattern(Canvas canvas, Size size, double shortSide, Map pattern) {

@@ -147,12 +147,34 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
   }
 
   Widget _slot(SlotRect s, int i, double scale) {
-    // Slots sit at template coordinates; the preview box is fit to the
-    // viewport and centered (Play parity), so no extra inset is applied.
+    // New-engine skins: the slot rect is inset by the frame stack M
+    // (window + rim + outline widths, design px, plus a border allowance),
+    // matching Play's measured slot boxes (~17 design px total).
+    final newEngine = widget.skin.raw['bands'] is Map;
+    final shortSide = math
+        .min(widget.layout.canvasW, widget.layout.canvasH)
+        .toDouble();
+    var sx = s.x;
+    var sy = s.y;
+    var sw = s.w;
+    var sh = s.h;
+    if (newEngine) {
+      final win0 = widget.skin.raw['window'] as Map?;
+      final winD = ((win0?['width'] as num?)?.toDouble() ?? 0) * shortSide;
+      final rimD = ((win0?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      final plate0 = widget.skin.raw['plate'] as Map?;
+      final outD =
+          ((plate0?['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      final m = winD + rimD + outD + 6.0;
+      sx = s.x + m;
+      sy = s.y + m;
+      sw = s.w - m * 2;
+      sh = s.h - m * 2;
+    }
     const cream = Color(0xFFF5E8D5);
-    final r = s;
-    final swPx = s.w * scale;
-    final sh = s.h * scale;
+    final r = SlotRect(sx, sy, sw, sh, s.cornerRadius, s.rotation);
+    final swPx = sw * scale;
+    final shPx = sh * scale;
     final f = i < widget.photos.length ? widget.photos[i] : null;
     final live = _live[i];
     Widget content;
@@ -160,10 +182,10 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final selected = widget.selectedSlot == i;
     // Empty slot: light backgrounds get a grey fill with a grey plus and
+    // no border; old skins keep this look.
     final bg = widget.backgroundOverride ?? widget.skin.background;
     final light = bg.computeLuminance() > 0.6;
-    // New-engine skins (Play parity): window-styled frame + plate fill.
-    final newEngine = widget.skin.raw['bands'] is Map;
+    // New-engine frame: window color/translucency, width from window+rim.
     Color frameColor = cream;
     double frameWidth = border;
     Color fillColor = light ? const Color(0xFFEEEEEE) : const Color(0x00000000);
@@ -184,14 +206,8 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       // Play draws the frame slightly translucent so the batik shows
       // through (mottled gold instead of flat): match measured pixels.
       frameColor = frameColor.withValues(alpha: 0.65);
-      final plate = widget.skin.raw['plate'] as Map?;
-      // Play parity: flat dark fill (calibrated to Play pixels).
-      fillColor = Color.lerp(
-        parseHex(plate?['color'] as String?, widget.skin.background),
-        const Color(0xFFFFFFFF),
-        0.07,
-      )!;
-      plusColor = Color.lerp(fillColor, const Color(0xFFFFFFFF), 0.36)!;
+      fillColor = const Color(0x00000000);
+      plusColor = const Color(0xFFFFFFFF);
     }
     if (f == null) {
       content = widget.hideChrome
@@ -227,7 +243,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
         adjust: slotAdjust,
         crop: _cropOf(i),
         width: swPx,
-        height: sh,
+        height: shPx,
       );
       if (i < widget.mirrored.length && widget.mirrored[i]) {
         content = Transform(
@@ -264,26 +280,36 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     );
     return Positioned(
       left: r.x * scale,
-      top: s.y * scale,
+      top: r.y * scale,
       width: swPx,
-      height: sh,
+      height: shPx,
       child: GestureDetector(
         // Opaque: filled photos paint without hit-testing, so the
         // detector must claim its own rect (empty slots hit via '+').
         behavior: HitTestBehavior.opaque,
         onTap: widget.onSlotTap == null ? null : () => widget.onSlotTap!(i),
         onScaleStart: f == null ? null : (_) => _onScaleStart(i),
-        onScaleUpdate: f == null ? null : (d) => _onScaleUpdate(i, d, swPx, sh),
-        onScaleEnd: f == null ? null : (_) => _onScaleEnd(i, swPx, sh),
-        child: s.rotation == 0
+        onScaleUpdate: f == null
+            ? null
+            : (d) => _onScaleUpdate(i, d, swPx, shPx),
+        onScaleEnd: f == null ? null : (_) => _onScaleEnd(i, swPx, shPx),
+        child: r.rotation == 0
             ? visual
             : Transform.rotate(
-                angle: s.rotation * math.pi / 180,
+                angle: r.rotation * math.pi / 180,
                 alignment: Alignment.center,
                 child: visual,
               ),
       ),
     );
+  }
+
+  /// Caption pill background: the skin plate color when the new engine
+  /// defines one (matches Play's cream pill), else white.
+  Color? _captionPlate() {
+    final plate = widget.skin.raw['plate'] as Map?;
+    if (plate == null) return null;
+    return parseHex(plate['color'] as String?);
   }
 
   Widget _caption(CaptionDef c, double scale) {
@@ -306,7 +332,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             vertical: (c.fontSize * scale * 0.35).clamp(2.0, 10.0),
           ),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _captionPlate() ?? Colors.white,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(

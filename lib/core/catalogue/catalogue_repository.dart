@@ -32,6 +32,13 @@ class Catalogue {
     return null;
   }
 
+  SkinDef? skinById(String id) {
+    for (final s in skins) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
   BoothEvent? activeEvent(DateTime now) {
     for (final e in events) {
       if (e.activeAt(now)) return e;
@@ -46,7 +53,32 @@ class Catalogue {
   /// in catalogue order. Empty when no season is active.
   List<SkinDef> seasonalSkins(String? season) {
     if (season == null || season.isEmpty) return const [];
-    return [for (final s in skins) if (s.theme == season) s];
+    return [
+      for (final s in skins)
+        if (s.theme == season) s,
+    ];
+  }
+
+  /// Bingkai carousel order (mirrors the original): plain pinned first,
+  /// then the active season's skins, then everything else in catalogue
+  /// order. Without an active season this is plain catalogue order.
+  List<SkinDef> bingkaiSkins(String? season) {
+    final seasonal = seasonalSkins(season);
+    final seasonalIds = {for (final s in seasonal) s.id};
+    final ordered = <SkinDef>[];
+    for (final s in skins) {
+      if (s.id == 'plain') {
+        ordered.insert(0, s);
+        break;
+      }
+    }
+    ordered.addAll(seasonal);
+    for (final s in skins) {
+      if (s.id != 'plain' && !seasonalIds.contains(s.id)) {
+        ordered.add(s);
+      }
+    }
+    return ordered;
   }
 }
 
@@ -54,6 +86,7 @@ Future<Map<String, dynamic>> _bundledJson(String path) async {
   final s = await rootBundle.loadString(path);
   return jsonDecode(s) as Map<String, dynamic>;
 }
+
 Catalogue _parseBundled({
   required Map<String, dynamic> templatesJson,
   required Map<String, dynamic> skinsJson,
@@ -70,9 +103,11 @@ Catalogue _parseBundled({
       .toList();
   final skins = <SkinDef>[
     ...((skinsJson['skins'] as List?) ?? const []).map(
-        (e) => SkinDef.fromJson(e as Map<String, dynamic>)),
+      (e) => SkinDef.fromJson(e as Map<String, dynamic>),
+    ),
     ...((themesJson['skins'] as List?) ?? const []).map(
-        (e) => SkinDef.fromJson(e as Map<String, dynamic>)),
+      (e) => SkinDef.fromJson(e as Map<String, dynamic>),
+    ),
   ];
   final filters = ((filtersJson['filters'] as List?) ?? const [])
       .map((e) => FilterDef.fromJson(e as Map<String, dynamic>))
@@ -81,11 +116,12 @@ Catalogue _parseBundled({
       .map((e) => BoothEvent.fromJson(e as Map<String, dynamic>))
       .toList();
   return Catalogue(
-      templates: templates,
-      skins: skins,
-      filters: filters,
-      events: events,
-      aliases: aliases);
+    templates: templates,
+    skins: skins,
+    filters: filters,
+    events: events,
+    aliases: aliases,
+  );
 }
 
 Future<Catalogue> loadCatalogue({String catalogUrl = ''}) async {
@@ -139,11 +175,12 @@ Future<Catalogue> loadCatalogue({String catalogUrl = ''}) async {
       skins = byId.values.toList();
     }
     return Catalogue(
-        templates: templates,
-        skins: skins,
-        filters: bundled.filters,
-        events: events,
-        aliases: bundled.aliases);
+      templates: templates,
+      skins: skins,
+      filters: bundled.filters,
+      events: events,
+      aliases: bundled.aliases,
+    );
   } catch (_) {
     return bundled;
   }

@@ -83,54 +83,11 @@
       "lib_features_editor_panels_skin_panel_skinpanel",
       "lib_features_editor_panels_skin_panel_skins"
       "package_flutter_dotenv_flutter_dotenv_dart"
-      "editortool_get",
       "filterdef_get",
-      "layouttemplate_get",
-      "lib_features_editor_editor_controller",
       "lib_features_editor_editor_controller_adjust",
-      "lib_features_editor_editor_controller_backgroundoverride",
-      "lib_features_editor_editor_controller_bgoverride",
-      "lib_features_editor_editor_controller_bgpalette",
-      "lib_features_editor_editor_controller_bgselected",
-      "lib_features_editor_editor_controller_busy",
-      "lib_features_editor_editor_controller_canundo",
-      "lib_features_editor_editor_controller_caption",
-      "lib_features_editor_editor_controller_captioncolor",
-      "lib_features_editor_editor_controller_captiontext",
       "lib_features_editor_editor_controller_catalogue",
-      "lib_features_editor_editor_controller_datepalette",
-      "lib_features_editor_editor_controller_dispose",
-      "lib_features_editor_editor_controller_fill",
-      "lib_features_editor_editor_controller_filledcount",
       "lib_features_editor_editor_controller_filter",
-      "lib_features_editor_editor_controller_hasselection",
-      "lib_features_editor_editor_controller_history",
-      "lib_features_editor_editor_controller_layout",
-      "lib_features_editor_editor_controller_oncaptionchanged",
-      "lib_features_editor_editor_controller_photos",
-      "lib_features_editor_editor_controller_pickfilter",
-      "lib_features_editor_editor_controller_picklayout",
-      "lib_features_editor_editor_controller_pickskin",
-      "lib_features_editor_editor_controller_removeat",
-      "lib_features_editor_editor_controller_samecategorytemplates",
-      "lib_features_editor_editor_controller_selected",
-      "lib_features_editor_editor_controller_selectslot",
-      "lib_features_editor_editor_controller_setadjust",
-      "lib_features_editor_editor_controller_setbusy",
-      "lib_features_editor_editor_controller_setshowcaption",
-      "lib_features_editor_editor_controller_settool",
-      "lib_features_editor_editor_controller_setusedate",
-      "lib_features_editor_editor_controller_showcaption",
-      "lib_features_editor_editor_controller_skin",
-      "lib_features_editor_editor_controller_snapshot",
-      "lib_features_editor_editor_controller_targets",
-      "lib_features_editor_editor_controller_togglebackground",
-      "lib_features_editor_editor_controller_togglecaptioncolor",
-      "lib_features_editor_editor_controller_tool",
-      "lib_features_editor_editor_controller_undo",
-      "lib_features_editor_editor_controller_usedate",
       "photoadjust_get",
-      "skindef_get"
       "in",
       "in_opt",
       "vector",
@@ -188,7 +145,6 @@
       "lib_core_image_photo_source_key",
       "lib_core_image_photo_source_memory",
       "lib_core_image_photo_source_photosource"
-    ],
       "linux_cmakelists_project_build",
       "linux_flutter_cmakelists_flutter_library",
       "linux_runner_cmakelists_runner_executable",
@@ -226,13 +182,10 @@
       "android_app_src_main_kotlin_com_boothforyou_app_mainactivity",
       "android_app_src_main_kotlin_com_boothforyou_app_mainactivity_mainactivity",
       "flutteractivity"
-    ],
     "21": [
       "android_app_build_gradle"
-    ],
     "22": [
       "android_build_gradle"
-    ],
       "android_settings_gradle"
       "ios_runner_runner_bridging_header"
       "none_string"
@@ -253,8 +206,6 @@
       "lib_components_project_menu_showprojectmenusheet",
       "lib_components_project_menu_value",
       "lib_features_capture_booth_screen",
-      "lib_features_capture_booth_screen_boothscreen",
-      "lib_features_capture_booth_screen_boothscreenstate",
       "lib_features_capture_booth_screen_build",
       "lib_features_capture_booth_screen_controller",
       "lib_features_capture_booth_screen_count",
@@ -278,39 +229,11 @@
       "lib_features_capture_booth_screen_start",
       "lib_features_capture_booth_screen_taken",
       "lib_features_capture_booth_screen_timerlabel"
-    ],
     "27": [
       "core_filter_lut_filter_dart",
       "core_image_photo_source_dart",
-      "core_render_sticker_layer_dart",
-      "lib_widgets_template_canvas",
-      "lib_widgets_template_canvas_acc",
       "lib_widgets_template_canvas_adjust",
-      "lib_widgets_template_canvas_backgroundoverride",
-      "lib_widgets_template_canvas_base",
-      "lib_widgets_template_canvas_build",
-      "lib_widgets_template_canvas_caption",
-      "lib_widgets_template_canvas_captioncolor",
-      "lib_widgets_template_canvas_captiontext",
-      "lib_widgets_template_canvas_catalogbase",
-      "lib_widgets_template_canvas_createstate",
-      "lib_widgets_template_canvas_cropof",
-      "lib_widgets_template_canvas_crops",
-      "lib_widgets_template_canvas_displaywidth",
-      "lib_widgets_template_canvas_factor",
       "lib_widgets_template_canvas_filter",
-      "lib_widgets_template_canvas_layout",
-      "lib_widgets_template_canvas_live",
-      "lib_widgets_template_canvas_livegesture",
-      "lib_widgets_template_canvas_onscaleend",
-      "lib_widgets_template_canvas_onscalestart",
-      "lib_widgets_template_canvas_onscaleupdate",
-      "lib_widgets_template_canvas_photos",
-      "lib_widgets_template_canvas_selectedslot",
-      "lib_widgets_template_canvas_skin",
-      "lib_widgets_template_canvas_slot",
-      "offset"
-    ],
     "28": [
       "lib_core_render_sticker_layer_assetsticker",
       "lib_core_render_sticker_layer_shapesticker",
@@ -388,25 +311,6 @@
       "lib_data_models_project_with"
     "36": [
     "37": [
-      "lib_features_settings_settings_screen",
-      "lib_features_settings_settings_screen_children",
-      "lib_features_settings_settings_screen_clearcache",
-      "lib_features_settings_settings_screen_dirbytes",
-      "lib_features_settings_settings_screen_ontap",
-      "lib_features_settings_settings_screen_open",
-      "lib_features_settings_settings_screen_pickformat",
-      "lib_features_settings_settings_screen_picktheme",
-      "lib_features_settings_settings_screen_privacyurl",
-      "lib_features_settings_settings_screen_selected",
-      "lib_features_settings_settings_screen_sizelabels",
-      "lib_features_settings_settings_screen_storageused",
-      "lib_features_settings_settings_screen_storeurl",
-      "lib_features_settings_settings_screen_subtitle",
-      "lib_features_settings_settings_screen_termsurl",
-      "lib_features_settings_settings_screen_title",
-      "lib_features_settings_settings_screen_version",
-      "package_in_app_review_in_app_review_dart",
-      "package_package_info_plus_package_info_plus_dart",
       "package_url_launcher_url_launcher_dart"
     "38": [
       "editor_controller_dart",
@@ -417,10 +321,6 @@
       "lib_core_widgets_rename_project_dialog",
       "lib_core_widgets_rename_project_dialog_c",
       "lib_core_widgets_rename_project_dialog_showrenameprojectdialog",
-      "lib_features_capture_booth_review_screen",
-      "lib_features_capture_booth_review_screen_boothreviewscreen",
-      "lib_features_capture_booth_review_screen_build",
-      "lib_features_capture_booth_review_screen_files",
       "lib_features_editor_editor_controller_editortool",
       "lib_features_editor_panels_tool_rail",
       "lib_features_editor_panels_tool_rail_build",
@@ -428,22 +328,9 @@
       "lib_features_editor_panels_tool_rail_toolrail",
       "package_flutter_material_dart"
     "39": [
-      "consumerwidget",
       "lib_data_providers_app_providers_catalogueprovider",
       "lib_data_providers_app_providers_envprovider",
       "lib_data_repositories_project_repository_projectsprovider",
-      "lib_features_editor_editor_page_build",
-      "lib_features_editor_editor_page_pickskin",
-      "lib_features_editor_template_picker_screen_build",
-      "lib_features_editor_template_picker_screen_card",
-      "lib_features_home_home_screen_build",
-      "lib_features_home_home_screen_confirmdelete",
-      "lib_features_home_home_screen_homescreen",
-      "lib_features_home_home_screen_projectlist",
-      "lib_features_home_home_screen_tilemenu",
-      "lib_features_onboarding_welcome_screen_welcomeart",
-      "route_editor",
-      "route_settings"
     "40": [
     "41": [
     "42": [
@@ -451,21 +338,6 @@
       "lib_features_editor_template_picker_screen_templatepickerscreen",
       "lib_features_editor_template_picker_screen_templatepickerscreenstate",
     "43": [
-      "lib_data_providers_app_providers",
-      "lib_data_providers_app_providers_build",
-      "lib_data_providers_app_providers_code",
-      "lib_data_providers_app_providers_contains",
-      "lib_data_providers_app_providers_env",
-      "lib_data_providers_app_providers_initial",
-      "lib_data_providers_app_providers_languagechosenprovider",
-      "lib_data_providers_app_providers_loadcatalogue",
-      "lib_data_providers_app_providers_resolvelocale",
-      "lib_data_providers_app_providers_seed",
-      "lib_data_providers_app_providers_sharedprefsprovider",
-      "lib_data_providers_app_providers_value",
-      "notifier",
-      "sharedpreferences",
-      "t"
     "44": [
       "panel_widgets_dart",
     "46": [
@@ -475,25 +347,12 @@
       "lib_features_capture_camera_permission_view_onretry",
       "texteditingcontroller",
       "voidcallback"
-      "core_catalogue_catalogue_repository_dart",
-      "features_capture_booth_screen_dart",
-      "features_editor_editor_page_dart",
-      "features_editor_template_picker_screen_dart",
-      "features_home_home_screen_dart",
-      "features_onboarding_language_screen_dart",
-      "features_onboarding_welcome_screen_dart",
-      "features_settings_settings_screen_dart",
-      "gorouter",
       "lib_core_router_app_router",
       "lib_core_router_app_router_done",
       "lib_core_router_app_router_langchosen"
-      "lib_app_boothforyouapp",
-      "lib_app_build",
-      "lib_core_router_app_router_routerprovider",
       "lib_data_providers_app_providers_exportformatprovider",
       "lib_data_providers_app_providers_exportsizeprovider",
       "lib_data_providers_app_providers_localecodeprovider",
-      "lib_data_providers_app_providers_thememodeprovider",
       "lib_features_settings_settings_screen_build",
       "lib_features_settings_settings_screen_picksize",
       "lib_features_settings_settings_screen_settingsscreen",
@@ -528,7 +387,6 @@
       "lib_data_models_export_preset_resolve",
       "lib_data_models_export_preset_stripprint"
       "core_render_photo_adjust_dart",
-      "lib_core_render_photo_adjust_photoadjust",
       "lib_features_editor_panels_adjust_panel",
       "lib_features_editor_panels_adjust_panel_adjust",
       "lib_features_editor_panels_adjust_panel_adjustpanel",
@@ -537,14 +395,6 @@
       "lib_features_editor_panels_adjust_panel_label",
       "lib_features_editor_panels_adjust_panel_sliderrow",
       "lib_features_editor_panels_adjust_panel_value"
-      "core_theme_app_tokens_dart",
-      "lib_components_project_tile",
-      "lib_components_project_tile_build",
-      "lib_components_project_tile_onmenu",
-      "lib_components_project_tile_onopen",
-      "lib_components_project_tile_preview",
-      "lib_components_project_tile_projecttile",
-      "lib_components_project_tile_subtitle",
       "lib_components_project_tile_title"
       "int",
       "lib_features_editor_panels_foto_panel",
@@ -555,15 +405,7 @@
       "lib_features_editor_panels_foto_panel_ongallery",
       "lib_features_editor_panels_foto_panel_onremove",
       "lib_features_editor_panels_foto_panel_selected"
-      "lib_core_catalogue_models_boothevent",
-      "lib_features_home_event_promo",
-      "lib_features_home_event_promo_build",
-      "lib_features_home_event_promo_event",
-      "lib_features_home_event_promo_eventpromocard",
-      "lib_features_home_event_promo_fallbackthumb",
-      "lib_features_home_event_promo_herothumb",
       "package_go_router_go_router_dart",
-      "route_new"
       "package_boothforyou_app_dart",
       "package_boothforyou_core_env_app_env_dart",
       "package_boothforyou_data_providers_app_providers_dart",
@@ -598,11 +440,6 @@
       "lib_core_image_photo_import_out",
       "package_image_cropper_image_cropper_dart",
       "package_image_picker_image_picker_dart"
-      "dart_ui",
-      "lib_core_export_strip_exporter",
-      "lib_core_export_strip_exporter_capture",
-      "lib_core_export_strip_exporter_stripexporter",
-      "package_flutter_rendering_dart"
     "1": 0.043478260869565216,
     "3": 0.06666666666666667,
     "4": 0.26666666666666666,
@@ -679,8 +516,6 @@
         "linux/CMakeLists.txt"
       "source": "Flutter app plugin dependencies",
         "pubspec.yaml",
-      "confidence": "INFERRED",
-      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
       "question": "Why does `LayoutTemplate` connect `skin_panel.dart` to `models.dart`, `skin_painter.dart`, `editor_page.dart`, `editor_controller.dart`, `template_picker_screen.dart`, `template_layers.dart`, `template_canvas.dart`, `StatelessWidget`, `sticker_layer.dart`?",
       "why": "High betweenness centrality (0.029) - this node is a cross-community bridge."
       "question": "Why does `_` connect `_` to `static const`?",
