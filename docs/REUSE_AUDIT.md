@@ -31,7 +31,7 @@ Legenda: ✅ reusable · ⚠️ bisa dipakai tapi bawa beban · ❌ tidak reusab
 | Komponen | Status | Blocker | Rencana |
 |----------|--------|---------|---------|
 | `ProjectsNotifier` + `ProjectStore` (`project_repository.dart`, `project_store.dart`) | ✅ | Store interface (`load` sync non-blocking/`save`); `SharedPrefsProjectStore` (key `projects_v1`) default via `projectStoreProvider`, `MemoryProjectStore` untuk test; notifier + caller tak berubah | Selesai Fase B langkah 4 |
-| `Catalogue`/`loadCatalogue` | ✅ bersyarat | Fallback bundled oke; tapi `catalogUrl` string mentah | Bungkus `CatalogueSource` (bundled/remote); widget tidak panggil langsung |
+| `Catalogue`/`loadCatalogue` + `catalogueProvider` | ✅ | Single-flight via provider; `catalogBaseOf()` sentral. Perilaku penting: skin id duplikat (skins.json vs themes.json, mis. `kawung`) collapse by id — LAST value menang, posisi pertama dipertahankan (theme `Batik Kawung` menimpa base `Kawung`). Disengaja, terverifikasi di device 2026-11-28: 16/16 bingkai + override render benar |
 | `StripExporter` | ✅ | Murni (`RepaintBoundary` → PNG, `maxEdge`, clamp ratio 0.5–4.0) | Tambah helper `edgeFor(canvasLongest, sizeId)` dari `ExportPreset` agar caller tidak hitung manual |
 | `PreferencesService`/`Seed<T>` | ✅ | Tipis, key terdokumentasi | Pertahankan; jangan tambah getter tanpa default |
 
