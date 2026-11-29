@@ -210,11 +210,14 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
           }
           var k = bodyH / widget.layout.canvasH;
           if (groupTop.isFinite && groupBottom > groupTop) {
-            k = 0.80 * bodyH / (groupBottom - groupTop);
+            // 0.82 (was 0.80): Story's slot measures 1122 design px
+            // tall post-inset in the original (borders 337-1459), and
+            // 0.80 leaves it 30 px short (1092); 0.82 lands it exact
+            // and pulls Polaroid's shortfall from 80 px to ~60 px.
+            k = 0.82 * bodyH / (groupBottom - groupTop);
             if (k > 1.0) k = 1.0;
           }
           final cx = s.x + s.w / 2;
-          final cy = s.y + s.h / 2;
           sx = s.x;
           sw = s.w;
           // The group's top sits at 0.16 * canvasH, not at
@@ -310,8 +313,17 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             win?['color'] as String?,
         cream,
       );
-      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * shortSide;
-      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      // The window fraction is of the skin's design width (600), not
+      // the canvas short side: 0.01167 * 600 = 7 design px, and the
+      // original app's slot border measures ~7 design px thick (Story
+      // top border 337-344). Using shortSide (1080) gives 12.6px,
+      // and the slot-chrome override below used to clobber this with
+      // the 1.2px borderWidth, leaving a hairline frame.
+      final bands = widget.skin.raw['bands'] as Map?;
+      final designW =
+          (bands?['designWidth'] as num?)?.toDouble() ?? shortSide;
+      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * designW;
+      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * designW;
       frameWidth = math.max(2.0, (winW + rimW) * scale);
       // The slot frame is opaque cream in the original app (its border
       // measures r>215 on the Thanksgiving skin); the old 0.65 alpha
@@ -324,14 +336,20 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     double? plusSizePx;
     if (slotChrome != null) {
       // Skin chrome: opaque fill (pattern must not show through), full
-      // alpha border, scaled thin width and plus.
+      // alpha border, scaled thin width and plus. For new-engine skins
+      // the frame width stays the window width (~7 design px, measured
+      // on the original app) — the chrome's 1.2px borderWidth would
+      // clobber it into a hairline. The chrome override only applies
+      // to old skins without bands.
       fillColor = parseHex(slotChrome['fill'] as String?, fillColor);
       frameColor =
           parseHex(slotChrome['borderColor'] as String?, frameColor);
-      frameWidth = math.max(
-          1.0,
-          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2) *
-              scale);
+      if (!newEngine) {
+        frameWidth = math.max(
+            1.0,
+            ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2) *
+                scale);
+      }
       final plusOpacity =
           ((slotChrome['plusOpacity'] as num?)?.toDouble() ?? 0.45)
               .clamp(0.0, 1.0);
