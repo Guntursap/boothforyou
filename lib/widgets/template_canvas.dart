@@ -301,15 +301,17 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               .clamp(0.0, 1.0);
       plusColor =
           const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
-      // `plusSize` is a percentage of the slot's smaller side, not
-      // design px: the original app draws a large plus in every empty
-      // slot (39px on a 156px strip slot, 27px in a ~95px circle,
-      // ~75px in a ~250px polaroid slot — 25-30% throughout). Treating
-      // it as design px (28 * scale ≈ 14px on a phone) renders a
-      // barely visible speck instead.
+      // `plusSize` is the '+' font size as a percentage of the slot's
+      // smaller side, not design px: treating it as design px
+      // (28 * scale ≈ 14px on a phone) renders a barely visible
+      // speck. The glyph's ink box is ~79% of the font size, so the
+      // painted cross arm is plusSize * 0.79 ≈ 22% of the slot's
+      // smaller side (measured 0.19-0.23 across strip/grid/story
+      // layouts in the original app).
       plusSizePx = (((slotChrome['plusSize'] as num?)?.toDouble() ??
                   28.0) /
               100) *
+          0.79 *
           math.min(swPx, shPx);
     }
     if (f == null) {
@@ -540,7 +542,10 @@ class _PlusPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = size.shortestSide * 0.2;
+    // Bar thickness ~0.12 x the arm: the original draws a text '+',
+    // whose strokes are thin (measured ~4-5px on a 39px plus);
+    // 0.2 x looked like a fat marker cross next to it.
+    final t = size.shortestSide * 0.12;
     final paint = Paint()..color = color;
     final c = size.center(Offset.zero);
     canvas.drawRect(
