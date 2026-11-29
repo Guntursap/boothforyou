@@ -153,8 +153,9 @@ class _StickerLayerState extends State<StickerLayer> {
                 // Responsive sizing for large header/footer art, measured
                 // against the original app over all 100 Thanksgiving
                 // layouts: the original does NOT draw decor at authored
-                // size. The turkey is min(0.25 * canvasH, 0.445 *
-                // canvasW) wide with its bottom edge at 0.90 * canvasH.
+                // size. The turkey is min(0.26 * canvasH, 0.46 *
+                // canvasW) wide with its bottom edge at 0.90 * canvasH
+                // (0.25 / 0.445 measured ~4% small on every layout).
                 // The title is drawn at its natural design-mapped width
                 // (authored width * dxx) with the aspect ratio kept,
                 // capped only so its height stays within ~0.19 * canvasH
@@ -189,7 +190,7 @@ class _StickerLayerState extends State<StickerLayer> {
                         s;
                   } else if (band == 'footer') {
                     final targetW =
-                        min(0.25 * h, 0.445 * w);
+                        min(0.26 * h, 0.46 * w);
                     final k = targetW / ww;
                     ww = targetW;
                     hh *= k;
