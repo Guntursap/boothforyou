@@ -194,12 +194,38 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             ((bands['footer'] as num?)?.toDouble() ?? 0) * dyy;
         final bodyH = widget.layout.canvasH - headerB - footerB;
         if (bodyH > 0) {
-          final k = bodyH / widget.layout.canvasH;
+          // Fit the whole slot group to ~80% of the body band instead
+          // of scaling every slot by bodyH/canvasH: measured against
+          // the original app, the old factor left Polaroid's single
+          // slot 22% too short (636 vs 748 design px) and Grid Pair's
+          // slots 17% too tall (437 vs 368). The group occupies most
+          // of the body; the remaining ~20% is the footer turkey and
+          // date pill below the slots. Never scale a group up past its
+          // authored size.
+          var groupTop = double.infinity;
+          var groupBottom = double.negativeInfinity;
+          for (final o in widget.layout.slots) {
+            if (o.y < groupTop) groupTop = o.y;
+            if (o.y + o.h > groupBottom) groupBottom = o.y + o.h;
+          }
+          var k = bodyH / widget.layout.canvasH;
+          if (groupTop.isFinite && groupBottom > groupTop) {
+            k = 0.80 * bodyH / (groupBottom - groupTop);
+            if (k > 1.0) k = 1.0;
+          }
           final cx = s.x + s.w / 2;
           final cy = s.y + s.h / 2;
           sx = s.x;
           sw = s.w;
-          sy = headerB + s.y * k;
+          // The group's top sits at 0.16 * canvasH, not at
+          // headerB + y * k: measured against the original app, the
+          // first slot's pre-inset top is 0.157-0.162 of the canvas
+          // height on every band-mapped layout (Polaroid 203/1290,
+          // Grid Pair 207/1320, Story 311/1920) — the visible border
+          // then lands just under the title. The old headerB + y * k
+          // left Story 85 design px too high and Polaroid 48 too low.
+          // Later slots keep their scaled offset from the first slot.
+          sy = 0.16 * widget.layout.canvasH + (s.y - groupTop) * k;
           sh = s.h * k;
           // Round slots stay round: square the compressed rect around its
           // mapped centre instead of leaving an ellipse or a pill.
@@ -207,7 +233,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               s.cornerRadius * 2 >= s.h - 0.5) {
             final d = math.min(sw, sh);
             sx = cx - d / 2;
-            sy = headerB + cy * k - d / 2;
+            sy = sy + sh / 2 - d / 2;
             sw = d;
             sh = d;
           }
