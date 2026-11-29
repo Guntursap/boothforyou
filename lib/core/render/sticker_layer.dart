@@ -179,14 +179,18 @@ class _StickerLayerState extends State<StickerLayer> {
                         ? maxH * (authoredW / authoredH)
                         : naturalW;
                     hh = ww * (authoredH / authoredW);
-                    // Centre-y is mapped by the mean of the two design
-                    // scales, not by dyy alone: on a tall canvas (Story,
-                    // dxx 1.8 / dyy 1.07) dyy alone leaves the title
-                    // ~45 design px too high (orange word cy 0.075 vs
-                    // 0.115 in the original), while the mean lands it.
-                    // Classic (dxx = dyy = 1) is unchanged.
+                    // Centre-y is mapped by a power of the two design
+                    // scales, dxx^0.75 * dyy^0.7, not by dyy alone and
+                    // not by their mean: dyy alone leaves the title
+                    // ~45 design px too high on a tall canvas (Story,
+                    // dxx 1.8 / dyy 1.07) and the mean still leaves the
+                    // orange word ~26 px too high (cy 199 vs 225 in the
+                    // original), while the power lands Story within 2 px
+                    // and keeps Classic exact (dxx = dyy = 1) and Grid
+                    // within ~6 px. Measured on the original app.
                     ay = (m['y'] as num).toDouble() *
-                        ((dxx + dyy) / 2) *
+                        pow(dxx, 0.75) *
+                        pow(dyy, 0.7) *
                         s;
                   } else if (band == 'footer') {
                     final targetW =
