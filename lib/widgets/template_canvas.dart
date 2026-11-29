@@ -513,9 +513,12 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     // The pill must be tall enough for its own font: the skin's pill
     // height (50 design px) was authored for the skin's 24px font, but
     // a layout with a big font does not fit in it, so the date text
-    // rendered clipped to invisibility (a 10px-tall empty-looking
-    // pill). Grow the pill to the font.
-    final resolvedH = math.max(h * dyy, resolvedFont * 1.5);
+    // rendered clipped (Story's "30 NOV 2026" had its tops and
+    // bottoms cut by the pill's edge). Grow the pill to the font:
+    // 1.8x (was 1.5x) lands Story at ~69 design px vs 68 in the
+    // original. (Polaroid's pill grows to ~59 vs 45 in the original;
+    // that layout gets its own pass later.)
+    final resolvedH = math.max(h * dyy, resolvedFont * 1.8);
     return CaptionDef(
       x: cx * dxx - (w * dxx) / 2,
       y: (designH - footerB + cy) * dyy - resolvedH / 2,
