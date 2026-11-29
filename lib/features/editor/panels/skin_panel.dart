@@ -46,7 +46,7 @@ class SkinPanel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       children: [
         SizedBox(
-          height: 168,
+          height: 144,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -80,14 +80,17 @@ class SkinPanel extends StatelessWidget {
                       ),
                       child: Stack(
                         children: [
-                          SkinThumbMini(
-                            layout: layout,
-                            skin: s,
-                            w: 68,
-                            h: 94,
-                            captionText: captionPreview,
-                            captionColor: captionPreviewColor,
-                            catalogBase: catalogBase,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SkinThumbMini(
+                              layout: layout,
+                              skin: s,
+                              w: 68,
+                              h: 94,
+                              captionText: captionPreview,
+                              captionColor: captionPreviewColor,
+                              catalogBase: catalogBase,
+                            ),
                           ),
                           if (s.isNew)
                             const Positioned(

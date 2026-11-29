@@ -247,14 +247,59 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
+            leadingWidth: 54,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Center(
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1F1F1F),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.arrow_back, size: 20),
+                    onPressed: () => context.pop(),
+                  ),
+                ),
+              ),
+            ),
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _projectName(projects),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 17),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _projectName(projects),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 17),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: () async {
+                        final name = await showRenameProjectDialog(
+                          context,
+                          _projectName(projects),
+                        );
+                        if (name != null) {
+                          await ref
+                              .read(projectsProvider.notifier)
+                              .rename(widget.projectId, name);
+                        }
+                      },
+                      child: const Icon(
+                        Icons.edit_outlined,
+                        size: 14,
+                        color: Color(0xFF8E8E93),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
                   '${_c.layout.name} · ${_photoStatus()}',
@@ -269,33 +314,32 @@ class _EditorPageState extends ConsumerState<EditorPage> {
               ],
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () async {
-                  final name = await showRenameProjectDialog(
-                    context,
-                    _projectName(projects),
-                  );
-                  if (name != null) {
-                    await ref
-                        .read(projectsProvider.notifier)
-                        .rename(widget.projectId, name);
-                  }
-                },
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1F1F1F),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.undo_outlined, size: 20),
+                    onPressed: _c.canUndo
+                        ? () {
+                            _c.undo();
+                            _syncProjectPhotos();
+                          }
+                        : null,
+                  ),
+                ),
               ),
-              IconButton(
-                icon: const Icon(Icons.undo_outlined),
-                onPressed: _c.canUndo
-                    ? () {
-                        _c.undo();
-                        _syncProjectPhotos();
-                      }
-                    : null,
-              ),
+              const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFF2994A),
                     minimumSize: const Size(0, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     iconSize: 20,

@@ -950,6 +950,20 @@
         "radius": 0.5,
         "padding": 0.0
       },
+      "slot": {
+        "fill": "#7D3540",
+        "borderColor": "#FFF1DC",
+        "borderWidth": 1.2,
+        "cornerRadius": 10,
+        "plusSize": 28,
+        "plusOpacity": 0.45
+      },
+      "slotLayouts": ["strip_classic_3"],
+      "slots": [
+        {"x": 28.0, "y": 250.0, "width": 544.0, "height": 470.0},
+        {"x": 28.0, "y": 725.0, "width": 544.0, "height": 470.0},
+        {"x": 28.0, "y": 1200.0, "width": 544.0, "height": 470.0}
+      ],
       "bands": {
         "designWidth": 600,
         "designHeight": 1800,
@@ -1006,19 +1020,21 @@
           "asset": "assets/templates/skins/themes/happy_thanksgiving/body_1.webp",
           "band": "body",
           "anchor": "left",
-          "x": 44.0,
-          "y": 431.0,
+          "x": -12.0,
+          "y": 483.0,
           "width": 88.0,
-          "height": 108.0
+          "height": 108.0,
+          "diecut": true
         },
         {
           "asset": "assets/templates/skins/themes/happy_thanksgiving/body_2.webp",
           "band": "body",
           "anchor": "right",
-          "x": 560.25,
-          "y": 883.25,
+          "x": 606.0,
+          "y": 962.0,
           "width": 79.5,
-          "height": 101.5
+          "height": 101.5,
+          "diecut": true
         },
         {
           "asset": "assets/templates/skins/themes/happy_thanksgiving/body_3.webp",
@@ -1034,9 +1050,10 @@
           "band": "footer",
           "anchor": "center",
           "x": 300.0,
-          "y": 26.0,
-          "width": 328.0,
-          "height": 260.0
+          "y": 58.0,
+          "width": 232.0,
+          "height": 184.0,
+          "diecut": true
         },
         {
           "asset": "assets/templates/skins/themes/happy_thanksgiving/footer_2.webp",
@@ -1056,12 +1073,64 @@
           "width": 22.5,
           "height": 22.5
         }
+        ,
+        {
+          "shape": "sparkle",
+          "band": "header",
+          "anchor": "center",
+          "x": 150.0,
+          "y": 120.0,
+          "width": 14.0,
+          "height": 14.0,
+          "color": "#FFF8EE"
+        },
+        {
+          "shape": "sparkle",
+          "band": "header",
+          "anchor": "center",
+          "x": 470.0,
+          "y": 150.0,
+          "width": 12.0,
+          "height": 12.0,
+          "color": "#FFF8EE"
+        },
+        {
+          "shape": "sparkle",
+          "band": "body",
+          "anchor": "center",
+          "x": 20.0,
+          "y": 215.0,
+          "width": 16.0,
+          "height": 16.0,
+          "color": "#FFF8EE"
+        },
+        {
+          "shape": "sparkle",
+          "band": "footer",
+          "anchor": "center",
+          "x": 60.0,
+          "y": 100.0,
+          "width": 14.0,
+          "height": 14.0,
+          "color": "#FFF8EE"
+        },
+        {
+          "shape": "sparkle",
+          "band": "footer",
+          "anchor": "center",
+          "x": 540.0,
+          "y": 140.0,
+          "width": 16.0,
+          "height": 16.0,
+          "color": "#FFF8EE"
+        }
       ]
     },
     {
       "id": "give_thanks",
       "name": "Give Thanks",
       "isPro": true,
+      "isNew": true,
       "theme": "thanksgiving",
       "background": "#F3E6CC",
       "accent": "#2B3E63",
@@ -1209,6 +1278,7 @@
       "id": "gather_together",
       "name": "Gather Together",
       "isPro": true,
+      "isNew": true,
       "theme": "thanksgiving",
       "background": "#24472F",
       "accent": "#1F3D2B",
