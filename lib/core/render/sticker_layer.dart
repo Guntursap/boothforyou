@@ -378,13 +378,17 @@ class _DieCut extends StatelessWidget {
           child: Transform.translate(
             offset: const Offset(0, 2),
             child: Transform.scale(
-              scale: 1.07,
+              // The die-cut halo was too thick: scale 1.07 + blur 6
+              // left a heavy white glow around the turkey, while the
+              // original app's outline is a thin, crisp rim (~5-8
+              // design px). 1.04 + softer blur matches it.
+              scale: 1.04,
               child: ImageFiltered(
                 imageFilter:
-                    ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                 child: CustomPaint(
                   painter: _SilhouettePainter(
-                      image, Colors.black.withValues(alpha: 0.35)),
+                      image, Colors.black.withValues(alpha: 0.25)),
                 ),
               ),
             ),
@@ -392,10 +396,10 @@ class _DieCut extends StatelessWidget {
         ),
         Positioned.fill(
           child: Transform.scale(
-            scale: 1.07,
+            scale: 1.04,
             child: ImageFiltered(
               imageFilter:
-                  ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                  ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
               child: CustomPaint(
                 painter: _SilhouettePainter(image, Colors.white),
               ),
