@@ -20,6 +20,7 @@ class SkinPanel extends StatelessWidget {
   final void Function(SkinDef) onPickSkin;
   final void Function(Color) onPickBackground;
   final void Function(Color) onPickCaptionColor;
+  final String catalogBase;
 
   const SkinPanel({
     super.key,
@@ -35,6 +36,7 @@ class SkinPanel extends StatelessWidget {
     required this.onPickSkin,
     required this.onPickBackground,
     required this.onPickCaptionColor,
+    this.catalogBase = '',
   });
 
   @override
@@ -81,6 +83,7 @@ class SkinPanel extends StatelessWidget {
                             h: 94,
                             captionText: captionPreview,
                             captionColor: captionPreviewColor,
+                            catalogBase: catalogBase,
                           ),
                           if (s.isNew)
                             const Positioned(

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/catalogue/models.dart';
-import '../../../core/render/skin_painter.dart';
 import '../../../l10n/strings.dart';
+import '../../../widgets/template_canvas.dart';
 
 /// Shared bits panel editor. Murni (props in, callback out), dipakai
 /// ulang antar panel tanpa bawa state editor.
@@ -47,8 +47,8 @@ class NewStarBadge extends StatelessWidget {
   }
 }
 
-/// Small full-strip render of [layout] dressed in [skin], with white slot
-/// placeholders and an optional caption pill, like the original carousel.
+/// Contain-fit full [TemplateCanvas] (empty slots) of [layout] dressed in
+/// [skin] — same dressed render as the original bingkai carousel.
 class SkinThumbMini extends StatelessWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
@@ -56,6 +56,7 @@ class SkinThumbMini extends StatelessWidget {
   final double h;
   final String captionText;
   final Color? captionColor;
+  final String catalogBase;
   const SkinThumbMini({
     super.key,
     required this.layout,
@@ -64,78 +65,32 @@ class SkinThumbMini extends StatelessWidget {
     this.h = 104.0,
     this.captionText = '',
     this.captionColor,
+    this.catalogBase = '',
   });
   @override
   Widget build(BuildContext context) {
-    final scale = (w / layout.canvasW < h / layout.canvasH)
-        ? w / layout.canvasW
-        : h / layout.canvasH;
-    final sw = layout.canvasW * scale;
-    final sh = layout.canvasH * scale;
+    // Design-space canvas, then FittedBox contain into (w, h) so aspect
+    // matches the main editor canvas (Play parity).
     return SizedBox(
       width: w,
       height: h,
       child: Center(
-        child: SizedBox(
-          width: sw,
-          height: sh,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: SkinBackground(layout: layout, skin: skin, scale: scale),
-              ),
-              for (final s in layout.slots)
-                Positioned(
-                  left: s.x * scale,
-                  top: s.y * scale,
-                  width: s.w * scale,
-                  height: s.h * scale,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(s.displayRadius(scale).x),
-                      ),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              if (captionText.isNotEmpty && layout.caption != null)
-                Positioned(
-                  left: layout.caption!.x * scale,
-                  top: layout.caption!.y * scale,
-                  width: layout.caption!.w * scale,
-                  height: layout.caption!.h * scale,
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        captionText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: (layout.caption!.fontSize * scale).clamp(
-                            4.0,
-                            10.0,
-                          ),
-                          fontWeight: FontWeight.w700,
-                          color: captionColor ?? Colors.black87,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: layout.canvasW,
+            height: layout.canvasH,
+            child: TemplateCanvas(
+              layout: layout,
+              skin: skin,
+              filters: const [],
+              photos: const [],
+              captionText: captionText,
+              captionColor: captionColor,
+              displayWidth: layout.canvasW,
+              hideChrome: false,
+              catalogBase: catalogBase,
+            ),
           ),
         ),
       ),
