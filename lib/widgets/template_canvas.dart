@@ -102,6 +102,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final scale = widget.displayWidth / layout.canvasW;
     final w = widget.displayWidth;
     final h = layout.canvasH * scale;
+    final captionDef = _resolvedCaption();
     return SizedBox(
       width: w,
       height: h,
@@ -140,7 +141,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               ),
             ),
           ),
-          if (layout.caption != null) _caption(layout.caption!, scale),
+          if (captionDef != null) _caption(captionDef, scale),
         ],
       ),
     );
@@ -300,8 +301,16 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               .clamp(0.0, 1.0);
       plusColor =
           const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
-      plusSizePx =
-          ((slotChrome['plusSize'] as num?)?.toDouble() ?? 28.0) * scale;
+      // `plusSize` is a percentage of the slot's smaller side, not
+      // design px: the original app draws a large plus in every empty
+      // slot (39px on a 156px strip slot, 27px in a ~95px circle,
+      // ~75px in a ~250px polaroid slot — 25-30% throughout). Treating
+      // it as design px (28 * scale ≈ 14px on a phone) renders a
+      // barely visible speck instead.
+      plusSizePx = (((slotChrome['plusSize'] as num?)?.toDouble() ??
+                  28.0) /
+              100) *
+          math.min(swPx, shPx);
     }
     if (f == null) {
       content = widget.hideChrome
@@ -318,10 +327,16 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
                       ),
               ),
               child: Center(
-                child: Text(
-                  '+',
-                  style: TextStyle(color: plusColor, fontSize: plusSizePx ?? 28),
-                ),
+                // Skin-chrome slots get a painted cross whose arm length
+                // is `plusSize` (percent of the slot, see above); other
+                // skins keep the plain text plus.
+                child: plusSizePx != null
+                    ? _PlusMark(size: plusSizePx, color: plusColor)
+                    : Text(
+                        '+',
+                        style: TextStyle(
+                            color: plusColor, fontSize: 28),
+                      ),
               ),
             );
     } else {
@@ -398,6 +413,55 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     );
   }
 
+  /// Caption for the date pill. Theme skins define their own caption in
+  /// `skin.raw['caption']` — (x, y) is the pill centre, y measured from
+  /// the top of the footer band in design space — and that is what the
+  /// original app renders: its pill sits at ~96.7% of the canvas height
+  /// on every layout, while the layout caption puts it at ~95.1%. The
+  /// layout caption stays the fallback (and the gate: no layout caption
+  /// = no pill at all), and its size caps the skin size so wide canvases
+  /// (grid/story) keep their measured pill size.
+  CaptionDef? _resolvedCaption() {
+    final layoutCaption = widget.layout.caption;
+    if (layoutCaption == null) return null;
+    final cap = widget.skin.raw['caption'];
+    final bands = widget.skin.raw['bands'];
+    if (cap is! Map || bands is! Map) return layoutCaption;
+    final designW = (bands['designWidth'] as num?)?.toDouble() ??
+        widget.layout.canvasW;
+    final designH = (bands['designHeight'] as num?)?.toDouble() ??
+        widget.layout.canvasH;
+    final footerB = (bands['footer'] as num?)?.toDouble() ?? 0;
+    if (designW <= 0 || designH <= 0) return layoutCaption;
+    final cx = (cap['x'] as num?)?.toDouble();
+    final cy = (cap['y'] as num?)?.toDouble();
+    final w = (cap['width'] as num?)?.toDouble();
+    final h = (cap['height'] as num?)?.toDouble();
+    if (cx == null || cy == null || w == null || h == null) {
+      return layoutCaption;
+    }
+    final dxx = widget.layout.canvasW / designW;
+    final dyy = widget.layout.canvasH / designH;
+    final skinFont = (cap['fontSize'] as num?)?.toDouble();
+    final skinSpacing = (cap['letterSpacing'] as num?)?.toDouble();
+    return CaptionDef(
+      x: cx * dxx - (w * dxx) / 2,
+      y: (designH - footerB + cy) * dyy - (h * dyy) / 2,
+      w: w * dxx,
+      h: h * dyy,
+      defaultText: layoutCaption.defaultText,
+      fontSize: skinFont == null
+          ? layoutCaption.fontSize
+          : math.min(layoutCaption.fontSize, skinFont * dxx),
+      uppercase: layoutCaption.uppercase,
+      align: layoutCaption.align,
+      useAccent: layoutCaption.useAccent,
+      letterSpacing: skinSpacing == null
+          ? layoutCaption.letterSpacing
+          : math.min(layoutCaption.letterSpacing, skinSpacing * dxx),
+    );
+  }
+
   /// Caption pill background: the skin plate color when the new engine
   /// defines one (matches Play's cream pill), else white.
   Color? _captionPlate() {
@@ -422,7 +486,11 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       child: Center(
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: (c.fontSize * scale * 0.9).clamp(6.0, 28.0),
+            // The original app's date pill hugs the text: ~5-12px of
+            // cream on each side in total on a phone (pill 97-105px
+            // wide for ~85-100px of text), not the ~27px the 0.9
+            // factor produced (pill 123-127px wide).
+            horizontal: (c.fontSize * scale * 0.3).clamp(6.0, 28.0),
             vertical: (c.fontSize * scale * 0.35).clamp(2.0, 10.0),
           ),
           decoration: BoxDecoration(
@@ -445,4 +513,42 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       ),
     );
   }
+}
+
+/// Painted "+" for an empty slot, arm length `size`, bar thickness 20%
+/// of the arm. A text glyph can't be sized reliably here (its ink box is
+/// ~half the font size, so the plus came out tiny); a painted cross
+/// matches the original app's plus exactly at any slot size.
+class _PlusMark extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _PlusMark({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _PlusPainter(color)),
+    );
+  }
+}
+
+class _PlusPainter extends CustomPainter {
+  final Color color;
+  _PlusPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = size.shortestSide * 0.2;
+    final paint = Paint()..color = color;
+    final c = size.center(Offset.zero);
+    canvas.drawRect(
+        Rect.fromCenter(center: c, width: size.width, height: t), paint);
+    canvas.drawRect(
+        Rect.fromCenter(center: c, width: t, height: size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlusPainter old) => old.color != color;
 }
