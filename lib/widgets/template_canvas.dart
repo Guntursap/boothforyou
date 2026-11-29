@@ -482,14 +482,21 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final dyy = widget.layout.canvasH / designH;
     final skinFont = (cap['fontSize'] as num?)?.toDouble();
     final skinSpacing = (cap['letterSpacing'] as num?)?.toDouble();
+    // The layout's font/spacing are authored in the skin's design
+    // units, so they scale by dyy to canvas units before the cap:
+    // min(layout, skin * dxx) left Polaroid's font at 43px (layout 46,
+    // skin 24 * 1.8) and its pill 79 design px too wide (311 vs 232 in
+    // the original), while Story's stayed 30 px too narrow (317 vs
+    // 347). With the dyy scale Polaroid resolves to 33px and Story to
+    // 38px, both within a few px of the original.
     final resolvedFont = skinFont == null
-        ? layoutCaption.fontSize
-        : math.min(layoutCaption.fontSize, skinFont * dxx);
+        ? layoutCaption.fontSize * dyy
+        : math.min(layoutCaption.fontSize * dyy, skinFont * dxx);
     // The pill must be tall enough for its own font: the skin's pill
     // height (50 design px) was authored for the skin's 24px font, but
-    // a layout with a big font (Polaroid: 43px after the dxx cap) does
-    // not fit in it, so the date text rendered clipped to invisibility
-    // (a 10px-tall empty-looking pill). Grow the pill to the font.
+    // a layout with a big font does not fit in it, so the date text
+    // rendered clipped to invisibility (a 10px-tall empty-looking
+    // pill). Grow the pill to the font.
     final resolvedH = math.max(h * dyy, resolvedFont * 1.5);
     return CaptionDef(
       x: cx * dxx - (w * dxx) / 2,
@@ -502,8 +509,8 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       align: layoutCaption.align,
       useAccent: layoutCaption.useAccent,
       letterSpacing: skinSpacing == null
-          ? layoutCaption.letterSpacing
-          : math.min(layoutCaption.letterSpacing, skinSpacing * dxx),
+          ? layoutCaption.letterSpacing * dyy
+          : math.min(layoutCaption.letterSpacing * dyy, skinSpacing * dxx),
     );
   }
 
