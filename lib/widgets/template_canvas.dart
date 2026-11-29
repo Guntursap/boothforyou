@@ -147,18 +147,89 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
   }
 
   Widget _slot(SlotRect s, int i, double scale) {
-    // New-engine skins: the slot rect is inset by the frame stack M
-    // (window + rim + outline widths, design px, plus a border allowance),
-    // matching Play's measured slot boxes (~17 design px total).
-    final newEngine = widget.skin.raw['bands'] is Map;
-    final shortSide = math
-        .min(widget.layout.canvasW, widget.layout.canvasH)
-        .toDouble();
+    // Slot geometry: the authored layout (see `slotLayouts`) uses the
+    // skin's bespoke rects verbatim. Any other layout keeps its own
+    // arrangement, mapped into the skin's body region (below the header
+    // art, above the footer art) so dressing never collides with photos.
+    // Sizes stay aspect-true per axis; photos cover-crop, so the mapping
+    // is invisible — this mirrors the original app on every layout.
+    final rawSlots = widget.skin.raw['slots'];
+    Map? slotChrome;
+    final slotRaw = widget.skin.raw['slot'];
+    if (slotRaw is Map) slotChrome = slotRaw;
+    final only = widget.skin.raw['slotLayouts'];
+    final authored = only is! List ||
+        only.isEmpty ||
+        only.contains(widget.layout.id);
+    var useOverride = false;
     var sx = s.x;
     var sy = s.y;
     var sw = s.w;
     var sh = s.h;
-    if (newEngine) {
+    if (authored &&
+        rawSlots is List &&
+        i < rawSlots.length &&
+        rawSlots[i] is Map) {
+      final o = rawSlots[i] as Map;
+      sx = (o['x'] as num?)?.toDouble() ?? sx;
+      sy = (o['y'] as num?)?.toDouble() ?? sy;
+      sw = (o['width'] as num?)?.toDouble() ?? sw;
+      sh = (o['height'] as num?)?.toDouble() ?? sh;
+      useOverride = true;
+    } else {
+      final bands = widget.skin.raw['bands'] as Map?;
+      if (bands != null) {
+        final designH =
+            (bands['designHeight'] as num?)?.toDouble() ?? widget.layout.canvasH;
+        final dyy = designH > 0 ? widget.layout.canvasH / designH : 1.0;
+        // Slot rects stay in the layout's own units (widths/arrangement
+        // untouched), and only the vertical band is compressed: header art
+        // is drawn at natural size, so reserve its design height and let
+        // the footer shrink with the canvas. Scaled per-axis by the skin's
+        // design width instead, grids/collages/landscape strips would blow
+        // up (1350/600 = 2.25x wide) and merge their slots.
+        final headerB = ((bands['header'] as num?)?.toDouble() ?? 0);
+        final footerB =
+            ((bands['footer'] as num?)?.toDouble() ?? 0) * dyy;
+        final bodyH = widget.layout.canvasH - headerB - footerB;
+        if (bodyH > 0) {
+          final k = bodyH / widget.layout.canvasH;
+          final cx = s.x + s.w / 2;
+          final cy = s.y + s.h / 2;
+          sx = s.x;
+          sw = s.w;
+          sy = headerB + s.y * k;
+          sh = s.h * k;
+          // Round slots stay round: square the compressed rect around its
+          // mapped centre instead of leaving an ellipse or a pill.
+          if (s.cornerRadius * 2 >= s.w - 0.5 &&
+              s.cornerRadius * 2 >= s.h - 0.5) {
+            final d = math.min(sw, sh);
+            sx = cx - d / 2;
+            sy = headerB + cy * k - d / 2;
+            sw = d;
+            sh = d;
+          }
+        }
+      }
+    }
+    // New-engine skins: the slot rect is inset by the frame stack M
+    // (window + rim + outline widths, design px, plus a border allowance),
+    // matching Play's measured slot boxes (~17 design px total).
+    // Skins with a `slot` chrome block use a thin border instead.
+    final newEngine = widget.skin.raw['bands'] is Map;
+    final shortSide = math
+        .min(widget.layout.canvasW, widget.layout.canvasH)
+        .toDouble();
+    if (slotChrome != null) {
+      final bw =
+          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
+      final m = bw + 2.0;
+      sx += m;
+      sy += m;
+      sw -= m * 2;
+      sh -= m * 2;
+    } else if (newEngine) {
       final win0 = widget.skin.raw['window'] as Map?;
       final winD = ((win0?['width'] as num?)?.toDouble() ?? 0) * shortSide;
       final rimD = ((win0?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
@@ -178,7 +249,11 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final f = i < widget.photos.length ? widget.photos[i] : null;
     final live = _live[i];
     Widget content;
-    final radius = r.displayRadius(scale);
+    final radius = useOverride && slotChrome != null
+        ? BorderRadius.circular(
+            ((slotChrome['cornerRadius'] as num?)?.toDouble() ?? 10.0) *
+                scale)
+        : BorderRadius.all(r.displayRadius(scale));
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final selected = widget.selectedSlot == i;
     // Empty slot: light backgrounds get a grey fill with a grey plus and
@@ -188,7 +263,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     // New-engine frame: window color/translucency, width from window+rim.
     Color frameColor = cream;
     double frameWidth = border;
-    Color fillColor = light ? const Color(0xFFEEEEEE) : const Color(0x00000000);
+    Color fillColor = light ? const Color(0xFFEAEAEA) : const Color(0x00000000);
     Color plusColor = light ? const Color(0xFFBDBDBD) : cream;
     if (newEngine) {
       final win = widget.skin.raw['window'] as Map?;
@@ -209,13 +284,32 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       fillColor = const Color(0x00000000);
       plusColor = const Color(0xFFFFFFFF);
     }
+    double? plusSizePx;
+    if (slotChrome != null) {
+      // Skin chrome: opaque fill (pattern must not show through), full
+      // alpha border, scaled thin width and plus.
+      fillColor = parseHex(slotChrome['fill'] as String?, fillColor);
+      frameColor =
+          parseHex(slotChrome['borderColor'] as String?, frameColor);
+      frameWidth = math.max(
+          1.0,
+          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2) *
+              scale);
+      final plusOpacity =
+          ((slotChrome['plusOpacity'] as num?)?.toDouble() ?? 0.45)
+              .clamp(0.0, 1.0);
+      plusColor =
+          const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
+      plusSizePx =
+          ((slotChrome['plusSize'] as num?)?.toDouble() ?? 28.0) * scale;
+    }
     if (f == null) {
       content = widget.hideChrome
           ? const SizedBox.expand()
           : Container(
               decoration: BoxDecoration(
                 color: fillColor,
-                borderRadius: BorderRadius.all(radius),
+                borderRadius: radius,
                 border: (light && !selected && !newEngine)
                     ? null
                     : Border.all(
@@ -226,7 +320,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               child: Center(
                 child: Text(
                   '+',
-                  style: TextStyle(color: plusColor, fontSize: 28),
+                  style: TextStyle(color: plusColor, fontSize: plusSizePx ?? 28),
                 ),
               ),
             );
@@ -265,7 +359,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     // gestures stay axis-aligned on the unrotated box.
     final visual = Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(radius),
+        borderRadius: radius,
         border: (f != null || selected) && !widget.hideChrome
             ? Border.all(
                 color: selected

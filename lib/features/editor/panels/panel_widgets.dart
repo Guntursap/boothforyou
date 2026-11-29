@@ -39,10 +39,10 @@ class NewStarBadge extends StatelessWidget {
       width: 22,
       height: 22,
       decoration: const BoxDecoration(
-        color: Color(0xFF7CB342),
+        color: Color(0xFF8BC34A),
         shape: BoxShape.circle,
       ),
-      child: const Icon(Icons.star, size: 14, color: Colors.white),
+      child: const Icon(Icons.star, size: 14, color: Colors.black),
     );
   }
 }
@@ -123,7 +123,7 @@ class ColorSectionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -133,25 +133,20 @@ class ColorSectionRow extends StatelessWidget {
               trailing ?? const SizedBox.shrink(),
             ],
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 48,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: colors.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) {
-                final c = colors[i];
-                final active = selected == c;
-                return InkWell(
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final c in colors)
+                InkWell(
                   onTap: () => onPick(c),
                   child: Container(
-                    width: 48,
-                    height: 48,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       color: c,
                       shape: BoxShape.circle,
-                      border: active
+                      border: selected == c
                           ? Border.all(
                               color: const Color(0xFFF0A35E),
                               width: 2.5,
@@ -162,18 +157,18 @@ class ColorSectionRow extends StatelessWidget {
                               ).colorScheme.outlineVariant,
                             ),
                     ),
-                    child: active
+                    child: selected == c
                         ? Icon(
                             Icons.check,
+                            size: 18,
                             color: c.computeLuminance() > 0.5
                                 ? Colors.black
                                 : Colors.white,
                           )
                         : null,
                   ),
-                );
-              },
-            ),
+                ),
+            ],
           ),
         ],
       ),

@@ -75,10 +75,10 @@ class _SchematicPainter extends CustomPainter {
     final sy = size.height / template.canvasH;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Offset.zero & size, const Radius.circular(6)),
+          Offset.zero & size, const Radius.circular(8)),
       Paint()..color = Colors.white,
     );
-    final slotPaint = Paint()..color = const Color(0xFF9AA0A6);
+    final slotPaint = Paint()..color = const Color(0xFFEAEAEA);
     for (final s in template.slots) {
       final rect = Rect.fromLTWH(
           s.x * sx, s.y * sy, s.w * sx, s.h * sy);
@@ -158,7 +158,7 @@ class _DressedPainter extends CustomPainter {
       } else {
         canvas.drawRRect(
           RRect.fromRectAndRadius(r, radius),
-          Paint()..color = const Color(0xFFEEEEEE),
+          Paint()..color = const Color(0xFFEAEAEA),
         );
       }
     }

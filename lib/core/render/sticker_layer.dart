@@ -118,46 +118,69 @@ class _StickerLayerState extends State<StickerLayer> {
       child: Stack(
         children: [
           // Theme dressing (headers, footers, characters), band-local.
+          // Items are either `asset` webp images (optionally wrapped in a
+          // die-cut halo via `"diecut": true`) or procedural `shape`s.
           for (final m in decor)
-            if (m is Map &&
-                m['asset'] is String &&
-                _assets[m['asset'] as String] != null)
+            if (m is Map)
               Builder(builder: (context) {
-                double bx = 0, by = 0;
-                if (bands != null) {
-                  switch (m['band'] as String?) {
-                    case 'body':
-                      by = (bands['header'] as num?)?.toDouble() ?? 0;
-                    case 'footer':
-                      by = designH -
-                          ((bands['footer'] as num?)?.toDouble() ?? 0);
-                  }
+                // Anchor point in canvas px. Sizes stay natural (design
+                // px): items never squish. Header pins to the top,
+                // footer pins to the bottom, body bridges between —
+                // this mirrors the original app on every layout.
+                final band = m['band'] as String?;
+                final headerB =
+                    (bands?['header'] as num?)?.toDouble() ?? 0;
+                final footerB =
+                    (bands?['footer'] as num?)?.toDouble() ?? 0;
+                final ww = (m['width'] as num).toDouble() * s;
+                final hh = (m['height'] as num).toDouble() * s;
+                final ax = (m['x'] as num).toDouble() * dxx * s;
+                double ay;
+                if (bands == null) {
+                  ay = (m['y'] as num).toDouble() * s;
+                } else if (band == 'footer') {
+                  final yAbs = (m['y'] as num).toDouble() +
+                      designH -
+                      footerB;
+                  ay = (widget.layout.canvasH - (designH - yAbs)) * s;
+                } else if (band == 'body') {
+                  final yAbs =
+                      (m['y'] as num).toDouble() + headerB;
+                  ay = (headerB + (yAbs - headerB) * dyy) * s;
+                } else {
+                  ay = (m['y'] as num).toDouble() * s;
                 }
-                final ww =
-                    (m['width'] as num).toDouble() * dxx * s;
-                final hh =
-                    (m['height'] as num).toDouble() * dyy * s;
-                var left =
-                    ((m['x'] as num).toDouble() + bx) * dxx * s;
-                var top =
-                    ((m['y'] as num).toDouble() + by) * dyy * s;
+                var left = ax;
+                var top = ay - hh / 2;
                 switch (m['anchor'] as String?) {
                   case 'left':
-                    top -= hh / 2;
+                    break;
                   case 'right':
                     left -= ww;
-                    top -= hh / 2;
                   default:
                     left -= ww / 2;
-                    top -= hh / 2;
+                }
+                final shape = m['shape'] as String?;
+                final asset = m['asset'] as String?;
+                final img =
+                    asset != null ? _assets[asset] : null;
+                if (shape == null && img == null) {
+                  return const SizedBox.shrink();
+                }
+                final color = parseHex(
+                    m['color'] as String?, Colors.white);
+                Widget art = shape != null
+                    ? _ShapeSticker(shape: shape, color: color)
+                    : _AssetSticker(image: img!);
+                if (m['diecut'] == true && img != null) {
+                  art = _DieCut(image: img, child: art);
                 }
                 return Positioned(
                   left: left,
                   top: top,
                   width: ww,
                   height: hh,
-                  child: _AssetSticker(
-                      image: _assets[m['asset'] as String]!),
+                  child: art,
                 );
               }),
           for (final p in placed)
@@ -288,6 +311,73 @@ class _ImagePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ImagePainter old) =>
       old.image != image;
+}
+/// White-outline die-cut sticker: a blurred white silhouette of the image
+/// alpha (plus a soft drop shadow) behind the sharp image.
+class _DieCut extends StatelessWidget {
+  final ui.Image image;
+  final Widget child;
+  const _DieCut({required this.image, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Transform.translate(
+            offset: const Offset(0, 2),
+            child: Transform.scale(
+              scale: 1.07,
+              child: ImageFiltered(
+                imageFilter:
+                    ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                child: CustomPaint(
+                  painter: _SilhouettePainter(
+                      image, Colors.black.withValues(alpha: 0.35)),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Transform.scale(
+            scale: 1.07,
+            child: ImageFiltered(
+              imageFilter:
+                  ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+              child: CustomPaint(
+                painter: _SilhouettePainter(image, Colors.white),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(child: child),
+      ],
+    );
+  }
+}
+
+class _SilhouettePainter extends CustomPainter {
+  final ui.Image image;
+  final Color color;
+  _SilhouettePainter(this.image, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(),
+          image.height.toDouble()),
+      Offset.zero & size,
+      Paint()
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+        ..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SilhouettePainter old) =>
+      old.image != image || old.color != color;
 }
 
 class _ShapeSticker extends StatelessWidget {
