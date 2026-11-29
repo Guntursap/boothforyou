@@ -378,30 +378,19 @@ class _DieCut extends StatelessWidget {
           child: Transform.translate(
             offset: const Offset(0, 2),
             child: Transform.scale(
-              // The die-cut halo was too thick: scale 1.07 + blur 6
-              // left a heavy white glow around the turkey, while the
-              // original app's outline is a thin, crisp rim (~5-8
-              // design px). 1.04 + softer blur matches it.
-              scale: 1.04,
+              // Subtle drop shadow only. The white die-cut halo is
+              // gone: the original app's stickers have the artwork's
+              // own thin dark outline, not a white glow — the halo
+              // (even at 1.04 + blur 2) read as a "cahaya" (light)
+              // around the turkey, maple and pie.
+              scale: 1.02,
               child: ImageFiltered(
                 imageFilter:
-                    ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                    ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
                 child: CustomPaint(
                   painter: _SilhouettePainter(
-                      image, Colors.black.withValues(alpha: 0.25)),
+                      image, Colors.black.withValues(alpha: 0.20)),
                 ),
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: Transform.scale(
-            scale: 1.04,
-            child: ImageFiltered(
-              imageFilter:
-                  ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: CustomPaint(
-                painter: _SilhouettePainter(image, Colors.white),
               ),
             ),
           ),
