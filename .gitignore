@@ -46,3 +46,7 @@ app.*.map.json
 
 # Local env carries real keys (see .env.example-bundled: never commit it).
 .env
+
+# Tooling artifacts (graphify-out/ IS tracked on purpose: audit evidence).
+.mimocode/
+/android/build/
