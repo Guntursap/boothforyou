@@ -428,6 +428,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     onPickSkin: _pickSkin,
                     onPickBackground: _c.toggleBackground,
                     onPickCaptionColor: _c.toggleCaptionColor,
+                    catalogBase: catalogBaseOf(widget.env.catalogUrl),
                   ),
                   EditorTool.filter => FilterPanel(
                     filters: widget.catalogue.filters,
