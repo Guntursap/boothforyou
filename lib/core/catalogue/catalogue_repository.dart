@@ -1,13 +1,20 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
 
 /// Bundled catalogue + optional remote overlay.
-/// Remote `events.json`/`templates.json` replace same-id entries; new ids are
-/// added. Falls back to bundled assets on any failure.
+/// Remote `templates.json`/`events.json` only **add** unknown ids; a reused
+/// id is ignored so bundled entries are never replaced or shadowed.
+/// Remote skins are not merged (Play 1.2.5 shows bundled skins only).
+/// Falls back to bundled assets on any failure.
+///
+/// [skins] order matches Play: themes.json first, then skins.json-only
+/// ids; on id conflict themes body wins (first position kept for
+/// themes-first order).
 class Catalogue {
   final List<LayoutTemplate> templates;
   final List<SkinDef> skins;
@@ -87,6 +94,37 @@ Future<Map<String, dynamic>> _bundledJson(String path) async {
   return jsonDecode(s) as Map<String, dynamic>;
 }
 
+/// One entry per skin id. [ordered] is the desired carousel order
+/// (Play: themes.json first, then skins.json-only); on id conflict the
+/// later body wins while the first position is kept.
+@visibleForTesting
+List<SkinDef> dedupeSkins(List<SkinDef> ordered) {
+  final byId = <String, SkinDef>{};
+  for (final s in ordered) {
+    byId[s.id] = s;
+  }
+  return byId.values.toList();
+}
+
+/// Add-if-absent merge: existing ids win; remote only appends unknown ids.
+/// Mirrors the original `remote_catalog` contract (reused id is ignored).
+@visibleForTesting
+List<T> mergeCatalogueById<T>(
+  Iterable<T> existing,
+  Iterable<T> remote,
+  String Function(T) idOf,
+) {
+  final byId = <String, T>{};
+  for (final e in existing) {
+    byId[idOf(e)] = e;
+  }
+  for (final r in remote) {
+    final id = idOf(r);
+    if (!byId.containsKey(id)) byId[id] = r;
+  }
+  return byId.values.toList();
+}
+
 Catalogue _parseBundled({
   required Map<String, dynamic> templatesJson,
   required Map<String, dynamic> skinsJson,
@@ -101,14 +139,17 @@ Catalogue _parseBundled({
   final templates = ((templatesJson['templates'] as List?) ?? const [])
       .map((e) => LayoutTemplate.fromJson(e as Map<String, dynamic>))
       .toList();
-  final skins = <SkinDef>[
-    ...((skinsJson['skins'] as List?) ?? const []).map(
-      (e) => SkinDef.fromJson(e as Map<String, dynamic>),
-    ),
-    ...((themesJson['skins'] as List?) ?? const []).map(
-      (e) => SkinDef.fromJson(e as Map<String, dynamic>),
-    ),
-  ];
+  // Play order: themes.json first, then skins.json-only ids.
+  // Shared ids (kawung, mega_mendung, cherry_picnic) keep themes position+body.
+  final themeSkins = ((themesJson['skins'] as List?) ?? const [])
+      .map((e) => SkinDef.fromJson(e as Map<String, dynamic>))
+      .toList();
+  final themeIds = {for (final s in themeSkins) s.id};
+  final legacySkins = ((skinsJson['skins'] as List?) ?? const [])
+      .map((e) => SkinDef.fromJson(e as Map<String, dynamic>))
+      .where((s) => !themeIds.contains(s.id))
+      .toList();
+  final skins = dedupeSkins([...themeSkins, ...legacySkins]);
   final filters = ((filtersJson['filters'] as List?) ?? const [])
       .map((e) => FilterDef.fromJson(e as Map<String, dynamic>))
       .toList();
@@ -141,42 +182,33 @@ Future<Catalogue> loadCatalogue({String catalogUrl = ''}) async {
     final eRes = await http
         .get(Uri.parse('${base}events.json'))
         .timeout(const Duration(seconds: 8));
-    final sRes = await http
-        .get(Uri.parse('${base}skins.json'))
-        .timeout(const Duration(seconds: 8));
     var templates = List<LayoutTemplate>.from(bundled.templates);
     var events = List<BoothEvent>.from(bundled.events);
-    var skins = List<SkinDef>.from(bundled.skins);
     if (tRes.statusCode == 200) {
       final remote = jsonDecode(tRes.body) as Map<String, dynamic>;
-      final byId = {for (final t in templates) t.id: t};
-      for (final e in (remote['templates'] as List? ?? const [])) {
-        final t = LayoutTemplate.fromJson(e as Map<String, dynamic>);
-        byId[t.id] = t;
-      }
-      templates = byId.values.toList();
+      templates = mergeCatalogueById(
+        templates,
+        [
+          for (final e in (remote['templates'] as List? ?? const []))
+            LayoutTemplate.fromJson(e as Map<String, dynamic>),
+        ],
+        (t) => t.id,
+      );
     }
     if (eRes.statusCode == 200) {
       final remote = jsonDecode(eRes.body) as Map<String, dynamic>;
-      final byId = {for (final e in events) e.id: e};
-      for (final e in (remote['events'] as List? ?? const [])) {
-        final ev = BoothEvent.fromJson(e as Map<String, dynamic>);
-        byId[ev.id] = ev;
-      }
-      events = byId.values.toList();
-    }
-    if (sRes.statusCode == 200) {
-      final remote = jsonDecode(sRes.body) as Map<String, dynamic>;
-      final byId = {for (final s in skins) s.id: s};
-      for (final e in (remote['skins'] as List? ?? const [])) {
-        final s = SkinDef.fromJson(e as Map<String, dynamic>);
-        byId[s.id] = s;
-      }
-      skins = byId.values.toList();
+      events = mergeCatalogueById(
+        events,
+        [
+          for (final e in (remote['events'] as List? ?? const []))
+            BoothEvent.fromJson(e as Map<String, dynamic>),
+        ],
+        (ev) => ev.id,
+      );
     }
     return Catalogue(
       templates: templates,
-      skins: skins,
+      skins: bundled.skins,
       filters: bundled.filters,
       events: events,
       aliases: bundled.aliases,

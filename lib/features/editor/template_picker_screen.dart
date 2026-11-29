@@ -11,10 +11,11 @@ import '../../l10n/strings.dart';
 import '../../widgets/strip_thumb.dart';
 import '../../widgets/template_canvas.dart';
 
-/// Template picker: seasonal skin chips + category chips + previews.
-/// The seasonal row dresses every card with the selected skin (full
-/// renders); without seasonal content the grid shows schematic minis.
-/// Tapping a card creates a project and opens the editor for it.
+/// Template picker: one chip row (Siap pakai + categories) + previews.
+/// Siap pakai lists ready-made presets — one card per non-plain skin on
+/// Classic Strip (3 foto), matching the original Play picker. Other
+/// categories show schematic minis. Tapping a card creates a project
+/// and opens the editor.
 class TemplatePickerScreen extends ConsumerStatefulWidget {
   final AppEnv env;
   const TemplatePickerScreen({super.key, required this.env});
@@ -24,14 +25,23 @@ class TemplatePickerScreen extends ConsumerStatefulWidget {
 }
 
 class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
-  /// Selected seasonal skin id for row 1. Empty = no seasonal row.
-  String _skinId = '';
-  bool _skinInit = false;
+  /// 'presets', 'all', or a template category. Default matches Play.
+  String _category = 'presets';
 
-  /// 'all' or a template category for row 2.
-  String _category = 'all';
+  /// Play chip order. Halloween/photobox stay under 'all' only.
+  static const _chipOrder = [
+    'presets',
+    'all',
+    'grid',
+    'strip',
+    'single',
+    'polaroid',
+    'collage',
+    'story',
+  ];
 
   static const _categoryKeys = {
+    'presets': 'catPresets',
     'all': 'all',
     'grid': 'catGrid',
     'strip': 'catStrip',
@@ -42,6 +52,7 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
     'photobox': 'catPhotobox',
     'halloween': 'catHalloween',
   };
+
   @override
   Widget build(BuildContext context) {
     final catalogueAsync = ref.watch(catalogueProvider);
@@ -51,38 +62,32 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Catalogue failed: $e')),
         data: (cat) {
-          final seasonal = cat.seasonalSkins(
-            cat.activeEvent(DateTime.now())?.season,
-          );
-          if (!_skinInit && seasonal.isNotEmpty) {
-            _skinId = seasonal.first.id;
-            _skinInit = true;
+          final season = cat.activeEvent(DateTime.now())?.season;
+          final presetSkins = [
+            for (final s in cat.bingkaiSkins(season))
+              if (s.id != 'plain') s,
+          ];
+          final base = cat.templateById('strip_classic_3') ??
+              (cat.templates.isNotEmpty ? cat.templates.first : null);
+
+          final List<LayoutTemplate> items;
+          if (_category == 'presets') {
+            items = [
+              if (base != null) ...[for (final _ in presetSkins) base],
+            ];
+          } else if (_category == 'all') {
+            items = cat.templates;
+          } else {
+            items =
+                cat.templates.where((t) => t.category == _category).toList();
           }
-          final skin = seasonal.isEmpty
-              ? null
-              : seasonal.firstWhere(
-                  (s) => s.id == _skinId,
-                  orElse: () => seasonal.first,
-                );
-          final dressed = skin != null;
-          final items = _category == 'all'
-              ? cat.templates
-              : cat.templates.where((t) => t.category == _category).toList();
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (dressed)
-                _chips(
-                  labels: [for (final s in seasonal) s.id],
-                  titleOf: (id) => seasonal.firstWhere((s) => s.id == id).name,
-                  selected: skin.id,
-                  onPick: (id) => setState(() => _skinId = id),
-                ),
               _chips(
-                labels: ['all', for (final c in cat.categories) c],
-                titleOf: (c) => c == 'all'
-                    ? tr(context, 'all')
-                    : tr(context, _categoryKeys[c] ?? 'all'),
+                labels: _chipOrder,
+                titleOf: (c) => tr(context, _categoryKeys[c] ?? 'all'),
                 selected: _category,
                 onPick: (c) => setState(() => _category = c),
               ),
@@ -96,13 +101,27 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                     mainAxisSpacing: 12,
                   ),
                   itemCount: items.length,
-                  itemBuilder: (_, i) => _Card(
-                    template: items[i],
-                    catalogue: cat,
-                    env: widget.env,
-                    skin: skin,
-                    dressed: dressed,
-                  ),
+                  itemBuilder: (_, i) {
+                    if (_category == 'presets' && base != null) {
+                      final skin = presetSkins[i];
+                      return _Card(
+                        template: base,
+                        catalogue: cat,
+                        env: widget.env,
+                        skin: skin,
+                        dressed: true,
+                        titleOverride: skin.name,
+                        proOverride: skin.isPro,
+                      );
+                    }
+                    return _Card(
+                      template: items[i],
+                      catalogue: cat,
+                      env: widget.env,
+                      skin: null,
+                      dressed: false,
+                    );
+                  },
                 ),
               ),
             ],
@@ -170,21 +189,31 @@ class _Card extends ConsumerWidget {
   final Catalogue catalogue;
   final AppEnv env;
 
-  /// Active seasonal skin for the dressed grid, or null for the
-  /// schematic fallback (no seasonal content), like the original.
+  /// Skin for dressed (preset) cards; null → schematic StripThumb.
   final SkinDef? skin;
 
   final bool dressed;
+
+  /// Preset cards show the skin name, not Classic Strip.
+  final String? titleOverride;
+
+  /// Preset PRO badge follows the skin, not the base template.
+  final bool? proOverride;
+
   const _Card({
     required this.template,
     required this.catalogue,
     required this.env,
     required this.skin,
     this.dressed = true,
+    this.titleOverride,
+    this.proOverride,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final showPro = proOverride ?? template.isPro;
+    final title = titleOverride ?? template.name;
     return InkWell(
       onTap: () async {
         final repo = ref.read(projectsProvider.notifier);
@@ -254,7 +283,7 @@ class _Card extends ConsumerWidget {
                             ),
                           ),
                   ),
-                  if (template.isPro)
+                  if (showPro)
                     const Positioned(top: 6, right: 6, child: _ProBadge()),
                 ],
               ),
@@ -262,7 +291,7 @@ class _Card extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            template.name,
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
