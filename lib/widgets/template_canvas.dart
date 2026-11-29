@@ -215,22 +215,19 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       }
     }
     // New-engine skins: the slot rect is inset by the frame stack M
-    // (window + rim + outline widths, design px, plus a border allowance),
-    // matching Play's measured slot boxes (~17 design px total).
-    // Skins with a `slot` chrome block use a thin border instead.
+    // (window + rim + outline widths, design px, plus a border allowance).
+    // Measured against the original app: Happy Thanksgiving slots sit
+    // ~23-28 design px inside the layout rect on Story/Classic (frame
+    // stack = 12.6 window + 7.2 outline + 6 allowance = 25.8), while the
+    // old thin-chrome inset (borderWidth + 2 = 3.2) left them flush to
+    // the layout rect and visibly too wide. The frame stack applies
+    // whenever the skin has bands, even when it also carries a `slot`
+    // chrome block; the chrome inset is only for old skins without bands.
     final newEngine = widget.skin.raw['bands'] is Map;
     final shortSide = math
         .min(widget.layout.canvasW, widget.layout.canvasH)
         .toDouble();
-    if (slotChrome != null) {
-      final bw =
-          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
-      final m = bw + 2.0;
-      sx += m;
-      sy += m;
-      sw -= m * 2;
-      sh -= m * 2;
-    } else if (newEngine) {
+    if (newEngine) {
       final win0 = widget.skin.raw['window'] as Map?;
       final winD = ((win0?['width'] as num?)?.toDouble() ?? 0) * shortSide;
       final rimD = ((win0?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
@@ -238,10 +235,21 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       final outD =
           ((plate0?['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
       final m = winD + rimD + outD + 6.0;
-      sx = s.x + m;
-      sy = s.y + m;
-      sw = s.w - m * 2;
-      sh = s.h - m * 2;
+      // Additive: sx/sy/sw/sh already carry the authored rect or the
+      // band mapping; resetting them from the raw slot rect here would
+      // undo that mapping.
+      sx += m;
+      sy += m;
+      sw -= m * 2;
+      sh -= m * 2;
+    } else if (slotChrome != null) {
+      final bw =
+          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
+      final m = bw + 2.0;
+      sx += m;
+      sy += m;
+      sw -= m * 2;
+      sh -= m * 2;
     }
     const cream = Color(0xFFF5E8D5);
     final r = SlotRect(sx, sy, sw, sh, s.cornerRadius, s.rotation);
@@ -279,9 +287,11 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * shortSide;
       final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
       frameWidth = math.max(2.0, (winW + rimW) * scale);
-      // Play draws the frame slightly translucent so the batik shows
-      // through (mottled gold instead of flat): match measured pixels.
-      frameColor = frameColor.withValues(alpha: 0.65);
+      // The slot frame is opaque cream in the original app (its border
+      // measures r>215 on the Thanksgiving skin); the old 0.65 alpha
+      // left it dark and mottled against the maroon fill, and it fell
+      // below the cream threshold in pixel checks.
+      frameColor = frameColor.withValues(alpha: 1.0);
       fillColor = const Color(0x00000000);
       plusColor = const Color(0xFFFFFFFF);
     }
@@ -446,15 +456,22 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final dyy = widget.layout.canvasH / designH;
     final skinFont = (cap['fontSize'] as num?)?.toDouble();
     final skinSpacing = (cap['letterSpacing'] as num?)?.toDouble();
+    final resolvedFont = skinFont == null
+        ? layoutCaption.fontSize
+        : math.min(layoutCaption.fontSize, skinFont * dxx);
+    // The pill must be tall enough for its own font: the skin's pill
+    // height (50 design px) was authored for the skin's 24px font, but
+    // a layout with a big font (Polaroid: 43px after the dxx cap) does
+    // not fit in it, so the date text rendered clipped to invisibility
+    // (a 10px-tall empty-looking pill). Grow the pill to the font.
+    final resolvedH = math.max(h * dyy, resolvedFont * 1.5);
     return CaptionDef(
       x: cx * dxx - (w * dxx) / 2,
-      y: (designH - footerB + cy) * dyy - (h * dyy) / 2,
+      y: (designH - footerB + cy) * dyy - resolvedH / 2,
       w: w * dxx,
-      h: h * dyy,
+      h: resolvedH,
       defaultText: layoutCaption.defaultText,
-      fontSize: skinFont == null
-          ? layoutCaption.fontSize
-          : math.min(layoutCaption.fontSize, skinFont * dxx),
+      fontSize: resolvedFont,
       uppercase: layoutCaption.uppercase,
       align: layoutCaption.align,
       useAccent: layoutCaption.useAccent,

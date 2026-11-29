@@ -153,19 +153,40 @@ class _StickerLayerState extends State<StickerLayer> {
                 // Responsive sizing for large header/footer art, measured
                 // against the original app over all 100 Thanksgiving
                 // layouts: the original does NOT draw decor at authored
-                // size. The title is min(0.365 * canvasH, authored
-                // width mapped by the canvas width) wide and the turkey
-                // is min(0.25 * canvasH, 0.445 * canvasW) wide with its
-                // bottom edge at 0.90 * canvasH. Small sparkles keep
-                // authored size (no data they differ).
+                // size. The turkey is min(0.25 * canvasH, 0.445 *
+                // canvasW) wide with its bottom edge at 0.90 * canvasH.
+                // The title is drawn at its natural design-mapped width
+                // (authored width * dxx) with the aspect ratio kept,
+                // capped only so its height stays within ~0.19 * canvasH
+                // (the 0.365 * H width cap measured earlier is that
+                // height cap expressed as a width; applying it as a
+                // width cap on tall canvases shrank the title and, with
+                // the old dyy height, flattened it). Its centre-y is the
+                // authored y mapped by the mean of dxx and dyy (see
+                // below). Small sparkles keep authored size (no data
+                // they differ).
                 final authoredW = (m['width'] as num).toDouble();
                 if (authoredW >= 100) {
                   if (band == 'header') {
-                    final targetW = min(
-                        0.365 * h, authoredW * dxx * s);
-                    final k = targetW / ww;
-                    ww = targetW;
-                    hh *= k;
+                    final authoredH = (m['height'] as num).toDouble();
+                    final naturalW = authoredW * dxx * s;
+                    // Cap the height at ~0.19 * canvasH; the width
+                    // follows from the aspect ratio.
+                    final maxH = 0.19 * h;
+                    final naturalH = naturalW * (authoredH / authoredW);
+                    ww = naturalH > maxH
+                        ? maxH * (authoredW / authoredH)
+                        : naturalW;
+                    hh = ww * (authoredH / authoredW);
+                    // Centre-y is mapped by the mean of the two design
+                    // scales, not by dyy alone: on a tall canvas (Story,
+                    // dxx 1.8 / dyy 1.07) dyy alone leaves the title
+                    // ~45 design px too high (orange word cy 0.075 vs
+                    // 0.115 in the original), while the mean lands it.
+                    // Classic (dxx = dyy = 1) is unchanged.
+                    ay = (m['y'] as num).toDouble() *
+                        ((dxx + dyy) / 2) *
+                        s;
                   } else if (band == 'footer') {
                     final targetW =
                         min(0.25 * h, 0.445 * w);
