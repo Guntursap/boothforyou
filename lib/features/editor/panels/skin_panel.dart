@@ -55,7 +55,11 @@ class SkinPanel extends StatelessWidget {
             itemBuilder: (_, i) {
               final s = skins[i];
               final active = s.id == activeSkinId;
-              return InkWell(
+              return Semantics(
+                selected: active,
+                button: true,
+                label: s.name,
+                child: InkWell(
                 onTap: () => onPickSkin(s),
                 child: Column(
                   children: [
@@ -113,6 +117,7 @@ class SkinPanel extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
                 ),
               );
             },
