@@ -132,8 +132,8 @@ class _StickerLayerState extends State<StickerLayer> {
                     (bands?['header'] as num?)?.toDouble() ?? 0;
                 final footerB =
                     (bands?['footer'] as num?)?.toDouble() ?? 0;
-                final ww = (m['width'] as num).toDouble() * s;
-                final hh = (m['height'] as num).toDouble() * s;
+                var ww = (m['width'] as num).toDouble() * s;
+                var hh = (m['height'] as num).toDouble() * s;
                 final ax = (m['x'] as num).toDouble() * dxx * s;
                 double ay;
                 if (bands == null) {
@@ -149,6 +149,31 @@ class _StickerLayerState extends State<StickerLayer> {
                   ay = (headerB + (yAbs - headerB) * dyy) * s;
                 } else {
                   ay = (m['y'] as num).toDouble() * s;
+                }
+                // Responsive sizing for large header/footer art, measured
+                // against the original app over all 100 Thanksgiving
+                // layouts: the original does NOT draw decor at authored
+                // size. The title is min(0.365 * canvasH, authored
+                // width mapped by the canvas width) wide and the turkey
+                // is min(0.25 * canvasH, 0.445 * canvasW) wide with its
+                // bottom edge at 0.90 * canvasH. Small sparkles keep
+                // authored size (no data they differ).
+                final authoredW = (m['width'] as num).toDouble();
+                if (authoredW >= 100) {
+                  if (band == 'header') {
+                    final targetW = min(
+                        0.365 * h, authoredW * dxx * s);
+                    final k = targetW / ww;
+                    ww = targetW;
+                    hh *= k;
+                  } else if (band == 'footer') {
+                    final targetW =
+                        min(0.25 * h, 0.445 * w);
+                    final k = targetW / ww;
+                    ww = targetW;
+                    hh *= k;
+                    ay = 0.90 * h - hh / 2;
+                  }
                 }
                 var left = ax;
                 var top = ay - hh / 2;
