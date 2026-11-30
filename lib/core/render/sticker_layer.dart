@@ -144,9 +144,21 @@ class _StickerLayerState extends State<StickerLayer> {
                       footerB;
                   ay = (widget.layout.canvasH - (designH - yAbs)) * s;
                 } else if (band == 'body') {
+                  // Body decor maps through the body band, not by dyy
+                  // from the header: measured on the original app over
+                  // 10 layouts, ay = 0.09 * canvasH + 0.75 * dyy *
+                  // (y + headerB) lands the pie and the maple within
+                  // ~6 design px everywhere (Story: pie 707 vs 707,
+                  // maple 1090 vs 1090 in the original; Grid, Polaroid
+                  // and Duo match too). The old headerB + y * dyy left
+                  // the maple ~120-150 px too low and the pie ~50-90 px
+                  // too high. The one outlier is strip_classic_3 (the
+                  // authored-slots layout), off ~30 px either way.
                   final yAbs =
                       (m['y'] as num).toDouble() + headerB;
-                  ay = (headerB + (yAbs - headerB) * dyy) * s;
+                  ay = (0.09 * widget.layout.canvasH +
+                          0.75 * dyy * yAbs) *
+                      s;
                 } else {
                   ay = (m['y'] as num).toDouble() * s;
                 }

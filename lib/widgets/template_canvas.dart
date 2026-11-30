@@ -210,11 +210,13 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
           }
           var k = bodyH / widget.layout.canvasH;
           if (groupTop.isFinite && groupBottom > groupTop) {
-            // 0.82 (was 0.80): Story's slot measures 1122 design px
-            // tall post-inset in the original (borders 337-1459), and
-            // 0.80 leaves it 30 px short (1092); 0.82 lands it exact
-            // and pulls Polaroid's shortfall from 80 px to ~60 px.
-            k = 0.82 * bodyH / (groupBottom - groupTop);
+            // 0.83 (was 0.82): Story's slot measures 1122 design px
+            // tall post-inset in the original (borders 337-1459);
+            // 0.80 leaves it 30 px short (1092) and 0.82 still 7 px
+            // short (1115, bottom 1449 vs 1459). 0.83 lands it
+            // ~1122 and pulls Polaroid's shortfall from ~60 px
+            // toward ~50 px.
+            k = 0.83 * bodyH / (groupBottom - groupTop);
             if (k > 1.0) k = 1.0;
           }
           final cx = s.x + s.w / 2;
@@ -519,9 +521,16 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     // original. (Polaroid's pill grows to ~59 vs 45 in the original;
     // that layout gets its own pass later.)
     final resolvedH = math.max(h * dyy, resolvedFont * 1.8);
+    // The pill centre sits at 96.7% of the canvas height in the
+    // original app on every measured layout (Story 1857/1920,
+    // Polaroid 1248/1290, Grid 1305/1350, Duo 1160/1200), while
+    // (designH - footerB + cy) * dyy lands it at 97.6% — ~10-16
+    // design px too low. Correct by 0.85% of the canvas height.
     return CaptionDef(
       x: cx * dxx - (w * dxx) / 2,
-      y: (designH - footerB + cy) * dyy - resolvedH / 2,
+      y: (designH - footerB + cy) * dyy -
+          0.0085 * widget.layout.canvasH -
+          resolvedH / 2,
       w: w * dxx,
       h: resolvedH,
       defaultText: layoutCaption.defaultText,
@@ -564,7 +573,11 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             // wide for ~85-100px of text), not the ~27px the 0.9
             // factor produced (pill 123-127px wide).
             horizontal: (c.fontSize * scale * 0.3).clamp(6.0, 28.0),
-            vertical: (c.fontSize * scale * 0.35).clamp(2.0, 10.0),
+            // Vertical 0.45 (was 0.35): Story's pill rendered 59
+            // design px tall for a 38px font, 9px short of the
+            // original's 68 — the date text sat tight against the
+            // pill's top and bottom edge. 0.45 lands it ~66px.
+            vertical: (c.fontSize * scale * 0.45).clamp(2.0, 10.0),
           ),
           decoration: BoxDecoration(
             color: _captionPlate() ?? Colors.white,
