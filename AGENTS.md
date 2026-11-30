@@ -106,8 +106,18 @@ Provider: `envProvider`, `sharedPrefsProvider`, `prefsServiceProvider`,
 - [ ] Public API didokumen di `docs/DESIGN_SYSTEM.md` (design system) atau
       doc-comment (components): param wajib/opsional + contoh 10 baris.
 
+## Prinsip desain
+
+Ikuti kebutuhan nyata, bukan dogma. Pecah file karena batas ukuran dan
+keterbacaan, bukan karena harus memenuhi SOLID. Satu file = satu alasan
+ubah yang jelas itu cukup; jangan memaksakan interface, abstract class,
+atau lapisan tambahan demi "SRP/OCP/DIP". Kalau ragu antara abstraksi
+baru dan kode langsung: pilih kode langsung yang terbaca. Batas >100
+baris tetap berlaku.
+
 ## Don't
 
+- Jangan tambah abstraksi/interface hanya untuk memenuhi prinsip SOLID.
 - Jangan bypass router gate untuk "test cepat".
 - Jangan tambah `StateProvider` (Riverpod 3 tidak ada) — pakai `Seed<T>`.
 - Jangan simpan `'system'` ke `localeCodeProvider`.

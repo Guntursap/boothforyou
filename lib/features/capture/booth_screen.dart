@@ -1,11 +1,11 @@
-import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
-import '../../l10n/strings.dart';
-import 'booth_review_screen.dart';
-import 'booth_session.dart';
+import 'booth/booth_body.dart';
+import 'booth/booth_camera.dart';
+import 'booth/booth_capture_flow.dart';
+import 'booth/booth_review_flow.dart';
 import 'camera_permission_view.dart';
 
 /// In-app photo booth: full-bleed preview, right control rail (frames
@@ -49,31 +49,14 @@ class _BoothScreenState extends State<BoothScreen> {
       _controller?.dispose();
       _controller = null;
     });
-    try {
-      _lenses = await availableCameras();
-      if (_lenses.isEmpty) {
-        if (mounted) setState(() => _denied = true);
-        return;
-      }
-      if (_lens >= _lenses.length) _lens = 0;
-      final controller = CameraController(
-        _lenses[_lens],
-        ResolutionPreset.high,
-        enableAudio: false,
-      );
-      await controller.initialize();
-      await controller.setFlashMode(_flash);
-      if (mounted) setState(() => _controller = controller);
-    } on CameraException catch (e) {
-      if (e.code.contains('denied') ||
-          e.code.contains('Permission')) {
-        if (mounted) setState(() => _denied = true);
-      } else if (mounted) {
-        setState(() => _denied = true);
-      }
-    } catch (_) {
-      if (mounted) setState(() => _denied = true);
-    }
+    final result = await startBoothCamera(lens: _lens, flash: _flash);
+    if (!mounted) return;
+    setState(() {
+      _lenses = result.lenses;
+      if (_lenses.isNotEmpty && _lens >= _lenses.length) _lens = 0;
+      _controller = result.controller;
+      _denied = result.denied;
+    });
   }
 
   Future<void> _shutter() async {
@@ -84,15 +67,13 @@ class _BoothScreenState extends State<BoothScreen> {
       _taken = 0;
       _count = null;
     });
-    final shots = await runBoothCapture(
+    final shots = await runBoothFlow(
       controller: controller,
       frames: widget.frames,
-      onTick: (s) async {
-        if (!mounted) return;
-        setState(() => _count = s);
-        await Future.delayed(const Duration(seconds: 1));
+      onCount: (s) {
+        if (mounted) setState(() => _count = s);
       },
-      onShot: (taken, _) {
+      onShot: (taken) {
         if (mounted) {
           setState(() {
             _taken = taken;
@@ -107,27 +88,15 @@ class _BoothScreenState extends State<BoothScreen> {
       _count = null;
     });
     if (shots == null || shots.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr(context, 'captureFail'))));
+      showCaptureFailed(context);
       return;
     }
-    final use = await Navigator.of(context).push<List<File>>(
-      MaterialPageRoute(
-          builder: (_) => BoothReviewScreen(files: shots)),
-    );
-    for (final f in shots) {
-      if (use == null || !use.contains(f)) {
-        try {
-          await f.delete();
-        } catch (_) {}
-      }
-    }
+    final use = await openBoothReview(context, shots);
     if (use != null && mounted) Navigator.of(context).pop(use);
   }
 
   void _cycleFlash() async {
-    const order = [FlashMode.off, FlashMode.auto, FlashMode.always];
-    final next = order[(order.indexOf(_flash) + 1) % order.length];
+    final next = nextFlashMode(_flash);
     setState(() => _flash = next);
     try {
       await _controller?.setFlashMode(next);
@@ -145,221 +114,17 @@ class _BoothScreenState extends State<BoothScreen> {
     if (_denied) {
       return CameraPermissionView(onRetry: _start);
     }
-    final controller = _controller;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          if (controller != null && controller.value.isInitialized)
-            const Positioned.fill(child: _PreviewFill())
-          else
-            Center(child: CircularProgressIndicator()),
-          SafeArea(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconButton(
-                  icon: Icon(Icons.close,
-                      color: Colors.white, size: 30),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                Spacer(),
-                _Rail(
-                  framesLeft: widget.frames - _taken,
-                  flash: _flash,
-                  timerLabel: tr(context, 'timerSeconds'),
-                  onFlash: _running ? null : _cycleFlash,
-                  onFlip: _running ? null : _flip,
-                ),
-              ],
-            ),
-          ),
-          if (_count != null)
-            Center(
-              child: Text(
-                '$_count',
-                style: TextStyle(
-                  fontSize: 120,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            )
-          else if (_running && _taken > 0)
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 12,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Text(
-                  '$_taken / ${widget.frames}',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          Positioned(
-            bottom: 40 + MediaQuery.of(context).padding.bottom,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: _Shutter(
-                  onTap: _running ? null : _shutter),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Full-bleed cover preview bound to the ambient controller state.
-class _PreviewFill extends StatelessWidget {
-  const _PreviewFill();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller =
-        context.findAncestorStateOfType<_BoothScreenState>()!._controller!;
-    return FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(
-        width: controller.value.previewSize!.width,
-        height: controller.value.previewSize!.height,
-        child: CameraPreview(controller),
-      ),
-    );
-  }
-}
-
-class _Rail extends StatelessWidget {
-  final int framesLeft;
-  final FlashMode flash;
-  final String timerLabel;
-  final VoidCallback? onFlash;
-  final VoidCallback? onFlip;
-
-  const _Rail({
-    required this.framesLeft,
-    required this.flash,
-    required this.timerLabel,
-    required this.onFlash,
-    required this.onFlip,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 56, right: 12),
-      child: Column(
-        children: [
-          _RailButton(
-            icon: Icons.image_outlined,
-            label: '$framesLeft',
-            onTap: null,
-          ),
-          SizedBox(height: 12),
-          _RailButton(
-            icon: Icons.timer_outlined,
-            label: timerLabel,
-            onTap: null,
-          ),
-          SizedBox(height: 12),
-          _RailButton(
-            icon: switch (flash) {
-              FlashMode.off => Icons.flash_off_outlined,
-              FlashMode.auto => Icons.flash_auto_outlined,
-              FlashMode.always => Icons.flash_on_outlined,
-              _ => Icons.flash_off_outlined,
-            },
-            onTap: onFlash,
-          ),
-          SizedBox(height: 12),
-          _RailButton(
-            icon: Icons.cameraswitch_outlined,
-            onTap: onFlip,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RailButton extends StatelessWidget {
-  final IconData icon;
-  final String? label;
-  final VoidCallback? onTap;
-
-  const _RailButton({required this.icon, this.label, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: onTap == null && label == null ? 0.5 : 1,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          width: 52,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white, size: 24),
-              if (label != null)
-                Text(
-                  label!,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Shutter extends StatelessWidget {
-  final VoidCallback? onTap;
-
-  const _Shutter({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(40),
-      child: Container(
-        width: 76,
-        height: 76,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 4),
-        ),
-        child: Center(
-          child: Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: onTap == null
-                  ? Theme.of(context).colorScheme.onSurfaceVariant
-                  : Theme.of(context).colorScheme.primary,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      ),
+    return BoothBody(
+      controller: _controller,
+      frames: widget.frames,
+      running: _running,
+      count: _count,
+      taken: _taken,
+      flash: _flash,
+      onClose: () => Navigator.pop(context),
+      onShutter: _running ? null : _shutter,
+      onFlash: _running ? null : _cycleFlash,
+      onFlip: _running ? null : _flip,
     );
   }
 }
