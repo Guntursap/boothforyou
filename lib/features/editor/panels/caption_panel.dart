@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/strings.dart';
-import 'panel_widgets.dart';
+import 'common/toggle_row.dart';
 
 /// Teks panel: show toggle, date-source toggle, custom-text field.
 /// Template align/uppercase stay as authored.
