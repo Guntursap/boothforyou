@@ -11,6 +11,17 @@ const slotFrameCream = Color(0xFFF5E8D5);
 /// Selection ring color.
 const slotSelectionOrange = Color(0xFFF0A35E);
 
+/// Painted plus arm, as a fraction of the slot's short side. Measured on
+/// the original app: 186 design units on polaroid_1's 912x759 slot.
+const kPlusSlotFactor = 0.245;
+
+/// Corner radius of a slot the layout left unauthored, as a fraction of
+/// the slot's short side. Measured on the original app by the straight
+/// span of each cream edge: polaroid_1's arcs start 48-55 design units in
+/// from a 912x761 box (the 0.09 default drew 82), Story's ~62 on a
+/// 908-unit slot.
+const kSlotRadiusFactor = 0.066;
+
 /// How one slot should be framed and filled.
 ///
 /// Pure value object: [SlotStyle.resolve] reads the skin's chrome
@@ -40,6 +51,11 @@ class SlotStyle {
   /// New-engine skins (`bands`) draw a skin window frame.
   final bool newEngine;
 
+  /// Outer plate ring painted outside the frame (0 = no ring). Only skins
+  /// whose window has no frame of its own get one.
+  final double ringWidth;
+  final Color ringColor;
+
   const SlotStyle({
     required this.radius,
     required this.border,
@@ -50,6 +66,8 @@ class SlotStyle {
     required this.plusSizePx,
     required this.showEmptyBorder,
     required this.newEngine,
+    this.ringWidth = 0,
+    this.ringColor = slotFrameCream,
   });
 
   factory SlotStyle.resolve({
@@ -60,19 +78,23 @@ class SlotStyle {
     required bool selected,
     Color? backgroundOverride,
   }) {
-    final chrome = skin.raw['slot'] is Map
-        ? skin.raw['slot'] as Map
-        : null;
+    final chrome = skin.raw['slot'] is Map ? skin.raw['slot'] as Map : null;
     final newEngine = skin.raw['bands'] is Map;
-    final shortSide = (layout.canvasW < layout.canvasH
-            ? layout.canvasW
-            : layout.canvasH)
-        .toDouble();
+    final shortSide =
+        (layout.canvasW < layout.canvasH ? layout.canvasW : layout.canvasH)
+            .toDouble();
+    final swPx = geometry.w * scale;
+    final shPx = geometry.h * scale;
+    // `cornerRadius: 0` in a layout JSON means "not authored", not
+    // "square corners": the original app rounds every slot, 96 design
+    // units on polaroid_1's 912-unit slot.
     final radius = geometry.overridesChrome && chrome != null
         ? BorderRadius.circular(
-            ((chrome['cornerRadius'] as num?)?.toDouble() ?? 10.0) * scale)
+            ((chrome['cornerRadius'] as num?)?.toDouble() ?? 10.0) * scale,
+          )
+        : newEngine && geometry.cornerRadius <= 0
+        ? BorderRadius.circular(math.min(swPx, shPx) * kSlotRadiusFactor)
         : BorderRadius.all(geometry.toSlotRect().displayRadius(scale));
-    final swPx = geometry.w * scale;
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final bg = backgroundOverride ?? skin.background;
     final light = bg.computeLuminance() > 0.6;
@@ -80,11 +102,14 @@ class SlotStyle {
     // New-engine frame: window color/translucency, width from window+rim.
     var frameColor = slotFrameCream;
     var frameWidth = border;
-    var fillColor =
-        light ? const Color(0xFFEAEAEA) : const Color(0x00000000);
+    var fillColor = light ? const Color(0xFFEAEAEA) : const Color(0x00000000);
     var plusColor = light ? const Color(0xFFBDBDBD) : slotFrameCream;
+    final win = skin.raw['window'] as Map?;
+    // Fractions of the design; multiplied by the slot's own short side
+    // where the band is drawn.
+    final winW = (win?['width'] as num?)?.toDouble() ?? 0;
+    final rimW = (win?['rimWidth'] as num?)?.toDouble() ?? 0;
     if (newEngine) {
-      final win = skin.raw['window'] as Map?;
       final winColors = win?['colors'] as List?;
       frameColor = parseHex(
         (winColors != null && winColors.isNotEmpty
@@ -93,18 +118,17 @@ class SlotStyle {
             win?['color'] as String?,
         slotFrameCream,
       );
-      // The window fraction is of the skin's design width (600), not
-      // the canvas short side: 0.01167 * 600 = 7 design px, and the
-      // original app's slot border measures ~7 design px thick (Story
-      // top border 337-344). Using shortSide (1080) gives 12.6px,
-      // and the slot-chrome override below used to clobber this with
-      // the 1.2px borderWidth, leaving a hairline frame.
-      final bands = skin.raw['bands'] as Map?;
-      final designW =
-          (bands?['designWidth'] as num?)?.toDouble() ?? shortSide;
-      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * designW;
-      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * designW;
-      frameWidth = math.max(2.0, (winW + rimW) * scale);
+      // The band follows the *slot*, not the canvas: measured cream
+      // thickness 9.9 design on polaroid_1's 912x761 slot, 5.0 on
+      // grid_quad_card_4's 483x347 and 5.0 on grid_pair_2's 1000x394.
+      // window.width * slot short side + 1 design lands 9.9 / 5.1 / 5.6.
+      // A canvas-short-side fraction drew 12.2 design on every layout, so
+      // grids came out 2.4x too heavy.
+      final slotShort = math.min(geometry.w, geometry.h);
+      frameWidth = math.max(
+        1.5,
+        ((winW + rimW) * slotShort + 1.0) * scale,
+      );
       // The slot frame is opaque cream in the original app (its border
       // measures r>215 on the Thanksgiving skin); the old 0.65 alpha
       // left it dark and mottled against the maroon fill, and it fell
@@ -128,23 +152,32 @@ class SlotStyle {
             ((chrome['borderWidth'] as num?)?.toDouble() ?? 1.2) * scale;
         frameWidth = thin < 1.0 ? 1.0 : thin;
       }
-      final plusOpacity =
-          ((chrome['plusOpacity'] as num?)?.toDouble() ?? 0.45)
-              .clamp(0.0, 1.0)
-              .toDouble();
-      plusColor =
-          const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
-      // `plusSize` is the '+' font size as a percentage of the slot's
-      // smaller side, not design px: treating it as design px
-      // (28 * scale ≈ 14px on a phone) renders a barely visible
-      // speck. The glyph's ink box is ~79% of the font size, so the
-      // painted cross arm is plusSize * 0.79 ≈ 22% of the slot's
-      // smaller side (measured 0.19-0.23 across strip/grid/story
-      // layouts in the original app).
-      plusSizePx =
-          (((chrome['plusSize'] as num?)?.toDouble() ?? 28.0) / 100) *
-              0.79 *
-              math.min(swPx, geometry.h * scale);
+      final plusOpacity = ((chrome['plusOpacity'] as num?)?.toDouble() ?? 0.45)
+          .clamp(0.0, 1.0)
+          .toDouble();
+      plusColor = const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
+      // The ref plus arm spans 186 design units on polaroid_1's 912x759
+      // slot, i.e. 0.245 of the short side (0.204 of the width). Reading
+      // `plusSize` as a percentage of the short side (28/100 * 0.79 =
+      // 0.22) drew a cross a quarter too small; the glyph's ink box is not
+      // the painted cross, so the painted size is measured directly.
+      plusSizePx = kPlusSlotFactor * math.min(swPx, shPx);
+    }
+
+    // Outer plate ring: the skin's own plate outline, which the original
+    // draws as a single ~10-design cream band when the window has no frame
+    // of its own. A ring outside a 12.6-design window frame would double
+    // that band (19.8 against the measured 10.5).
+    var ringWidth = 0.0;
+    var ringColor = frameColor;
+    final plate = skin.raw['plate'];
+    if (newEngine && plate is Map && winW <= 0) {
+      final outW =
+          ((plate['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      if (outW > 0) {
+        ringWidth = math.max(1.0, outW * scale);
+        ringColor = parseHex(plate['color'] as String?, frameColor);
+      }
     }
 
     return SlotStyle(
@@ -157,6 +190,8 @@ class SlotStyle {
       plusSizePx: plusSizePx,
       showEmptyBorder: !(light && !selected && !newEngine),
       newEngine: newEngine,
+      ringWidth: ringWidth,
+      ringColor: ringColor,
     );
   }
 }

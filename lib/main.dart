@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/env/app_env.dart';
 import 'data/providers/app_providers.dart';
 import 'data/services/preferences_service.dart';
+import 'preview_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,37 +24,38 @@ Future<void> main() async {
   if (env.sentryDsn.isEmpty) {
     _run(env, svc, prefs);
   } else {
-    await SentryFlutter.init(
-      (o) {
-        o.dsn = env.sentryDsn;
-        o.tracesSampleRate = env.sentryTracesRate;
-      },
-      appRunner: () => _run(env, svc, prefs),
-    );
+    await SentryFlutter.init((o) {
+      o.dsn = env.sentryDsn;
+      o.tracesSampleRate = env.sentryTracesRate;
+    }, appRunner: () => _run(env, svc, prefs));
   }
 }
 
 void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
+  if (const bool.fromEnvironment('PREVIEW')) {
+    runApp(
+      ProviderScope(
+        overrides: [envProvider.overrideWithValue(env)],
+        child: const PreviewApp(),
+      ),
+    );
+    return;
+  }
   runApp(
     ProviderScope(
       overrides: [
         envProvider.overrideWithValue(env),
         sharedPrefsProvider.overrideWithValue(prefs),
         prefsServiceProvider.overrideWithValue(svc),
-        localeCodeProvider
-          .overrideWith(() => Seed(resolveLocale(svc.languageCode))),
-      rawLocaleProvider
-          .overrideWith(() => Seed(svc.languageCode)),
-      exportFormatProvider
-          .overrideWith(() => Seed(svc.exportFormat)),
-      exportSizeProvider
-          .overrideWith(() => Seed(svc.exportSize)),
-      themeModeProvider
-          .overrideWith(() => Seed(svc.themeMode)),
-      languageChosenProvider
-          .overrideWith(() => Seed(svc.languageChosen)),
-      onboardingDoneProvider
-          .overrideWith(() => Seed(svc.onboardingDone)),
+        localeCodeProvider.overrideWith(
+          () => Seed(resolveLocale(svc.languageCode)),
+        ),
+        rawLocaleProvider.overrideWith(() => Seed(svc.languageCode)),
+        exportFormatProvider.overrideWith(() => Seed(svc.exportFormat)),
+        exportSizeProvider.overrideWith(() => Seed(svc.exportSize)),
+        themeModeProvider.overrideWith(() => Seed(svc.themeMode)),
+        languageChosenProvider.overrideWith(() => Seed(svc.languageChosen)),
+        onboardingDoneProvider.overrideWith(() => Seed(svc.onboardingDone)),
       ],
       child: const BoothForYouApp(),
     ),

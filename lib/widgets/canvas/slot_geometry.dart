@@ -39,12 +39,8 @@ class SlotPlacement {
     this.overridesChrome = false,
   });
 
-  factory SlotPlacement.raw(SlotRect slot) => SlotPlacement(
-        x: slot.x,
-        y: slot.y,
-        w: slot.w,
-        h: slot.h,
-      );
+  factory SlotPlacement.raw(SlotRect slot) =>
+      SlotPlacement(x: slot.x, y: slot.y, w: slot.w, h: slot.h);
 }
 
 /// Places a slot using the skin's bespoke rects, when the layout is in
@@ -57,8 +53,7 @@ class AuthoredSlotPlacement {
 
   SlotPlacement? place(int index, SlotRect slot) {
     final only = skin.raw['slotLayouts'];
-    final authored =
-        only is! List || only.isEmpty || only.contains(layout.id);
+    final authored = only is! List || only.isEmpty || only.contains(layout.id);
     final rawSlots = skin.raw['slots'];
     if (!authored ||
         rawSlots is! List ||
@@ -100,14 +95,17 @@ class BandMappedSlotPlacement {
     final footerB = ((bands['footer'] as num?)?.toDouble() ?? 0) * dyy;
     final bodyH = layout.canvasH - headerB - footerB;
     if (bodyH <= 0) return null;
-    // Fit the whole slot group to ~80% of the body band instead
-    // of scaling every slot by bodyH/canvasH: measured against
-    // the original app, the old factor left Polaroid's single
-    // slot 22% too short (636 vs 748 design px) and Grid Pair's
-    // slots 17% too tall (437 vs 368). The group occupies most
-    // of the body; the remaining ~20% is the footer turkey and
-    // date pill below the slots. Never scale a group up past its
-    // authored size.
+    // Fit the group into the body band at 0.845 and anchor the first
+    // slot at 0.176 * canvasH. Both are measured on the original app's
+    // Thanksgiving captures, in design units with square pixels
+    // (kx 2.483 / ky 2.481 on polaroid_1):
+    //   polaroid_1        slot box y 226..985 (761 tall) for a 912 group
+    //   grid_quad_card_4  216..563 and 583..930
+    //   grid_pair_2       238..623 and 643..1030
+    //   sgle_frame_1      238..1030
+    // The old 0.83 and 0.16 left Polaroid's slot 10 and quad_card's 6
+    // too short; scaling every slot by bodyH/canvasH instead would
+    // ignore the skin's header/footer bands entirely.
     var groupTop = double.infinity;
     var groupBottom = double.negativeInfinity;
     for (final o in layout.slots) {
@@ -116,32 +114,19 @@ class BandMappedSlotPlacement {
     }
     var k = bodyH / layout.canvasH;
     if (groupTop.isFinite && groupBottom > groupTop) {
-      // 0.83 (was 0.82): Story's slot measures 1122 design px
-      // tall post-inset in the original (borders 337-1459);
-      // 0.80 leaves it 30 px short (1092) and 0.82 still 7 px
-      // short (1115, bottom 1449 vs 1459). 0.83 lands it
-      // ~1122 and pulls Polaroid's shortfall from ~60 px
-      // toward ~50 px.
-      k = 0.83 * bodyH / (groupBottom - groupTop);
+      k = 0.845 * bodyH / (groupBottom - groupTop);
       if (k > 1.0) k = 1.0;
     }
     final cx = s.x + s.w / 2;
     var sx = s.x;
     var sw = s.w;
-    // The group's top sits at 0.16 * canvasH, not at
-    // headerB + y * k: measured against the original app, the
-    // first slot's pre-inset top is 0.157-0.162 of the canvas
-    // height on every band-mapped layout (Polaroid 203/1290,
-    // Grid Pair 207/1320, Story 311/1920) — the visible border
-    // then lands just under the title. The old headerB + y * k
-    // left Story 85 design px too high and Polaroid 48 too low.
-    // Later slots keep their scaled offset from the first slot.
-    var sy = 0.16 * layout.canvasH + (s.y - groupTop) * k;
+    // Later slots keep their scaled offset from the first slot, so the
+    // group's internal spacing follows the same k as its height.
+    var sy = 0.176 * layout.canvasH + (s.y - groupTop) * k;
     var sh = s.h * k;
     // Round slots stay round: square the compressed rect around its
     // mapped centre instead of leaving an ellipse or a pill.
-    if (s.cornerRadius * 2 >= s.w - 0.5 &&
-        s.cornerRadius * 2 >= s.h - 0.5) {
+    if (s.cornerRadius * 2 >= s.w - 0.5 && s.cornerRadius * 2 >= s.h - 0.5) {
       final d = math.min(sw, sh);
       sx = cx - d / 2;
       sy = sy + sh / 2 - d / 2;
@@ -161,10 +146,14 @@ class SlotGeometryResolver {
 
   SlotGeometryResolver({required this.layout, required this.skin});
 
-  late final AuthoredSlotPlacement _authored =
-      AuthoredSlotPlacement(layout, skin);
-  late final BandMappedSlotPlacement _bandMapped =
-      BandMappedSlotPlacement(layout, skin);
+  late final AuthoredSlotPlacement _authored = AuthoredSlotPlacement(
+    layout,
+    skin,
+  );
+  late final BandMappedSlotPlacement _bandMapped = BandMappedSlotPlacement(
+    layout,
+    skin,
+  );
 
   /// New-engine skins ship `bands`; they also carry a window/rim frame.
   bool get isNewEngine => skin.raw['bands'] is Map;
@@ -173,7 +162,8 @@ class SlotGeometryResolver {
       skin.raw['slot'] is Map ? skin.raw['slot'] as Map : null;
 
   SlotGeometry resolve(int index, SlotRect slot) {
-    final placement = _authored.place(index, slot) ??
+    final placement =
+        _authored.place(index, slot) ??
         _bandMapped.place(index, slot) ??
         SlotPlacement.raw(slot);
     var x = placement.x;
@@ -181,35 +171,15 @@ class SlotGeometryResolver {
     var w = placement.w;
     var h = placement.h;
 
-    // New-engine skins: the slot rect is inset by the frame stack M
-    // (window + rim + outline widths, design px, plus a border allowance).
-    // Measured against the original app: Happy Thanksgiving slots sit
-    // ~23-28 design px inside the layout rect on Story/Classic (frame
-    // stack = 12.6 window + 7.2 outline + 6 allowance = 25.8), while the
-    // old thin-chrome inset (borderWidth + 2 = 3.2) left them flush to
-    // the layout rect and visibly too wide. The frame stack applies
-    // whenever the skin has bands, even when it also carries a `slot`
-    // chrome block; the chrome inset is only for old skins without bands.
-    final shortSide =
-        math.min(layout.canvasW, layout.canvasH).toDouble();
+    // New-engine skins paint the window frame *inside* the slot rect, so
+    // the rect is not inset at all: measured on the original app, the
+    // cream frame's outer edge is exactly the band-mapped rect (polaroid_1
+    // x 84 = the authored slot edge, y 226 = the 0.176 anchor). The old
+    // frame-stack inset (window + rim + outline + 6 allowance = 25.8 per
+    // side) shortened every slot by 51.6 design units. Old skins without
+    // bands keep their thin chrome inset below.
     final chrome = slotChrome;
-    if (isNewEngine) {
-      final win0 = skin.raw['window'] as Map?;
-      final winD = ((win0?['width'] as num?)?.toDouble() ?? 0) * shortSide;
-      final rimD =
-          ((win0?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
-      final plate0 = skin.raw['plate'] as Map?;
-      final outD =
-          ((plate0?['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
-      final m = winD + rimD + outD + 6.0;
-      // Additive: x/y/w/h already carry the authored rect or the
-      // band mapping; resetting them from the raw slot rect here would
-      // undo that mapping.
-      x += m;
-      y += m;
-      w -= m * 2;
-      h -= m * 2;
-    } else if (chrome != null) {
+    if (!isNewEngine && chrome != null) {
       final bw = ((chrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
       final m = bw + 2.0;
       x += m;
