@@ -102,6 +102,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     final scale = widget.displayWidth / layout.canvasW;
     final w = widget.displayWidth;
     final h = layout.canvasH * scale;
+    final captionDef = _resolvedCaption();
     return SizedBox(
       width: w,
       height: h,
@@ -140,7 +141,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               ),
             ),
           ),
-          if (layout.caption != null) _caption(layout.caption!, scale),
+          if (captionDef != null) _caption(captionDef, scale),
         ],
       ),
     );
@@ -193,12 +194,43 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             ((bands['footer'] as num?)?.toDouble() ?? 0) * dyy;
         final bodyH = widget.layout.canvasH - headerB - footerB;
         if (bodyH > 0) {
-          final k = bodyH / widget.layout.canvasH;
+          // Fit the whole slot group to ~80% of the body band instead
+          // of scaling every slot by bodyH/canvasH: measured against
+          // the original app, the old factor left Polaroid's single
+          // slot 22% too short (636 vs 748 design px) and Grid Pair's
+          // slots 17% too tall (437 vs 368). The group occupies most
+          // of the body; the remaining ~20% is the footer turkey and
+          // date pill below the slots. Never scale a group up past its
+          // authored size.
+          var groupTop = double.infinity;
+          var groupBottom = double.negativeInfinity;
+          for (final o in widget.layout.slots) {
+            if (o.y < groupTop) groupTop = o.y;
+            if (o.y + o.h > groupBottom) groupBottom = o.y + o.h;
+          }
+          var k = bodyH / widget.layout.canvasH;
+          if (groupTop.isFinite && groupBottom > groupTop) {
+            // 0.83 (was 0.82): Story's slot measures 1122 design px
+            // tall post-inset in the original (borders 337-1459);
+            // 0.80 leaves it 30 px short (1092) and 0.82 still 7 px
+            // short (1115, bottom 1449 vs 1459). 0.83 lands it
+            // ~1122 and pulls Polaroid's shortfall from ~60 px
+            // toward ~50 px.
+            k = 0.83 * bodyH / (groupBottom - groupTop);
+            if (k > 1.0) k = 1.0;
+          }
           final cx = s.x + s.w / 2;
-          final cy = s.y + s.h / 2;
           sx = s.x;
           sw = s.w;
-          sy = headerB + s.y * k;
+          // The group's top sits at 0.16 * canvasH, not at
+          // headerB + y * k: measured against the original app, the
+          // first slot's pre-inset top is 0.157-0.162 of the canvas
+          // height on every band-mapped layout (Polaroid 203/1290,
+          // Grid Pair 207/1320, Story 311/1920) — the visible border
+          // then lands just under the title. The old headerB + y * k
+          // left Story 85 design px too high and Polaroid 48 too low.
+          // Later slots keep their scaled offset from the first slot.
+          sy = 0.16 * widget.layout.canvasH + (s.y - groupTop) * k;
           sh = s.h * k;
           // Round slots stay round: square the compressed rect around its
           // mapped centre instead of leaving an ellipse or a pill.
@@ -206,7 +238,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
               s.cornerRadius * 2 >= s.h - 0.5) {
             final d = math.min(sw, sh);
             sx = cx - d / 2;
-            sy = headerB + cy * k - d / 2;
+            sy = sy + sh / 2 - d / 2;
             sw = d;
             sh = d;
           }
@@ -214,22 +246,19 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       }
     }
     // New-engine skins: the slot rect is inset by the frame stack M
-    // (window + rim + outline widths, design px, plus a border allowance),
-    // matching Play's measured slot boxes (~17 design px total).
-    // Skins with a `slot` chrome block use a thin border instead.
+    // (window + rim + outline widths, design px, plus a border allowance).
+    // Measured against the original app: Happy Thanksgiving slots sit
+    // ~23-28 design px inside the layout rect on Story/Classic (frame
+    // stack = 12.6 window + 7.2 outline + 6 allowance = 25.8), while the
+    // old thin-chrome inset (borderWidth + 2 = 3.2) left them flush to
+    // the layout rect and visibly too wide. The frame stack applies
+    // whenever the skin has bands, even when it also carries a `slot`
+    // chrome block; the chrome inset is only for old skins without bands.
     final newEngine = widget.skin.raw['bands'] is Map;
     final shortSide = math
         .min(widget.layout.canvasW, widget.layout.canvasH)
         .toDouble();
-    if (slotChrome != null) {
-      final bw =
-          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
-      final m = bw + 2.0;
-      sx += m;
-      sy += m;
-      sw -= m * 2;
-      sh -= m * 2;
-    } else if (newEngine) {
+    if (newEngine) {
       final win0 = widget.skin.raw['window'] as Map?;
       final winD = ((win0?['width'] as num?)?.toDouble() ?? 0) * shortSide;
       final rimD = ((win0?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
@@ -237,10 +266,21 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       final outD =
           ((plate0?['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
       final m = winD + rimD + outD + 6.0;
-      sx = s.x + m;
-      sy = s.y + m;
-      sw = s.w - m * 2;
-      sh = s.h - m * 2;
+      // Additive: sx/sy/sw/sh already carry the authored rect or the
+      // band mapping; resetting them from the raw slot rect here would
+      // undo that mapping.
+      sx += m;
+      sy += m;
+      sw -= m * 2;
+      sh -= m * 2;
+    } else if (slotChrome != null) {
+      final bw =
+          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2);
+      final m = bw + 2.0;
+      sx += m;
+      sy += m;
+      sw -= m * 2;
+      sh -= m * 2;
     }
     const cream = Color(0xFFF5E8D5);
     final r = SlotRect(sx, sy, sw, sh, s.cornerRadius, s.rotation);
@@ -275,33 +315,60 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
             win?['color'] as String?,
         cream,
       );
-      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * shortSide;
-      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * shortSide;
+      // The window fraction is of the skin's design width (600), not
+      // the canvas short side: 0.01167 * 600 = 7 design px, and the
+      // original app's slot border measures ~7 design px thick (Story
+      // top border 337-344). Using shortSide (1080) gives 12.6px,
+      // and the slot-chrome override below used to clobber this with
+      // the 1.2px borderWidth, leaving a hairline frame.
+      final bands = widget.skin.raw['bands'] as Map?;
+      final designW =
+          (bands?['designWidth'] as num?)?.toDouble() ?? shortSide;
+      final winW = ((win?['width'] as num?)?.toDouble() ?? 0) * designW;
+      final rimW = ((win?['rimWidth'] as num?)?.toDouble() ?? 0) * designW;
       frameWidth = math.max(2.0, (winW + rimW) * scale);
-      // Play draws the frame slightly translucent so the batik shows
-      // through (mottled gold instead of flat): match measured pixels.
-      frameColor = frameColor.withValues(alpha: 0.65);
+      // The slot frame is opaque cream in the original app (its border
+      // measures r>215 on the Thanksgiving skin); the old 0.65 alpha
+      // left it dark and mottled against the maroon fill, and it fell
+      // below the cream threshold in pixel checks.
+      frameColor = frameColor.withValues(alpha: 1.0);
       fillColor = const Color(0x00000000);
       plusColor = const Color(0xFFFFFFFF);
     }
     double? plusSizePx;
     if (slotChrome != null) {
       // Skin chrome: opaque fill (pattern must not show through), full
-      // alpha border, scaled thin width and plus.
+      // alpha border, scaled thin width and plus. For new-engine skins
+      // the frame width stays the window width (~7 design px, measured
+      // on the original app) — the chrome's 1.2px borderWidth would
+      // clobber it into a hairline. The chrome override only applies
+      // to old skins without bands.
       fillColor = parseHex(slotChrome['fill'] as String?, fillColor);
       frameColor =
           parseHex(slotChrome['borderColor'] as String?, frameColor);
-      frameWidth = math.max(
-          1.0,
-          ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2) *
-              scale);
+      if (!newEngine) {
+        frameWidth = math.max(
+            1.0,
+            ((slotChrome['borderWidth'] as num?)?.toDouble() ?? 1.2) *
+                scale);
+      }
       final plusOpacity =
           ((slotChrome['plusOpacity'] as num?)?.toDouble() ?? 0.45)
               .clamp(0.0, 1.0);
       plusColor =
           const Color(0xFFFFFFFF).withValues(alpha: plusOpacity);
-      plusSizePx =
-          ((slotChrome['plusSize'] as num?)?.toDouble() ?? 28.0) * scale;
+      // `plusSize` is the '+' font size as a percentage of the slot's
+      // smaller side, not design px: treating it as design px
+      // (28 * scale ≈ 14px on a phone) renders a barely visible
+      // speck. The glyph's ink box is ~79% of the font size, so the
+      // painted cross arm is plusSize * 0.79 ≈ 22% of the slot's
+      // smaller side (measured 0.19-0.23 across strip/grid/story
+      // layouts in the original app).
+      plusSizePx = (((slotChrome['plusSize'] as num?)?.toDouble() ??
+                  28.0) /
+              100) *
+          0.79 *
+          math.min(swPx, shPx);
     }
     if (f == null) {
       content = widget.hideChrome
@@ -318,10 +385,16 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
                       ),
               ),
               child: Center(
-                child: Text(
-                  '+',
-                  style: TextStyle(color: plusColor, fontSize: plusSizePx ?? 28),
-                ),
+                // Skin-chrome slots get a painted cross whose arm length
+                // is `plusSize` (percent of the slot, see above); other
+                // skins keep the plain text plus.
+                child: plusSizePx != null
+                    ? _PlusMark(size: plusSizePx, color: plusColor)
+                    : Text(
+                        '+',
+                        style: TextStyle(
+                            color: plusColor, fontSize: 28),
+                      ),
               ),
             );
     } else {
@@ -398,6 +471,79 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
     );
   }
 
+  /// Caption for the date pill. Theme skins define their own caption in
+  /// `skin.raw['caption']` — (x, y) is the pill centre, y measured from
+  /// the top of the footer band in design space — and that is what the
+  /// original app renders: its pill sits at ~96.7% of the canvas height
+  /// on every layout, while the layout caption puts it at ~95.1%. The
+  /// layout caption stays the fallback (and the gate: no layout caption
+  /// = no pill at all), and its size caps the skin size so wide canvases
+  /// (grid/story) keep their measured pill size.
+  CaptionDef? _resolvedCaption() {
+    final layoutCaption = widget.layout.caption;
+    if (layoutCaption == null) return null;
+    final cap = widget.skin.raw['caption'];
+    final bands = widget.skin.raw['bands'];
+    if (cap is! Map || bands is! Map) return layoutCaption;
+    final designW = (bands['designWidth'] as num?)?.toDouble() ??
+        widget.layout.canvasW;
+    final designH = (bands['designHeight'] as num?)?.toDouble() ??
+        widget.layout.canvasH;
+    final footerB = (bands['footer'] as num?)?.toDouble() ?? 0;
+    if (designW <= 0 || designH <= 0) return layoutCaption;
+    final cx = (cap['x'] as num?)?.toDouble();
+    final cy = (cap['y'] as num?)?.toDouble();
+    final w = (cap['width'] as num?)?.toDouble();
+    final h = (cap['height'] as num?)?.toDouble();
+    if (cx == null || cy == null || w == null || h == null) {
+      return layoutCaption;
+    }
+    final dxx = widget.layout.canvasW / designW;
+    final dyy = widget.layout.canvasH / designH;
+    final skinFont = (cap['fontSize'] as num?)?.toDouble();
+    final skinSpacing = (cap['letterSpacing'] as num?)?.toDouble();
+    // The layout's font/spacing are authored in the skin's design
+    // units, so they scale by dyy to canvas units before the cap:
+    // min(layout, skin * dxx) left Polaroid's font at 43px (layout 46,
+    // skin 24 * 1.8) and its pill 79 design px too wide (311 vs 232 in
+    // the original), while Story's stayed 30 px too narrow (317 vs
+    // 347). With the dyy scale Polaroid resolves to 33px and Story to
+    // 38px, both within a few px of the original.
+    final resolvedFont = skinFont == null
+        ? layoutCaption.fontSize * dyy
+        : math.min(layoutCaption.fontSize * dyy, skinFont * dxx);
+    // The pill must be tall enough for its own font: the skin's pill
+    // height (50 design px) was authored for the skin's 24px font, but
+    // a layout with a big font does not fit in it, so the date text
+    // rendered clipped (Story's "30 NOV 2026" had its tops and
+    // bottoms cut by the pill's edge). Grow the pill to the font:
+    // 1.8x (was 1.5x) lands Story at ~69 design px vs 68 in the
+    // original. (Polaroid's pill grows to ~59 vs 45 in the original;
+    // that layout gets its own pass later.)
+    final resolvedH = math.max(h * dyy, resolvedFont * 1.8);
+    // The pill centre sits at 96.7% of the canvas height in the
+    // original app on every measured layout (Story 1857/1920,
+    // Polaroid 1248/1290, Grid 1305/1350, Duo 1160/1200), while
+    // (designH - footerB + cy) * dyy lands it at 97.6% — ~10-16
+    // design px too low. Correct by 0.85% of the canvas height.
+    return CaptionDef(
+      x: cx * dxx - (w * dxx) / 2,
+      y: (designH - footerB + cy) * dyy -
+          0.0085 * widget.layout.canvasH -
+          resolvedH / 2,
+      w: w * dxx,
+      h: resolvedH,
+      defaultText: layoutCaption.defaultText,
+      fontSize: resolvedFont,
+      uppercase: layoutCaption.uppercase,
+      align: layoutCaption.align,
+      useAccent: layoutCaption.useAccent,
+      letterSpacing: skinSpacing == null
+          ? layoutCaption.letterSpacing * dyy
+          : math.min(layoutCaption.letterSpacing * dyy, skinSpacing * dxx),
+    );
+  }
+
   /// Caption pill background: the skin plate color when the new engine
   /// defines one (matches Play's cream pill), else white.
   Color? _captionPlate() {
@@ -422,8 +568,16 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       child: Center(
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: (c.fontSize * scale * 0.9).clamp(6.0, 28.0),
-            vertical: (c.fontSize * scale * 0.35).clamp(2.0, 10.0),
+            // The original app's date pill hugs the text: ~5-12px of
+            // cream on each side in total on a phone (pill 97-105px
+            // wide for ~85-100px of text), not the ~27px the 0.9
+            // factor produced (pill 123-127px wide).
+            horizontal: (c.fontSize * scale * 0.3).clamp(6.0, 28.0),
+            // Vertical 0.45 (was 0.35): Story's pill rendered 59
+            // design px tall for a 38px font, 9px short of the
+            // original's 68 — the date text sat tight against the
+            // pill's top and bottom edge. 0.45 lands it ~66px.
+            vertical: (c.fontSize * scale * 0.45).clamp(2.0, 10.0),
           ),
           decoration: BoxDecoration(
             color: _captionPlate() ?? Colors.white,
@@ -445,4 +599,45 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
       ),
     );
   }
+}
+
+/// Painted "+" for an empty slot, arm length `size`, bar thickness 20%
+/// of the arm. A text glyph can't be sized reliably here (its ink box is
+/// ~half the font size, so the plus came out tiny); a painted cross
+/// matches the original app's plus exactly at any slot size.
+class _PlusMark extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _PlusMark({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _PlusPainter(color)),
+    );
+  }
+}
+
+class _PlusPainter extends CustomPainter {
+  final Color color;
+  _PlusPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Bar thickness ~0.12 x the arm: the original draws a text '+',
+    // whose strokes are thin (measured ~4-5px on a 39px plus);
+    // 0.2 x looked like a fat marker cross next to it.
+    final t = size.shortestSide * 0.12;
+    final paint = Paint()..color = color;
+    final c = size.center(Offset.zero);
+    canvas.drawRect(
+        Rect.fromCenter(center: c, width: size.width, height: t), paint);
+    canvas.drawRect(
+        Rect.fromCenter(center: c, width: t, height: size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlusPainter old) => old.color != color;
 }

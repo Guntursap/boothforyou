@@ -26,8 +26,15 @@ Color parseHex(String? hex, [Color fallback = Colors.white]) {
 
   /// Rounded rect for this slot at display scale; a radius at least half
   /// the shortest edge collapses to a circle/ellipse.
+  ///
+  /// Default factor 0.09 (was 0.045): the original app's slot corners
+  /// are much rounder than 4.5% of the width — Story Frame measures
+  /// ~62 design px radius on a ~908px-wide slot (~6.8%), Polaroid
+  /// ~60px, while 0.045 rendered only ~30px. (Grid Pair's original
+  /// radius is smaller, ~30px; it will read slightly rounder until
+  /// that layout gets its own pass.)
   Radius displayRadius(double s) {
-    final r = cornerRadius > 0 ? cornerRadius * s : w * 0.045 * s;
+    final r = cornerRadius > 0 ? cornerRadius * s : w * 0.09 * s;
     return Radius.circular(r);
   }
 

@@ -132,8 +132,8 @@ class _StickerLayerState extends State<StickerLayer> {
                     (bands?['header'] as num?)?.toDouble() ?? 0;
                 final footerB =
                     (bands?['footer'] as num?)?.toDouble() ?? 0;
-                final ww = (m['width'] as num).toDouble() * s;
-                final hh = (m['height'] as num).toDouble() * s;
+                var ww = (m['width'] as num).toDouble() * s;
+                var hh = (m['height'] as num).toDouble() * s;
                 final ax = (m['x'] as num).toDouble() * dxx * s;
                 double ay;
                 if (bands == null) {
@@ -144,11 +144,74 @@ class _StickerLayerState extends State<StickerLayer> {
                       footerB;
                   ay = (widget.layout.canvasH - (designH - yAbs)) * s;
                 } else if (band == 'body') {
+                  // Body decor maps through the body band, not by dyy
+                  // from the header: measured on the original app over
+                  // 10 layouts, ay = 0.09 * canvasH + 0.75 * dyy *
+                  // (y + headerB) lands the pie and the maple within
+                  // ~6 design px everywhere (Story: pie 707 vs 707,
+                  // maple 1090 vs 1090 in the original; Grid, Polaroid
+                  // and Duo match too). The old headerB + y * dyy left
+                  // the maple ~120-150 px too low and the pie ~50-90 px
+                  // too high. The one outlier is strip_classic_3 (the
+                  // authored-slots layout), off ~30 px either way.
                   final yAbs =
                       (m['y'] as num).toDouble() + headerB;
-                  ay = (headerB + (yAbs - headerB) * dyy) * s;
+                  ay = (0.09 * widget.layout.canvasH +
+                          0.75 * dyy * yAbs) *
+                      s;
                 } else {
                   ay = (m['y'] as num).toDouble() * s;
+                }
+                // Responsive sizing for large header/footer art, measured
+                // against the original app over all 100 Thanksgiving
+                // layouts: the original does NOT draw decor at authored
+                // size. The turkey is min(0.26 * canvasH, 0.46 *
+                // canvasW) wide with its bottom edge at 0.90 * canvasH
+                // (0.25 / 0.445 measured ~4% small on every layout).
+                // The title is drawn at its natural design-mapped width
+                // (authored width * dxx) with the aspect ratio kept,
+                // capped only so its height stays within ~0.19 * canvasH
+                // (the 0.365 * H width cap measured earlier is that
+                // height cap expressed as a width; applying it as a
+                // width cap on tall canvases shrank the title and, with
+                // the old dyy height, flattened it). Its centre-y is the
+                // authored y mapped by the mean of dxx and dyy (see
+                // below). Small sparkles keep authored size (no data
+                // they differ).
+                final authoredW = (m['width'] as num).toDouble();
+                if (authoredW >= 100) {
+                  if (band == 'header') {
+                    final authoredH = (m['height'] as num).toDouble();
+                    final naturalW = authoredW * dxx * s;
+                    // Cap the height at ~0.19 * canvasH; the width
+                    // follows from the aspect ratio.
+                    final maxH = 0.19 * h;
+                    final naturalH = naturalW * (authoredH / authoredW);
+                    ww = naturalH > maxH
+                        ? maxH * (authoredW / authoredH)
+                        : naturalW;
+                    hh = ww * (authoredH / authoredW);
+                    // Centre-y is mapped by a power of the two design
+                    // scales, dxx^0.75 * dyy^0.7, not by dyy alone and
+                    // not by their mean: dyy alone leaves the title
+                    // ~45 design px too high on a tall canvas (Story,
+                    // dxx 1.8 / dyy 1.07) and the mean still leaves the
+                    // orange word ~26 px too high (cy 199 vs 225 in the
+                    // original), while the power lands Story within 2 px
+                    // and keeps Classic exact (dxx = dyy = 1) and Grid
+                    // within ~6 px. Measured on the original app.
+                    ay = (m['y'] as num).toDouble() *
+                        pow(dxx, 0.75) *
+                        pow(dyy, 0.7) *
+                        s;
+                  } else if (band == 'footer') {
+                    final targetW =
+                        min(0.26 * h, 0.46 * w);
+                    final k = targetW / ww;
+                    ww = targetW;
+                    hh *= k;
+                    ay = 0.90 * h - hh / 2;
+                  }
                 }
                 var left = ax;
                 var top = ay - hh / 2;
@@ -327,26 +390,19 @@ class _DieCut extends StatelessWidget {
           child: Transform.translate(
             offset: const Offset(0, 2),
             child: Transform.scale(
-              scale: 1.07,
+              // Subtle drop shadow only. The white die-cut halo is
+              // gone: the original app's stickers have the artwork's
+              // own thin dark outline, not a white glow — the halo
+              // (even at 1.04 + blur 2) read as a "cahaya" (light)
+              // around the turkey, maple and pie.
+              scale: 1.02,
               child: ImageFiltered(
                 imageFilter:
-                    ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
                 child: CustomPaint(
                   painter: _SilhouettePainter(
-                      image, Colors.black.withValues(alpha: 0.35)),
+                      image, Colors.black.withValues(alpha: 0.20)),
                 ),
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: Transform.scale(
-            scale: 1.07,
-            child: ImageFiltered(
-              imageFilter:
-                  ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-              child: CustomPaint(
-                painter: _SilhouettePainter(image, Colors.white),
               ),
             ),
           ),
