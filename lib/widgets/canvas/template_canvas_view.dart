@@ -97,6 +97,10 @@ class TemplateCanvasView extends StatelessWidget {
               ),
             ),
           ),
+          // A theme skin's date pill belongs *below* the footer turkey:
+          // the original app draws the turkey on top of it. Old skins
+          // without decor keep the pill on top of everything.
+          if (caption != null && _captionBehindDecor) _pill(caption, scale),
           Positioned.fill(
             child: IgnorePointer(
               child: StickerLayer(
@@ -107,19 +111,25 @@ class TemplateCanvasView extends StatelessWidget {
               ),
             ),
           ),
-          if (caption != null)
-            CaptionPill(
-              caption: caption,
-              text: captionText,
-              scale: scale,
-              accent: skin.accent,
-              colorOverride: captionColor,
-              plateColor: _captionPlate(),
-            ),
+          if (caption != null && !_captionBehindDecor) _pill(caption, scale),
         ],
       ),
     );
   }
+
+  /// Theme skins carry a `caption` and a `decor` list, and the original
+  /// app paints the date pill before the decor, so the turkey covers it.
+  bool get _captionBehindDecor =>
+      skin.raw['caption'] is Map && skin.raw['decor'] is List;
+
+  Widget _pill(CaptionDef caption, double scale) => CaptionPill(
+    caption: caption,
+    text: captionText,
+    scale: scale,
+    accent: skin.accent,
+    colorOverride: captionColor,
+    plateColor: _captionPlate(),
+  );
 
   Widget _slot(int i, double scale, SlotGeometryResolver resolver) {
     final geometry = resolver.resolve(i, layout.slots[i]);

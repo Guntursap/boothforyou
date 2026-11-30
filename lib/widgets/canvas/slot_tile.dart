@@ -50,38 +50,33 @@ class SlotTile extends StatelessWidget {
     final content = filled
         ? child!
         : hideChrome
-            ? const SizedBox.expand()
-            : Container(
-                decoration: BoxDecoration(
-                  color: style.fillColor,
-                  borderRadius: radius,
-                  border: style.showEmptyBorder
-                      ? Border.all(
-                          color: selected
-                              ? slotSelectionOrange
-                              : style.frameColor,
-                          width: selected
-                              ? style.frameWidth + 1
-                              : style.frameWidth,
-                        )
-                      : null,
-                ),
-                child: Center(
-                  // Skin-chrome slots get a painted cross whose arm
-                  // length is `plusSize` (percent of the slot); other
-                  // skins keep the plain text plus.
-                  child: style.plusSizePx != null
-                      ? PlusMark(size: style.plusSizePx!, color: style.plusColor)
-                      : Text(
-                          '+',
-                          style: TextStyle(
-                              color: style.plusColor, fontSize: 28),
-                        ),
-                ),
-              );
+        ? const SizedBox.expand()
+        : Container(
+            decoration: BoxDecoration(
+              color: style.fillColor,
+              borderRadius: radius,
+              border: style.showEmptyBorder
+                  ? Border.all(
+                      color: selected ? slotSelectionOrange : style.frameColor,
+                      width: selected ? style.frameWidth + 1 : style.frameWidth,
+                    )
+                  : null,
+            ),
+            child: Center(
+              // Skin-chrome slots get a painted cross whose arm
+              // length is `plusSize` (percent of the slot); other
+              // skins keep the plain text plus.
+              child: style.plusSizePx != null
+                  ? PlusMark(size: style.plusSizePx!, color: style.plusColor)
+                  : Text(
+                      '+',
+                      style: TextStyle(color: style.plusColor, fontSize: 28),
+                    ),
+            ),
+          );
 
     // Gestures stay axis-aligned on the unrotated box.
-    final visual = Container(
+    Widget visual = Container(
       decoration: BoxDecoration(
         borderRadius: radius,
         border: (filled || selected) && !hideChrome
@@ -94,6 +89,20 @@ class SlotTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: content,
     );
+    if (style.ringWidth > 0) {
+      // Plate outline band outside the frame: painted inside the same
+      // rect, so the slot never grows past its measured box.
+      visual = Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.all(
+            Radius.circular(radius.topLeft.x + style.ringWidth),
+          ),
+          border: Border.all(color: style.ringColor, width: style.ringWidth),
+        ),
+        padding: EdgeInsets.all(style.ringWidth),
+        child: visual,
+      );
+    }
     return Positioned(
       left: geometry.x * scale,
       top: geometry.y * scale,

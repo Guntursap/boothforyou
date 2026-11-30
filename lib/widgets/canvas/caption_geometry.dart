@@ -16,10 +16,8 @@ CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   final cap = skin.raw['caption'];
   final bands = skin.raw['bands'];
   if (cap is! Map || bands is! Map) return layoutCaption;
-  final designW =
-      (bands['designWidth'] as num?)?.toDouble() ?? layout.canvasW;
-  final designH =
-      (bands['designHeight'] as num?)?.toDouble() ?? layout.canvasH;
+  final designW = (bands['designWidth'] as num?)?.toDouble() ?? layout.canvasW;
+  final designH = (bands['designHeight'] as num?)?.toDouble() ?? layout.canvasH;
   final footerB = (bands['footer'] as num?)?.toDouble() ?? 0;
   if (designW <= 0 || designH <= 0) return layoutCaption;
   final cx = (cap['x'] as num?)?.toDouble();
@@ -40,29 +38,37 @@ CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   // the original), while Story's stayed 30 px too narrow (317 vs
   // 347). With the dyy scale Polaroid resolves to 33px and Story to
   // 38px, both within a few px of the original.
+  // The skin's font sets a floor for small layout fonts: grid_quad_card_4
+  // authors 32, which after dyy (0.68) is 21.7 design and drew a pill 21%
+  // narrower than the original's (179 vs 216 design). 0.74 * skin * dxx is
+  // 32 design, which leaves polaroid_1 untouched (33 by dyy) and lands
+  // grid_quad_card_4's pill at 42 against the original's 42. Larger layout
+  // fonts (Story) keep their own value through the min().
   final resolvedFont = skinFont == null
       ? layoutCaption.fontSize * dyy
-      : math.min(layoutCaption.fontSize * dyy, skinFont * dxx);
+      : math.max(
+          math.min(layoutCaption.fontSize * dyy, skinFont * dxx),
+          skinFont * dxx * 0.74,
+        );
   // The pill must be tall enough for its own font: the skin's pill
   // height (50 design px) was authored for the skin's 24px font, but
   // a layout with a big font does not fit in it, so the date text
-  // rendered clipped (Story's "30 NOV 2026" had its tops and
-  // bottoms cut by the pill's edge). Grow the pill to the font:
-  // 1.8x (was 1.5x) lands Story at ~69 design px vs 68 in the
-  // original. (Polaroid's pill grows to ~59 vs 45 in the original;
-  // that layout gets its own pass later.)
-  final resolvedH = math.max(h * dyy, resolvedFont * 1.8);
+  // rendered clipped. 1.5x lands polaroid_1 at 50 design units against
+  // the original's 49.
+  final resolvedH = math.max(h, resolvedFont * 1.5);
   // The pill centre sits at 96.7% of the canvas height in the
   // original app on every measured layout (Story 1857/1920,
   // Polaroid 1248/1290, Grid 1305/1350, Duo 1160/1200), while
   // (designH - footerB + cy) * dyy lands it at 97.6% — ~10-16
   // design px too low. Correct by 0.85% of the canvas height.
+  // The pill is a small badge under the turkey, at the skin's *natural*
+  // design size: measured 235x49 design units on polaroid_1's 1080-wide
+  // canvas (the pill hugs its text, so the box only centres it). Scaling
+  // the width by dxx (1.8) drew a 425-wide plate over the turkey's head.
   return CaptionDef(
-    x: cx * dxx - (w * dxx) / 2,
-    y: (designH - footerB + cy) * dyy -
-        0.0085 * layout.canvasH -
-        resolvedH / 2,
-    w: w * dxx,
+    x: cx * dxx - w / 2,
+    y: (designH - footerB + cy) * dyy - 0.0085 * layout.canvasH - resolvedH / 2,
+    w: w,
     h: resolvedH,
     defaultText: layoutCaption.defaultText,
     fontSize: resolvedFont,

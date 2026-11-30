@@ -39,24 +39,26 @@ class CaptionPill extends StatelessWidget {
       'right' => TextAlign.right,
       _ => TextAlign.center,
     };
+    // Height is the pill's own content: forcing [c.h] clipped the date
+    // glyphs in half (the padding plus the font needs more than the
+    // measured 50 design units). [c.y] already lands on the pill's top
+    // edge, so the box grows downwards like the original.
     return Positioned(
       left: c.x * scale,
       top: c.y * scale,
       width: c.w * scale,
-      height: c.h * scale,
       child: Center(
         child: Container(
           padding: EdgeInsets.symmetric(
-            // The original app's date pill hugs the text: ~5-12px of
-            // cream on each side in total on a phone (pill 97-105px
-            // wide for ~85-100px of text), not the ~27px the 0.9
-            // factor produced (pill 123-127px wide).
-            horizontal: (c.fontSize * scale * 0.3).clamp(6.0, 28.0),
-            // Vertical 0.45 (was 0.35): Story's pill rendered 59
-            // design px tall for a 38px font, 9px short of the
-            // original's 68 — the date text sat tight against the
-            // pill's top and bottom edge. 0.45 lands it ~66px.
-            vertical: (c.fontSize * scale * 0.45).clamp(2.0, 10.0),
+            // The original app's date pill hugs the text (~233x49 design
+            // units on polaroid_1). Authored in design units and scaled:
+            // a pixel-space clamp floor of 6px ate 30 units of the 236
+            // unit pill and wrapped "29 Nov 2026" onto two lines.
+            horizontal: (c.fontSize * 0.28) * scale,
+            // Vertical 0.16 of the font plus a tight line box below: the
+            // pill measures 45 design units on polaroid_1 and 42 on
+            // grid_quad_card_4, exactly the original's 45 and 42.
+            vertical: (c.fontSize * 0.16) * scale,
           ),
           decoration: BoxDecoration(
             color: plateColor ?? Colors.white,
@@ -64,12 +66,16 @@ class CaptionPill extends StatelessWidget {
           ),
           child: Text(
             text,
+            maxLines: 1,
+            softWrap: false,
             textAlign: align,
             style: TextStyle(
+              // Tight line box: the default 1.2 leading alone made the
+              // pill taller than the original on every layout.
+              height: 1.05,
               fontSize: (c.fontSize * scale).clamp(6.0, 40.0),
               letterSpacing: c.letterSpacing * scale,
-              color: colorOverride ??
-                  (c.useAccent ? accent : Colors.black87),
+              color: colorOverride ?? (c.useAccent ? accent : Colors.black87),
               fontWeight: FontWeight.w600,
             ),
           ),

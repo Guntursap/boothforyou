@@ -50,3 +50,6 @@ app.*.map.json
 # Tooling artifacts (graphify-out/ IS tracked on purpose: audit evidence).
 .mimocode/
 /android/build/
+
+# Preview loop captures (tools/preview.sh)
+/preview/

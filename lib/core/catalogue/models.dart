@@ -73,12 +73,15 @@ class CaptionDef {
         letterSpacing: (j['letterSpacing'] as num?)?.toDouble() ?? 0,
       );
 
+  /// Title case: [uppercase] decides the final casing. Hard-coded caps
+  /// made `uppercase: false` layouts (the polaroid family) read
+  /// "29 NOV 2026" while the original shows "29 Nov 2026".
   static const _months = [
-    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
   ];
 
-  /// "{date}" renders like the original: "27 NOV 2026".
+  /// "{date}" renders like the original: "27 Nov 2026" / "27 NOV 2026".
   String resolve(DateTime now) {
     final d =
         '${now.day.toString().padLeft(2, '0')} ${_months[now.month - 1]} ${now.year}';
