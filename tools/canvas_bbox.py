@@ -570,57 +570,34 @@ def _ring_thickness(mask, rect, rotation, radius):
 
 
 def mapped_slots(layout, skin):
-    """Mirror of BandMappedSlotPlacement + SlotGeometryResolver (no inset)."""
-    canvas_w = layout["canvas"]["width"]
-    canvas_h = layout["canvas"]["height"]
-    bands = skin.get("bands") or {}
-    design_h = bands.get("designHeight", canvas_h)
-    dyy = canvas_h / design_h if design_h else 1.0
-    header_b = bands.get("header", 0)
-    footer_b = bands.get("footer", 0) * dyy
-    body_h = canvas_h - header_b - footer_b
-    slots = layout["slots"]
-    if not slots:
-        return []
-    group_top = min(s["y"] for s in slots)
-    group_bottom = max(s["y"] + s["height"] for s in slots)
-    k = body_h / canvas_h if canvas_h else 1.0
-    if group_bottom > group_top:
-        fit = layout.get("bandFit", 0.845)
-        k = fit * body_h / (group_bottom - group_top)
-        if k > 1.0:
-            k = 1.0
+    """Slot rects one skin draws, in design units.
+
+    The catalogue ships both authored sets: `slots` is the plain skin (the
+    patokan for every skin without a window band) and `themeSlots` is what
+    the themed skins draw, where the group is laid out into the skin's
+    header/footer body. Measured on the original app the two are not
+    related by one transform, so the tool reads the same field the app does
+    instead of deriving one from the other.
+    """
+    themed = bool(skin.get("bands")) and bool(layout.get("themeSlots"))
+    source = layout["themeSlots"] if themed else layout["slots"]
     win = skin.get("window") or {}
-    authored = skin.get("slotLayouts")
-    authored_ok = not authored or layout["id"] in authored
-    skin_slots = skin.get("slots") or []
     out = []
-    for i, s in enumerate(slots):
-        if authored_ok and i < len(skin_slots):
-            x = skin_slots[i].get("x", s["x"])
-            y = skin_slots[i].get("y", s["y"])
-            w = skin_slots[i].get("width", s["width"])
-            h = skin_slots[i].get("height", s["height"])
-        else:
-            x = s["x"]
-            w = s["width"]
-            anchor = layout.get(
-                "anchorY", 0.176 * min(canvas_h, canvas_w * 2))
-            y = anchor + (s["y"] - group_top) * k
-            h = s["height"] * k
-            radius = s.get("cornerRadius", 0)
-            if radius * 2 >= s["width"] - 0.5 and radius * 2 >= s["height"] - 0.5:
-                d = min(w, h)
-                x = s["x"] + s["width"] / 2 - d / 2
-                y = y + h / 2 - d / 2
-                w = d
-                h = d
+    for i, s in enumerate(source):
+        base = layout["slots"][i] if i < len(layout["slots"]) else s
+        x, y = s["x"], s["y"]
+        w, h = s["width"], s["height"]
+        rot = base.get("rotation", 0) or 0
+        rad = base.get("cornerRadius") or 0.066 * min(w, h)
+        # A radius past half the short side is a circle: clamp so the
+        # search AABB stays the slot's own box.
+        # Round slots keep the authored radius (a 240 radius on a 409 box
+        # is what the layout authored); clamping changed the ring search.
+
         stroke = (win.get("width", 0) + win.get("rimWidth", 0)) * min(w, h) + 1.0
-        rad = s.get("cornerRadius") or 0.066 * min(w, h)
         out.append({
             "rect": (x, y, x + w, y + h),
-            "aabb": slot_aabb((x, y, x + w, y + h),
-                              s.get("rotation", 0) or 0, rad),
+            "aabb": slot_aabb((x, y, x + w, y + h), rot, rad),
             "thickness": stroke,
             "radius": rad,
         })

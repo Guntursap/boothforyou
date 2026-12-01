@@ -55,13 +55,15 @@ by 3-6).
 - `lib/features/preview/*`, `lib/preview_app.dart`, `lib/main.dart`,
   `lib/core/router/app_router.dart`, `lib/app.dart` — dev preview route
   `/__preview`, `PREVIEW` root branch, compile-time knobs
-  (`PREVIEW_LAYOUT`, `PREVIEW_ZOOM`, `PREVIEW_CHROME`), no DEBUG ribbon.
-- `lib/widgets/canvas/slot_geometry.dart` — anchor is
-  `layout.anchorY ?? 0.176 * min(canvasH, 2 * canvasW)`; band fit uses
-  `layout.bandFit ?? 0.845`; frame-stack inset removed (the frame is
-  drawn inside the mapped rect).
-- `lib/core/catalogue/models.dart` — `LayoutTemplate.bandFit` and
-  `LayoutTemplate.anchorY` (both double?).
+  (`PREVIEW_LAYOUT`, `PREVIEW_ZOOM`, `PREVIEW_CHROME`, `PREVIEW_SKIN` —
+  `PREVIEW_SKIN=plain` measures the plain dataset), no DEBUG ribbon.
+- `lib/widgets/canvas/slot_geometry.dart` — geometry is authored, not
+  derived: a skin with `bands` draws `layout.themeSlots`, every other skin
+  (plain and the legacy `skins.json` set) draws `layout.slots`. The band
+  mapping, its `bandFit`/`anchorY` parameters and the legacy frame inset
+  are gone.
+- `lib/core/catalogue/models.dart` — `LayoutTemplate.slots` (plain) and
+  `LayoutTemplate.themeSlots` (themed, nullable).
 - `lib/widgets/canvas/slot_style.dart` — stroke follows the **slot's**
   short side (`window.width * slotShort + 1`), radius `0.066 * shortSide`
   when the layout authored none, plate-ring fields.
@@ -75,16 +77,27 @@ by 3-6).
 
 ## Data
 
-`assets/templates/templates.json`: `slots[].x`/`width`, a per-layout
-`bandFit` (strips 0.96, story 0.79, square 0.88, polaroid dedup 0.836,
-quad 0.633, landscape 1.106) and `anchorY` (the collages, tilted layouts
-and the five ring-line layouts) were fitted from the captures. The five
-stubborn layouts are written as absolute rects with `anchorY` +
-`bandFit = span/bodyH` so the band mapping reproduces them exactly (the
-landscape one needs `bandFit > 1`, which the clamp turns into `k = 1`). Orthogonal layouts keep their authored `y`/`height` (uniform
-band scale); collages and fully tilted layouts are written as absolute
-rects because a rotated AABB cannot be fitted with per-axis data. To
-undo, `git checkout` the file; nothing else depends on it.
+`assets/templates/templates.json` now carries two authored slot sets per
+layout: `slots` is the **plain** skin (the patokan) and `themeSlots` is
+what the themed skins draw. They are measured, not derived: on the plain
+captures of the original app the two differ by a median 24 design in x,
+65 in y and 93 in height, and only 2 of 86 layouts fit a single transform
+(≤3 design), because x/width are inset by the band while y/height are
+re-laid out into the skin's header/footer body.
+
+`ref_plain/layouts/` holds the plain captures of the original app
+(`com.anggastudio.jembooth`, 480x1080 → 1080x2400 for ~1 design/px) and
+`ref_plain/plain_measured.json` the measurement: 91 layouts measured
+directly, 9 collages whose slots overlap (one merged blob) scaled to the
+measured union, 4 presets (`happy_halloween`, `polka_day`, `dear_diary`,
+`little_moments`) still on the old numbers. `themeSlots` keeps the values
+the band mapping produced, so the themed rendering is byte-identical to
+the fitted one.
+
+Findings on the plain data: plain bleed layouts are full canvas
+(`single_bleed_1` = 0,0,1080,1350) where the old rect had 94-unit side
+margins; plain slots carry no frame at all, fill #F2F2F2 and a #BDBDBD
+cross at 0.117 × the slot's short side.
 
 `ref_thanksgiving/` was re-assigned by the layout title printed by the
 original app (see finding 9): the collage run and one single capture
@@ -106,8 +119,9 @@ tools/preview.sh stop              # kill the run's process group
 
 python3 tools/parity_audit.py                 # per-category medians
 python3 tools/parity_audit.py --csv out.csv   # per-slot deltas
-python3 tools/parity_audit.py --fit-x --fit-y # write x/width + bandFit
-python3 tools/parity_audit.py --fit-x --fit-y --fit-dry
+python3 tools/capture_plain.py                # re-capture plain refs (adb)
+python3 tools/measure_plain.py <layout>       # measure one plain capture
+python3 tools/migrate_plain.py                # rewrite slots/themeSlots
 ```
 
 `tools/preview_supervisor.sh` keeps one `flutter run` alive: it waits for

@@ -95,19 +95,22 @@ class LayoutTemplate {
   final bool isPro;
   final double canvasW, canvasH;
   final String background, accent;
+  /// Slot rects of the plain skin (`assets/templates/templates.json`
+  /// `slots`). Plain is the patokan: every skin without a window band
+  /// draws these rects unchanged.
   final List<SlotRect> slots;
+
+  /// Slot rects the themed skins draw (JSON `themeSlots`), measured from
+  /// the original app. Themes lay the group out into their header/footer
+  /// body, so this is authored separately instead of derived: measured on
+  /// the plain captures the two differ by up to 200 design units and no
+  /// single transform reproduces one from the other. Null means the
+  /// layout has no themed variant and `slots` is used for every skin.
+  final List<SlotRect>? themeSlots;
+
   final List<Map<String, dynamic>> layers;
   final CaptionDef? caption;
 
-  /// Vertical fraction of the skin body band this layout's slot group
-  /// fills, measured from the original app's captures. Null means the
-  /// engine default (0.845).
-  final double? bandFit;
-
-  /// Design-unit y of the group's top slot. Null means the engine anchor
-  /// `0.176 * min(canvasH, 2 * canvasW)`; collages place their group by
-  /// design and measure their own top.
-  final double? anchorY;
   const LayoutTemplate({
     required this.id,
     required this.name,
@@ -120,8 +123,7 @@ class LayoutTemplate {
     required this.slots,
     required this.layers,
     required this.caption,
-    this.bandFit,
-    this.anchorY,
+    this.themeSlots,
   });
   factory LayoutTemplate.fromJson(Map<String, dynamic> j) => LayoutTemplate(
         id: j['id'] as String,
@@ -135,14 +137,17 @@ class LayoutTemplate {
         slots: ((j['slots'] as List?) ?? const [])
             .map((e) => SlotRect.fromJson(e as Map<String, dynamic>))
             .toList(),
+        themeSlots: j['themeSlots'] is List
+            ? (j['themeSlots'] as List)
+                  .map((e) => SlotRect.fromJson(e as Map<String, dynamic>))
+                  .toList()
+            : null,
         layers: ((j['layers'] as List?) ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList(),
         caption: j['caption'] == null
             ? null
             : CaptionDef.fromJson(j['caption'] as Map<String, dynamic>),
-        bandFit: (j['bandFit'] as num?)?.toDouble(),
-        anchorY: (j['anchorY'] as num?)?.toDouble(),
       );
 }
 

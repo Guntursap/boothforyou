@@ -21,8 +21,13 @@ while :; do
     sleep 10
     continue
   fi
+  skin_arg=()
+  if [ -n "${PREVIEW_SKIN:-}" ]; then
+    skin_arg=(--dart-define=PREVIEW_SKIN="$PREVIEW_SKIN")
+  fi
   tail -f "$RUN_IN" | flutter run -d "$SERIAL" \
-    --dart-define=PREVIEW=true --dart-define=PREVIEW_LAYOUT="$layout"
+    --dart-define=PREVIEW=true --dart-define=PREVIEW_LAYOUT="$layout" \
+    "${skin_arg[@]}"
   echo '--- flutter run ended, restarting in 5s'
   sleep 5
 done

@@ -47,6 +47,15 @@ class SlotTile extends StatelessWidget {
     final swPx = geometry.w * scale;
     final shPx = geometry.h * scale;
     final radius = style.radius;
+    // The band straddles the slot edge, so it is painted outside the clip
+    // (a Border inside a Clip.antiAlias container lost half of its stroke:
+    // a 10-design band rendered as 2.5 on the stored captures). Plain
+    // skins paint none at all.
+    final band = !hideChrome &&
+            style.frameBand > 0 &&
+            (filled || selected || style.showEmptyBorder)
+        ? (selected ? style.frameBand + 1 : style.frameBand)
+        : 0.0;
     final content = filled
         ? child!
         : hideChrome
@@ -55,7 +64,7 @@ class SlotTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: style.fillColor,
               borderRadius: radius,
-              border: style.showEmptyBorder
+              border: style.showEmptyBorder && !style.themed
                   ? Border.all(
                       color: selected ? slotSelectionOrange : style.frameColor,
                       width: selected ? style.frameWidth + 1 : style.frameWidth,
@@ -67,42 +76,45 @@ class SlotTile extends StatelessWidget {
               // length is `plusSize` (percent of the slot); other
               // skins keep the plain text plus.
               child: style.plusSizePx != null
-                  ? PlusMark(size: style.plusSizePx!, color: style.plusColor)
+                  ? PlusMark(
+                      size: style.plusSizePx!,
+                      color: style.plusColor,
+                      bar: style.plusBar,
+                    )
                   : Text(
                       '+',
                       style: TextStyle(color: style.plusColor, fontSize: 28),
                     ),
             ),
           );
-
-    // Gestures stay axis-aligned on the unrotated box.
-    Widget visual = Container(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        border: (filled || selected) && !hideChrome
-            ? Border.all(
-                color: selected ? slotSelectionOrange : slotFrameCream,
-                width: selected ? style.border + 1 : style.border,
-              )
-            : null,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: content,
-    );
-    if (style.ringWidth > 0) {
-      // Plate outline band outside the frame: painted inside the same
-      // rect, so the slot never grows past its measured box.
-      visual = Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(
-            Radius.circular(radius.topLeft.x + style.ringWidth),
+    Widget visual = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(
+              Radius.circular(math.max(0.0, radius.topLeft.x - band)),
+            ),
+            child: content,
           ),
-          border: Border.all(color: style.ringColor, width: style.ringWidth),
         ),
-        padding: EdgeInsets.all(style.ringWidth),
-        child: visual,
-      );
-    }
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _SlotBandPainter(
+                radius: Radius.circular(radius.topLeft.x),
+                width: band,
+                color: selected
+                    ? slotSelectionOrange
+                    : style.themed
+                    ? style.frameColor
+                    : slotFrameCream,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
     return Positioned(
       left: geometry.x * scale,
       top: geometry.y * scale,
@@ -126,4 +138,42 @@ class SlotTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Cream band centred on the slot edge; half of it lies outside the slot
+/// rect, exactly like the original app's window frame.
+class _SlotBandPainter extends CustomPainter {
+  final Radius radius;
+  final double width;
+  final Color color;
+  const _SlotBandPainter({
+    required this.radius,
+    required this.width,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (width <= 0) return;
+    final rect = Rect.fromLTWH(
+      width / 2,
+      width / 2,
+      size.width - width,
+      size.height - width,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(math.max(0.0, radius.x - width / 2)),
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SlotBandPainter old) =>
+      old.width != width || old.color != color || old.radius != radius;
 }

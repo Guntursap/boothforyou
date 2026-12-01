@@ -29,8 +29,12 @@ const kPreviewChrome = String.fromEnvironment(
 );
 
 /// The skin under test. Never `pickDefaultSkin`: the seasonal guess is
-/// what the parity loop is measuring.
-const kPreviewSkinId = 'happy_thanksgiving';
+/// what the parity loop is measuring. `PREVIEW_SKIN=plain` measures the
+/// plain dataset (`slots`) instead of `themeSlots`.
+const kPreviewSkinId = String.fromEnvironment(
+  'PREVIEW_SKIN',
+  defaultValue: 'happy_thanksgiving',
+);
 
 /// Dev-only canvas preview pinned to one layout and one skin, with no
 /// editor chrome, so a capture is just the canvas.
