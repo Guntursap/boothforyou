@@ -52,6 +52,9 @@ class SlotGeometryResolver {
       w: rect.w,
       h: rect.h,
       cornerRadius: rect.cornerRadius,
+      // Plain data stores the rect itself (the tilt layouts' AABB was
+      // converted once when the data was measured); rotating it here
+      // reproduces the original's tilted cards.
       rotation: rect.rotation,
     );
   }

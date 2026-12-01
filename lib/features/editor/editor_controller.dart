@@ -71,9 +71,9 @@ class EditorController extends ChangeNotifier {
   ];
 
   /// Effective caption: hidden, template date, or custom text.
-  String captionText(DateTime now) {
+  String captionText(DateTime now, {String locale = 'en'}) {
     if (!_showCaption) return '';
-    if (_useDate) return _layout.caption?.resolve(now) ?? '';
+    if (_useDate) return _layout.caption?.resolve(now, locale: locale) ?? '';
     return caption.text;
   }
 

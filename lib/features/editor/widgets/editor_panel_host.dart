@@ -86,7 +86,11 @@ class EditorPanelHost extends StatelessWidget {
           dateOptions: c.dateOptions,
           dateSelected: c.captionColor ?? c.dateDefault,
           captionPreview: c.caption.text.isEmpty
-              ? (c.layout.caption?.resolve(DateTime.now()) ?? '')
+              ? (c.layout.caption?.resolve(
+                    DateTime.now(),
+                    locale: Localizations.localeOf(context).languageCode,
+                  ) ??
+                  '')
               : c.caption.text,
           captionPreviewColor: c.captionColor ?? c.dateDefault,
           onPickSkin: onPickSkin,

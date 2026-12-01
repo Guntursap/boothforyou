@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -36,6 +37,13 @@ const kPreviewSkinId = String.fromEnvironment(
   defaultValue: 'happy_thanksgiving',
 );
 
+/// `1` cycles every layout (sorted by id, 3 s apart) and logs
+/// `[preview-all] <id>` so a batch capture can key screenshots by layout.
+const kPreviewAll = String.fromEnvironment(
+  'PREVIEW_ALL',
+  defaultValue: '',
+);
+
 /// Dev-only canvas preview pinned to one layout and one skin, with no
 /// editor chrome, so a capture is just the canvas.
 ///
@@ -50,6 +58,9 @@ class PreviewScreen extends ConsumerStatefulWidget {
 
 class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   EditorController? _c;
+  Timer? _allTimer;
+  final List<LayoutTemplate> _all = [];
+  int _allIndex = 0;
   bool _disposed = false;
   int? _sel = 0;
   late bool _chrome = kPreviewChrome == '1';
@@ -58,6 +69,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   void _release() {
     if (_disposed) return;
     _disposed = true;
+    _allTimer?.cancel();
     _c?.dispose();
   }
 
@@ -65,6 +77,26 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   void dispose() {
     _release();
     super.dispose();
+  }
+
+  /// Sorted-by-id cycle for the batch capture. Starts on the first build
+  /// that has the catalogue; every tick drops the controller so the next
+  /// layout gets a fresh one.
+  LayoutTemplate _allLayout(Catalogue cat) {
+    if (_all.isEmpty) {
+      _all.addAll(cat.templates);
+      _all.sort((a, b) => a.id.compareTo(b.id));
+      debugPrint('[preview-all] ${_all.first.id}');
+      _allTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (_disposed || _all.isEmpty) return;
+        final old = _c;
+        _c = null;
+        setState(() => _allIndex = (_allIndex + 1) % _all.length);
+        old?.dispose();
+        debugPrint('[preview-all] ${_all[_allIndex].id}');
+      });
+    }
+    return _all[_allIndex];
   }
 
   @override
@@ -85,7 +117,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   }
 
   Widget _loaded(Catalogue cat) {
-    final t = cat.templateById(kPreviewLayoutId);
+    final t = kPreviewAll == '1'
+        ? _allLayout(cat)
+        : cat.templateById(kPreviewLayoutId);
     final skin = cat.skinById(kPreviewSkinId);
     if (t == null || skin == null) {
       return Center(child: Text('unknown layout: $kPreviewLayoutId'));
@@ -155,7 +189,10 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
       selectedSlot: null,
       onSlotTap: null,
       catalogBase: '',
-      captionText: c.captionText(DateTime.now()),
+      captionText: c.captionText(
+        DateTime.now(),
+        locale: Localizations.localeOf(context).languageCode,
+      ),
       filters: [for (var i = 0; i < t.slots.length; i++) c.slotFilter(i)],
       adjusts: [for (var i = 0; i < t.slots.length; i++) c.slotAdjust(i)],
       mirrored: [for (var i = 0; i < t.slots.length; i++) c.slotMirrored(i)],

@@ -39,22 +39,32 @@ class CaptionPill extends StatelessWidget {
       'right' => TextAlign.right,
       _ => TextAlign.center,
     };
-    // Height is the pill's own content: forcing [c.h] clipped the date
-    // glyphs in half (the padding plus the font needs more than the
-    // measured 50 design units). [c.y] already lands on the pill's top
-    // edge, so the box grows downwards like the original.
+    // The original app centres the date inside the caption rect: measured
+    // on the plain captures, the glyph box's vertical centre sits on
+    // `c.y + c.h/2` within 2-4 design units on every layout, including
+    // the themed skins whose caption rect is already centre-derived.
+    // Horizontally it follows `align` (left captions start at `c.x`).
+    final xAlign = switch (c.align) {
+      'left' => -1.0,
+      'right' => 1.0,
+      _ => 0.0,
+    };
     return Positioned(
       left: c.x * scale,
       top: c.y * scale,
       width: c.w * scale,
-      child: Center(
+      height: c.h * scale,
+      child: Align(
+        alignment: Alignment(xAlign, 0),
         child: Container(
           padding: EdgeInsets.symmetric(
             // The original app's date pill hugs the text (~233x49 design
             // units on polaroid_1). Authored in design units and scaled:
             // a pixel-space clamp floor of 6px ate 30 units of the 236
             // unit pill and wrapped "29 Nov 2026" onto two lines.
-            horizontal: (c.fontSize * 0.28) * scale,
+            // Left/right captions start at `c.x`; padding would shift the
+            // glyph 9 design units right (measured on grid_quad_card_4).
+            horizontal: (c.align == 'center' ? c.fontSize * 0.28 : 0) * scale,
             // Vertical 0.16 of the font plus a tight line box below: the
             // pill measures 45 design units on polaroid_1 and 42 on
             // grid_quad_card_4, exactly the original's 45 and 42.
