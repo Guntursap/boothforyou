@@ -94,6 +94,11 @@ measured union, 4 presets (`happy_halloween`, `polka_day`, `dear_diary`,
 the band mapping produced, so the themed rendering is byte-identical to
 the fitted one.
 
+The four seasonal presets (`happy_halloween`, `polka_day`, `dear_diary`,
+`little_moments`) are *skins* in the original app, drawn over the Classic
+Strip layout — that picker has no layout of their own — so their plain
+rects are the measured `strip_classic_3` ones.
+
 Findings on the plain data: plain bleed layouts are full canvas
 (`single_bleed_1` = 0,0,1080,1350) where the old rect had 94-unit side
 margins; plain slots carry no frame at all, fill #F2F2F2 and a #BDBDBD
