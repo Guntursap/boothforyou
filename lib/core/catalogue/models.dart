@@ -98,6 +98,16 @@ class LayoutTemplate {
   final List<SlotRect> slots;
   final List<Map<String, dynamic>> layers;
   final CaptionDef? caption;
+
+  /// Vertical fraction of the skin body band this layout's slot group
+  /// fills, measured from the original app's captures. Null means the
+  /// engine default (0.845).
+  final double? bandFit;
+
+  /// Design-unit y of the group's top slot. Null means the engine anchor
+  /// `0.176 * min(canvasH, 2 * canvasW)`; collages place their group by
+  /// design and measure their own top.
+  final double? anchorY;
   const LayoutTemplate({
     required this.id,
     required this.name,
@@ -110,6 +120,8 @@ class LayoutTemplate {
     required this.slots,
     required this.layers,
     required this.caption,
+    this.bandFit,
+    this.anchorY,
   });
   factory LayoutTemplate.fromJson(Map<String, dynamic> j) => LayoutTemplate(
         id: j['id'] as String,
@@ -129,6 +141,8 @@ class LayoutTemplate {
         caption: j['caption'] == null
             ? null
             : CaptionDef.fromJson(j['caption'] as Map<String, dynamic>),
+        bandFit: (j['bandFit'] as num?)?.toDouble(),
+        anchorY: (j['anchorY'] as num?)?.toDouble(),
       );
 }
 

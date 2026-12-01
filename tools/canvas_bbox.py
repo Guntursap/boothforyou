@@ -28,6 +28,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -182,6 +183,244 @@ def label(mask):
     return sorted(out, reverse=True)
 
 
+def slot_aabb(rect, rotation=0.0, radius=None):
+    """Axis-aligned bounds of the drawn (rotated, rounded) slot rect."""
+    x0, y0, x1, y1 = rect
+    w, h = x1 - x0, y1 - y0
+    if w <= 0 or h <= 0:
+        return tuple(rect)
+    if radius is None:
+        radius = 0.066 * min(w, h)
+    radius = min(radius, min(w, h) / 2)
+    t = math.radians(rotation or 0.0)
+    c, s = abs(math.cos(t)), abs(math.sin(t))
+    hw, hh = w / 2, h / 2
+    aw = (hw - radius) * c + (hh - radius) * s + radius
+    ah = (hw - radius) * s + (hh - radius) * c + radius
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return (cx - aw, cy - ah, cx + aw, cy + ah)
+
+
+def _ring_points(w, h, r, step=2.0):
+    """Points on the outer rounded-rect path, centred on the origin."""
+    hw, hh = w / 2, h / 2
+    r = max(0.0, min(r, min(hw, hh) - 0.5))
+    pts = []
+
+    def ln(ax, ay, bx, by):
+        n = max(2, int(math.hypot(bx - ax, by - ay) / step) + 1)
+        for i in range(n + 1):
+            t = i / n
+            pts.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+
+    def arc(cx, cy, r, a0, a1):
+        n = max(2, int(abs(a1 - a0) * r / step) + 1)
+        for i in range(n + 1):
+            t = i / n
+            a = a0 + (a1 - a0) * t
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+
+    x0, y0, x1, y1 = -hw, -hh, hw, hh
+    ln(x0 + r, y0, x1 - r, y0)
+    arc(x1 - r, y0 + r, r, -math.pi / 2, 0)
+    ln(x1, y0 + r, x1, y1 - r)
+    arc(x1 - r, y1 - r, r, 0, math.pi / 2)
+    ln(x1 - r, y1, x0 + r, y1)
+    arc(x0 + r, y1 - r, r, math.pi / 2, math.pi)
+    ln(x0, y1 - r, x0, y0 + r)
+    arc(x0 + r, y0 + r, r, math.pi, 1.5 * math.pi)
+    return pts
+
+
+def _ring_score(mask, rect, rotation, radius):
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    pts = _ring_points(x1 - x0, y1 - y0, radius)
+    t = math.radians(rotation or 0.0)
+    c, s = math.cos(t), math.sin(t)
+    import numpy as np
+    arr = np.asarray(pts)
+    fx = cx + arr[:, 0] * c - arr[:, 1] * s
+    fy = cy + arr[:, 0] * s + arr[:, 1] * c
+    inside = ((fx >= 0) & (fx < mask.shape[1]) &
+              (fy >= 0) & (fy < mask.shape[0]))
+    xs = np.clip(fx.round().astype(int), 0, mask.shape[1] - 1)
+    ys = np.clip(fy.round().astype(int), 0, mask.shape[0] - 1)
+    hits = mask[ys, xs] & inside
+    return float(hits.mean())
+
+
+def ring_search(rgb, frame, design, seeds, span=36, step=6, dil=3,
+                scan_radius=True):
+    """Locate each slot's cream ring in a merged/split collage blob.
+
+    `seeds` are (rect, rotation, radius) from the current model. The score
+    is the share of the drawn ring path covered by cream in the capture;
+    search covers +/-`span` design units and 0.90..1.10 scale. When an
+    authored radius is large and the seed scores badly, the corner radius
+    is swept too (Capsule authors half the width but the original draws a
+    rounded rect). Returns outer AABBs, measured stroke thickness, the
+    chosen radius and the score.
+    """
+    import numpy as np
+    from PIL import Image
+    x0, y0, x1, y1 = frame
+    sub = rgb[y0:y1 + 1, x0:x1 + 1]
+    cream = (np.abs(sub - CREAM).max(axis=2) < CREAM_TOL).astype(np.uint8)
+    cream = cream * 255
+    im = Image.fromarray(cream).resize(
+        (int(design[0]), int(design[1])), Image.NEAREST)
+    mask = np.asarray(im) > 128
+    dil_mask = mask.copy()
+    for dy in range(-dil, dil + 1):
+        for dx in range(-dil, dil + 1):
+            dil_mask |= np.roll(np.roll(mask, dy, 0), dx, 1)
+
+    def sweep(seed_rect, r_radius, fine=False, span=span, step=step):
+        a0, b0, a1, b1 = seed_rect
+        cx, cy = (a0 + a1) / 2, (b0 + b1) / 2
+        w, h = a1 - a0, b1 - b0
+        if fine:
+            scales = (0.985, 0.995, 1.0, 1.005, 1.015)
+            offs = (-4, -2, 0, 2, 4)
+        else:
+            scales = (0.90, 0.94, 0.97, 1.0, 1.03, 1.06, 1.10)
+            offs = range(-span, span + 1, step)
+        best = (-1.0, tuple(seed_rect))
+        for sc in scales:
+            for dx in offs:
+                for dy in offs:
+                    bx = cx - w * sc / 2 + dx
+                    by = cy - h * sc / 2 + dy
+                    rr = (bx, by, bx + w * sc, by + h * sc)
+                    v = _ring_score(dil_mask, rr, rot, r_radius * sc)
+                    if v > best[0]:
+                        best = (v, rr)
+        return best
+
+    out = []
+    for rect, rot, radius in seeds:
+        w0 = rect[2] - rect[0]
+        h0 = rect[3] - rect[1]
+        best = sweep(rect, radius)
+        bx = best[1]
+        hugging = (bx[0] < 0.01 * design[0] or bx[1] < 0.01 * design[1]
+                   or bx[2] > 0.99 * design[0]
+                   or bx[3] > 0.99 * design[1])
+        if best[0] < 0.45 or hugging:
+            # A slot whose authored rect sits near the canvas edge can
+            # latch onto a decorative frame; look further before accepting.
+            wide = sweep(rect, radius, span=100, step=10)
+            if wide[0] > best[0]:
+                best = wide
+        if best[0] < 0.45:
+            # Authored slot size can be far off (template rect measured on
+            # a decorative frame); try a wider size range too.
+            for sc in (0.55, 0.7, 0.85, 1.0, 1.15):
+                rr2 = (rect[0] + (rect[2] - rect[0]) * (1 - sc) / 2,
+                       rect[1] + (rect[3] - rect[1]) * (1 - sc) / 2,
+                       rect[2] - (rect[2] - rect[0]) * (1 - sc) / 2,
+                       rect[3] - (rect[3] - rect[1]) * (1 - sc) / 2)
+                wide = sweep(rr2, radius * sc, span=100, step=12)
+                if wide[0] > best[0]:
+                    best = wide
+        chosen = radius
+        if (scan_radius and radius > 0.2 * min(w0, h0)
+                and best[0] < 0.5):
+            for rf in (0.25, 0.35, 0.45, 0.6, 0.75, 0.9, 1.0):
+                cand = sweep(rect, radius * rf)
+                cand = sweep(cand[1], radius * rf, fine=True)
+                if cand[0] > best[0]:
+                    best = cand
+                    chosen = radius * rf
+        fine = sweep(best[1], chosen, fine=True)
+        if fine[0] >= best[0]:
+            best = fine
+        score, rrect = best
+        if score < 0.30:
+            out.append(None)
+            continue
+        out.append({
+            "bbox": slot_aabb(rrect, rot, chosen),
+            "rect": rrect,
+            "radius": chosen,
+            "pixels": 0,
+            "thickness": _ring_thickness(mask, rrect, rot, chosen),
+            "source": "ringfit",
+            "score": round(score, 3),
+        })
+    return out
+
+
+def cream_mask(rgb, frame, design, dil=2):
+    """Cream mask at one pixel per design unit, dilated by `dil`."""
+    import numpy as np
+    from PIL import Image
+    x0, y0, x1, y1 = frame
+    sub = rgb[y0:y1 + 1, x0:x1 + 1]
+    cream = (np.abs(sub - CREAM).max(axis=2) < CREAM_TOL).astype(np.uint8)
+    im = Image.fromarray(cream * 255).resize(
+        (int(design[0]), int(design[1])), Image.NEAREST)
+    mask = np.asarray(im) > 128
+    out = mask.copy()
+    for dy in range(-dil, dil + 1):
+        for dx in range(-dil, dil + 1):
+            out |= np.roll(np.roll(mask, dy, 0), dx, 1)
+    return out
+
+
+def edge_coverage(mask, box, radius=0.0):
+    """Cream presence along each edge: (top, right, bottom, left)."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    r = min(radius, (x1 - x0) / 2 - 1, (y1 - y0) / 2 - 1)
+    r = max(0.0, r)
+
+    def cov(pts):
+        arr = np.asarray(pts)
+        xs = np.clip(arr[:, 0].round().astype(int), 0, mask.shape[1] - 1)
+        ys = np.clip(arr[:, 1].round().astype(int), 0, mask.shape[0] - 1)
+        return float(mask[ys, xs].mean())
+
+    def line(ax, ay, bx, by, n=24):
+        return [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)
+                for i in range(n + 1)]
+
+    return (
+        cov(line(x0 + r, y0, x1 - r, y0)),
+        cov(line(x1, y0 + r, x1, y1 - r)),
+        cov(line(x0 + r, y1, x1 - r, y1)),
+        cov(line(x0, y0 + r, x0, y1 - r)),
+    )
+
+
+def _ring_thickness(mask, rect, rotation, radius):
+    """Cream band width at the four edge midpoints, median in design units."""
+    import numpy as np
+    cx, cy = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+    w, h = rect[2] - rect[0], rect[3] - rect[1]
+    t = math.radians(rotation or 0.0)
+    c, s = math.cos(t), math.sin(t)
+    edges = [((0, -h / 2), (0, -1)), ((w / 2, 0), (1, 0)),
+             ((0, h / 2), (0, 1)), ((-w / 2, 0), (-1, 0))]
+    runs = []
+    for (ax, ay), (nx, ny) in edges:
+        # translate to edge midpoint, rotate the normal
+        mx = cx + ax * c - ay * s
+        my = cy + ax * s + ay * c
+        dx = nx * c - ny * s
+        dy = nx * s + ny * c
+        hits = 0
+        for k in range(-3, 4):
+            x = int(round(mx + dx * k))
+            y = int(round(my + dy * k))
+            if 0 <= y < mask.shape[0] and 0 <= x < mask.shape[1] and mask[y, x]:
+                hits += 1
+        runs.append(hits)
+    runs.sort()
+    return float(runs[len(runs) // 2])
+
+
 def mapped_slots(layout, skin):
     """Mirror of BandMappedSlotPlacement + SlotGeometryResolver (no inset)."""
     canvas_w = layout["canvas"]["width"]
@@ -199,7 +438,8 @@ def mapped_slots(layout, skin):
     group_bottom = max(s["y"] + s["height"] for s in slots)
     k = body_h / canvas_h if canvas_h else 1.0
     if group_bottom > group_top:
-        k = 0.845 * body_h / (group_bottom - group_top)
+        fit = layout.get("bandFit", 0.845)
+        k = fit * body_h / (group_bottom - group_top)
         if k > 1.0:
             k = 1.0
     win = skin.get("window") or {}
@@ -216,7 +456,9 @@ def mapped_slots(layout, skin):
         else:
             x = s["x"]
             w = s["width"]
-            y = 0.176 * canvas_h + (s["y"] - group_top) * k
+            anchor = layout.get(
+                "anchorY", 0.176 * min(canvas_h, canvas_w * 2))
+            y = anchor + (s["y"] - group_top) * k
             h = s["height"] * k
             radius = s.get("cornerRadius", 0)
             if radius * 2 >= s["width"] - 0.5 and radius * 2 >= s["height"] - 0.5:
@@ -226,12 +468,30 @@ def mapped_slots(layout, skin):
                 w = d
                 h = d
         stroke = (win.get("width", 0) + win.get("rimWidth", 0)) * min(w, h) + 1.0
+        rad = s.get("cornerRadius") or 0.066 * min(w, h)
         out.append({
             "rect": (x, y, x + w, y + h),
+            "aabb": slot_aabb((x, y, x + w, y + h),
+                              s.get("rotation", 0) or 0, rad),
             "thickness": stroke,
-            "radius": s.get("cornerRadius") or 0.066 * min(w, h),
+            "radius": rad,
         })
     return out
+
+
+def load_layout(layout_id, skin_id="happy_thanksgiving"):
+    """Design size and mapped slot rects for one catalogue layout."""
+    templates = json.load(
+        open(os.path.join(ROOT, "assets/templates/templates.json"))
+    )["templates"]
+    layout = next(t for t in templates if t["id"] == layout_id)
+    skins = json.load(
+        open(os.path.join(ROOT, "assets/templates/skins/themes.json"))
+    )["skins"]
+    skin = next(s for s in skins if s["id"] == skin_id)
+    canvas = (layout["canvas"]["width"], layout["canvas"]["height"])
+    rects = [s["rect"] for s in mapped_slots(layout, skin)]
+    return canvas, rects
 
 
 def ref_frames(rgb, frame, kx, ky):

@@ -96,25 +96,34 @@ class BandMappedSlotPlacement {
     final bodyH = layout.canvasH - headerB - footerB;
     if (bodyH <= 0) return null;
     // Fit the group into the body band at 0.845 and anchor the first
-    // slot at 0.176 * canvasH. Both are measured on the original app's
-    // Thanksgiving captures, in design units with square pixels
-    // (kx 2.483 / ky 2.481 on polaroid_1):
+    // slot at 0.176 * canvasH, capped at 2 x canvasW. Both are measured
+    // on the original app's Thanksgiving captures, in design units with
+    // square pixels (kx 2.483 / ky 2.481 on polaroid_1):
     //   polaroid_1        slot box y 226..985 (761 tall) for a 912 group
     //   grid_quad_card_4  216..563 and 583..930
     //   grid_pair_2       238..623 and 643..1030
     //   sgle_frame_1      238..1030
-    // The old 0.83 and 0.16 left Polaroid's slot 10 and quad_card's 6
-    // too short; scaling every slot by bodyH/canvasH instead would
-    // ignore the skin's header/footer bands entirely.
+    // The anchor is not global: every 600x1800 strip puts its first slot
+    // at y 212 (0.118 of the canvas) instead of 317, while 600x1200
+    // strips use 202..210, 1200x1800 uses 315 and 1800x600 uses 107.
+    // All of those are 0.176 * min(canvasH, 2 * canvasW); only canvases
+    // taller than 2:1 (the 600x1800 strips) shrink the anchor. The old
+    // 0.83 and 0.16 left Polaroid's slot 10 and quad_card's 6 too short;
+    // scaling every slot by bodyH/canvasH instead would ignore the
+    // skin's header/footer bands entirely.
     var groupTop = double.infinity;
     var groupBottom = double.negativeInfinity;
     for (final o in layout.slots) {
       if (o.y < groupTop) groupTop = o.y;
       if (o.y + o.h > groupBottom) groupBottom = o.y + o.h;
     }
+    // 0.845 is the polaroid/grid fit measured first; layouts whose group
+    // fills a different share of the band carry their own measured
+    // `bandFit` (strips 0.96, story 0.79, square canvases 0.88).
+    final fit = layout.bandFit ?? 0.845;
     var k = bodyH / layout.canvasH;
     if (groupTop.isFinite && groupBottom > groupTop) {
-      k = 0.845 * bodyH / (groupBottom - groupTop);
+      k = fit * bodyH / (groupBottom - groupTop);
       if (k > 1.0) k = 1.0;
     }
     final cx = s.x + s.w / 2;
@@ -122,7 +131,9 @@ class BandMappedSlotPlacement {
     var sw = s.w;
     // Later slots keep their scaled offset from the first slot, so the
     // group's internal spacing follows the same k as its height.
-    var sy = 0.176 * layout.canvasH + (s.y - groupTop) * k;
+    final anchor =
+        layout.anchorY ?? 0.176 * math.min(layout.canvasH, layout.canvasW * 2);
+    var sy = anchor + (s.y - groupTop) * k;
     var sh = s.h * k;
     // Round slots stay round: square the compressed rect around its
     // mapped centre instead of leaving an ellipse or a pill.
