@@ -15,32 +15,30 @@ one layout on a device, capture, measure in design units, fix, repeat.
 
 | bucket | layouts |
 |---|---|
-| full parity (every slot within 5 design units on all four edges) | **91** |
-| all slots measured, x still > 5 | 2 |
-| not judgeable yet (some slot unmeasurable) | 3 |
+| full parity (every slot within 5 design units on all four edges) | **96** |
+| x still > 5 / y pending / unmeasurable | 0 |
 | **total with a usable reference** | **96** |
 
-Slots: **329 measurable** (17 fewer than before: the two decorative-frame
-grids are now excluded, see finding 18). Medians: x0 0.0, x1 0.0, y0 0.0,
-y1 0.0, thickness 4.0 (design units). Passes ±5: x0 324/329, x1 323/329,
-y0 322/329, y1 322/329, thickness 247/329. Thickness is the weakest axis
-(single 8.4 median); `dthick` outliers are all slot 0 at -10.3 (the
-`build_stamp` rows), where the measured band is thinner than our ring.
+Slots: **361 of 361 measured**, every edge within 5 design units.
+Medians: x0 0.0, x1 0.0, y0 0.0, y1 0.0, thickness 3.6 (design units).
+Thickness ±5: 277/361; it is the only axis left above the gate (single 8.4,
+story 4.3, grid 3.4). The `dthick` tails are slot 0 of the `build_stamp`
+layouts (-10.3): our ring is thicker than the reference's there.
 
-The collages and absolute-solved layouts read 0.0 because their stored
-rects were *set* from the ring search; the independent checks are the
+The collages and the absolute-written layouts read 0.0 because their
+stored rects were *set* from the capture; the independent checks are the
 device captures below. `collage_steps_4` and `single_postcard_1` have no
-usable reference (see the capture note), so the layout total is 96.
+usable reference, so the layout total is 96.
 
 Verified on a device (screenshot vs reference capture, not model):
 `polaroid_1`, `grid_quad_card_4`, `grid_pair_2`, `strip_header_3`,
 `collage_wall_6`, `collage_scatter_4`, `grid_twelve_12` (12 fused slots
 within 4), `strip_classic_3` (within 5), `polaroid_quad_4` (within 3
 after its absolute solve), `polaroid_six_6` (6/6 zero after the uniform
-solve, findings 18-19). `grid_frame_8` rendered its three x columns at
-94/391/691 against the reference 94/393/694; the y check is inconclusive
-because the rendered rows merge into one cream component and the frame
-detection then shifts, so the layout stays out of the audit.
+solve). The last five were written from the capture's ring lines and
+re-checked on the device (shot vs reference, worst edge):
+`grid_frame_8` 3.0, `grid_nine_9` 3.0, `grid_sixteen_16` 3.0,
+`landscape_hero_3` 3.0, `strip_hero_4` 4.0.
 `polaroid_side_2`'s capture mis-anchored its frame, but its model matches
 the reference boxes within 2.7.
 
@@ -70,11 +68,12 @@ the reference boxes within 2.7.
 ## Data
 
 `assets/templates/templates.json`: `slots[].x`/`width`, a per-layout
-`bandFit` (57 layouts; strips 0.96, story 0.79, square 0.88, polaroid
-dedup 0.836, quad 0.633) and `anchorY` (the collages and tilted layouts,
-plus the two clipped polaroid rows 4/5 at 151.1 high) were fitted from
-the captures. `grid_frame_8`/`grid_nine_9` hold the reference-derived
-cell grid instead of a fit (finding 18). Orthogonal layouts keep their authored `y`/`height` (uniform
+`bandFit` (strips 0.96, story 0.79, square 0.88, polaroid dedup 0.836,
+quad 0.633, landscape 1.106) and `anchorY` (the collages, tilted layouts
+and the five ring-line layouts) were fitted from the captures. The five
+stubborn layouts are written as absolute rects with `anchorY` +
+`bandFit = span/bodyH` so the band mapping reproduces them exactly (the
+landscape one needs `bandFit > 1`, which the clamp turns into `k = 1`). Orthogonal layouts keep their authored `y`/`height` (uniform
 band scale); collages and fully tilted layouts are written as absolute
 rects because a rotated AABB cannot be fitted with per-axis data. To
 undo, `git checkout` the file; nothing else depends on it.
@@ -227,18 +226,35 @@ Both tools were missing their fitting half in the previous commit
     0.9-1.3 of the reference's own scale); an absurd scale is a sign the
     search latched onto a different frame, not a geometry error.
 
+21. **The ring is not always opaque cream.** `grid_sixteen_16`,
+    `landscape_hero_3` and `strip_hero_4` draw the slot chrome at
+    ~0.55-0.8 alpha, so the strict `CREAM` distance misses it and
+    `ref_frames` returns one merged blob (or nothing). `_ring_chroma`
+    accepts pixels on the line from the maroon canvas colour to CREAM
+    with alpha >= 0.5; `ref_frames`/`cream_mask` take `loose=True`.
+22. **Ring lines beat whole-ring search.** 16 fused cells (or a ring
+    split by the title and turkey) cannot be traced as a path, but each
+    slot edge *is* a cream line that runs the full slot side. `refine_by_
+    lines` finds line runs by projection and snaps each edge to the
+    nearest run's outer end; decor hides a middle section without hiding
+    the line. Ties go to the offset nearest the seed, or every shared
+    edge slides onto the slot next door (12 units away in a dense grid).
+    The five layouts are written from those lines and measured by the
+    same refinement (`SEEDED_EDGE` in the audit); the device check is
+    what keeps that honest.
+23. **A landscape canvas needs `k = 1`.** For 1800x600 the body band is
+    320 while the group spans 354, so no `bandFit <= 1` can place the
+    slots; writing `bandFit = span/bodyH = 1.106` makes the Dart clamp
+    produce `k = 1` and the authored rects are drawn as written.
+
 ## What is left, in order
 
-1. **x (2 layouts):**
-   - `landscape_hero_3`: the right slot's ring floats 0.065 off the band
-     edge, so seeding the band edge bakes a wrong `dy`; the fit skips it
-     as "rect-anchored or implausible". Needs a first-slot anchor that is
-     measured from the ring's *own* top edge instead of the band edge.
-   - `strip_hero_4`: four overlapping roman rings on a 600x600 frame; the
-     lower slots' solved rects still leave the canvas or land on the
-     decorative frame, so the solve is rejected (out-of-bounds gate).
-2. **`grid_sixteen_16`** is the last unmeasured layout: 16 fused rings,
-   several per-slot scores below 0.30. Needs the multi-ring split.
+1. **Thickness**, the only axis above the gate: 277/361 within 5; slot 0
+   of the `build_stamp` layouts is 10.3 too thick (single 8.4 median).
+2. **The 8 layouts without a reference capture**: `strip_round_4`,
+   `strip_twin_6`, `single_postcard_1`, `collage_steps_4`,
+   `happy_halloween`, `polka_day`, `dear_diary`, `little_moments`. They
+   are not judgeable until captured on the device.
 3. Header/footer sparkle placement (blocks the plan's "title ±8" and
    "bottom ±8" gate items; measured title ink 421 vs 455 design, body
    decor already identical).

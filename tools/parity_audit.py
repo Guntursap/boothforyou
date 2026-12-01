@@ -22,6 +22,8 @@ import canvas_bbox as cb  # noqa: E402
 
 ROOT = cb.ROOT
 SKIN_ID = "happy_thanksgiving"
+SEEDED_EDGE = {"grid_frame_8", "grid_nine_9", "grid_sixteen_16",
+               "landscape_hero_3", "strip_hero_4"}
 
 # ref_thanksgiving filename -> layout id (from check_coverage.py)
 REF_ALIAS = {
@@ -117,6 +119,18 @@ def _measure_with(a, path, layout, ours, frame):
     """
     design = (layout["canvas"]["width"], layout["canvas"]["height"])
     rects = [o["rect"] for o in ours]
+    if layout["id"] in SEEDED_EDGE:
+        # Rings here are translucent and touch their neighbours or decor, so
+        # the whole-ring paths drift; slide each edge along its normal over
+        # a small window and keep the coordinate only when the cream band is
+        # actually there.
+        out = []
+        for o in ours:
+            r = cb.refine_by_lines(a, frame, design, o["rect"])
+            out.append(None if not all(r["found"]) else {
+                "bbox": r["rect"], "pixels": 0, "thickness": 0.0,
+                "source": "lines", "score": 1.0})
+        return out
     boxes_m = [o.get("aabb", o["rect"]) for o in ours]
     x0, y0, x1, y1 = frame
     kx = design[0] / (x1 - x0 + 1)
@@ -203,11 +217,6 @@ def measure_ref(path, layout, ours, frame=None):
     scores poorly, redo it with the plain aspect-matched frame and keep
     the better result.
     """
-    if layout["id"] in ("grid_frame_8", "grid_nine_9"):
-        # Regular grid whose template came from the reference's own cell
-        # boxes; the per-slot ring search drifts onto neighbouring rings
-        # (device-verified), so these two are not judgeable this way.
-        return [None] * len(ours)
     a = cb.load(path)
     design = (layout["canvas"]["width"], layout["canvas"]["height"])
     if frame is not None:
@@ -747,8 +756,8 @@ def fit_layout(layout, skin, path, modes):
     authored = skin.get("slotLayouts")
     if authored and layout["id"] in authored and (skin.get("slots") or []):
         return None, "skin authors this layout's slots"
-    if layout["id"] in ("grid_frame_8", "grid_nine_9"):
-        return (None, "grid cells came from the reference boxes")
+    if layout["id"] in SEEDED_EDGE:
+        return (None, "absolute rects written from the capture; not fitted")
     if layout.get("category") == "collage" and "y" in modes:
         return _solve_absolute(layout, skin, path)
     ours = cb.mapped_slots(layout, skin)

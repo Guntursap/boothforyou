@@ -352,13 +352,32 @@ def ring_search(rgb, frame, design, seeds, span=36, step=6, dil=3,
     return out
 
 
-def cream_mask(rgb, frame, design, dil=2):
+def _ring_chroma(sub):
+    """Cream pixels, including cream blended toward the canvas background.
+
+    Some layouts draw the slot ring at ~0.55-0.8 alpha, so the strict
+    CREAM distance misses it. A pixel counts when it lies within a few
+    units of the line from the maroon canvas background to CREAM with
+    alpha >= 0.5.
+    """
+    bg = np.array([122.0, 31.0, 43.0])
+    d = np.array([255.0, 241.0, 220.0]) - bg
+    p = sub.astype(float)
+    a = ((p - bg) @ d) / float(d @ d)
+    resid = np.linalg.norm(p - (bg + a[..., None] * d), axis=2)
+    return (a >= 0.5) & (resid < 12)
+
+
+def cream_mask(rgb, frame, design, dil=2, loose=False):
     """Cream mask at one pixel per design unit, dilated by `dil`."""
     import numpy as np
     from PIL import Image
     x0, y0, x1, y1 = frame
     sub = rgb[y0:y1 + 1, x0:x1 + 1]
-    cream = (np.abs(sub - CREAM).max(axis=2) < CREAM_TOL).astype(np.uint8)
+    if loose:
+        cream = _ring_chroma(sub).astype(np.uint8)
+    else:
+        cream = (np.abs(sub - CREAM).max(axis=2) < CREAM_TOL).astype(np.uint8)
     im = Image.fromarray(cream * 255).resize(
         (int(design[0]), int(design[1])), Image.NEAREST)
     mask = np.asarray(im) > 128
@@ -367,6 +386,135 @@ def cream_mask(rgb, frame, design, dil=2):
         for dx in range(-dil, dil + 1):
             out |= np.roll(np.roll(mask, dy, 0), dx, 1)
     return out
+
+
+def edge_scan(rgb, frame, design, rect, span_x=14, span_y=14, cov_min=0.45,
+              loose=False):
+    """Refine one slot's four edges by cream coverage along each edge.
+
+    Seeds come from a model rect; each edge slides along its normal within
+    +/-span and the best-coverage line (middle 60% of the edge) wins. This
+    reads the capture directly and never traces a whole ring, so touching
+    or decor-occluded rings cannot drag a corner somewhere else. Returns
+    the refined rect plus per-edge coverage; an edge below `cov_min` keeps
+    its seed coordinate and is reported as unmeasured.
+    """
+    mask = cream_mask(rgb, frame, design, dil=1, loose=loose)
+    hgt, wid = mask.shape
+    x0, y0, x1, y1 = rect
+    w, h = x1 - x0, y1 - y0
+
+    def _best(arr):
+        if arr is None:
+            return 0.0
+        n = len(arr)
+        if n == 0:
+            return 0.0
+        # Decor sits in the middle of an edge (turkey, date pill), so the
+        # middle band alone can read zero on a perfect ring. Take the best
+        # of the three sub-bands; a perpendicular neighbour ring can only
+        # contribute a handful of points and cannot pass cov_min.
+        best = 0.0
+        for a, b in ((0.10, 0.44), (0.56, 0.90), (0.10, 0.90)):
+            lo = int(round(n * a))
+            hi = max(lo + 1, int(round(n * b)))
+            v = float(arr[lo:hi].mean())
+            if v > best:
+                best = v
+        return best
+
+    def cov_h(y, xa, xb):
+        yy = int(round(y))
+        if not 0 <= yy < hgt:
+            return 0.0
+        xs = np.arange(int(round(xa)), int(round(xb)) + 1)
+        xs = xs[(xs >= 0) & (xs < wid)]
+        if len(xs) == 0:
+            return 0.0
+        return _best(mask[yy, xs])
+
+    def cov_v(x, ya, yb):
+        xx = int(round(x))
+        if not 0 <= xx < wid:
+            return 0.0
+        ys = np.arange(int(round(ya)), int(round(yb)) + 1)
+        ys = ys[(ys >= 0) & (ys < hgt)]
+        if len(ys) == 0:
+            return 0.0
+        return _best(mask[ys, xx])
+
+    xa, xb = x0 + 0.2 * w, x1 - 0.2 * w
+    ya, yb = y0 + 0.2 * h, y1 - 0.2 * h
+    def slide(seed, cov, lo, hi):
+        # Nearest offset wins ties: a neighbouring ring 12 units away can
+        # also read 1.0 coverage in a dense grid, and taking the first
+        # maximum would slide every shared edge onto the slot next door.
+        best = (-1.0, seed)
+        for off in sorted(np.arange(-lo, hi + 0.001, 1.0), key=abs):
+            v = cov(seed + off)
+            if v > best[0] + 1e-6:
+                best = (v, seed + off)
+        return best
+    ct, yt = slide(y0, lambda y: cov_h(y, xa, xb), span_y, span_y)
+    cb, yb2 = slide(y1, lambda y: cov_h(y, xa, xb), span_y, span_y)
+    cl, xl = slide(x0, lambda x: cov_v(x, ya, yb), span_x, span_x)
+    cr, xr = slide(x1, lambda x: cov_v(x, ya, yb), span_x, span_x)
+    ok = [ct >= cov_min, cr >= cov_min, cb >= cov_min, cl >= cov_min]
+    out = [xl if ok[3] else x0, yt if ok[0] else y0,
+           xr if ok[1] else x1, yb2 if ok[2] else y1]
+    return {"rect": tuple(out), "cov": (round(ct, 2), round(cr, 2),
+                                        round(cb, 2), round(cl, 2)),
+            "ok": ok}
+
+
+def line_positions(mask, axis, th=0.12):
+    """Cream line runs: (start, end) pixel columns (axis 0) or rows (axis 1)."""
+    prof = mask.mean(axis=axis)
+    out = []
+    start = None
+    for i, v in enumerate(prof):
+        if v >= th and start is None:
+            start = i
+        elif v < th and start is not None:
+            out.append((start, i - 1))
+            start = None
+    if start is not None:
+        out.append((start, len(prof) - 1))
+    return out
+
+
+def refine_by_lines(rgb, frame, design, rect, span=120, th=0.12, loose=True):
+    """Snap each rect edge to the nearest cream ring line.
+
+    Ring lines run the full slot edge, so decor covering a middle section
+    does not hide them. Used for layouts whose ring boxes merge or get
+    split by the title/turkey; a seed more than `span` away is left alone.
+    """
+    mask = cream_mask(rgb, frame, design, dil=1, loose=loose)
+    vs = line_positions(mask, 0, th)
+    hs = line_positions(mask, 1, th)
+    x0, y0, x1, y1 = rect
+
+    def near(runs, v, take_end, span=span):
+        best = None
+        for (a, b) in runs:
+            c = b if take_end else a
+            d = abs(c - v)
+            if d <= span and (best is None or d < best[0]):
+                best = (d, float(c))
+        return None if best is None else best[1]
+
+    nx0 = near(vs, x0, False)
+    nx1 = near(vs, x1, True)
+    ny0 = near(hs, y0, False)
+    ny1 = near(hs, y1, True)
+    out = [nx0 if nx0 is not None else x0,
+           ny0 if ny0 is not None else y0,
+           nx1 if nx1 is not None else x1,
+           ny1 if ny1 is not None else y1]
+    return {"rect": tuple(out),
+            "found": (nx0 is not None, ny0 is not None,
+                      nx1 is not None, ny1 is not None)}
 
 
 def edge_coverage(mask, box, radius=0.0):
@@ -494,7 +642,8 @@ def load_layout(layout_id, skin_id="happy_thanksgiving"):
     return canvas, rects
 
 
-def ref_frames(rgb, frame, kx, ky):
+def ref_frames(rgb, frame, kx, ky, min_w_frac=0.25, min_h_frac=0.10,
+               fill_max=0.35, loose=False, merge=True):
     """Slot frames found on the capture itself, no layout rects involved.
 
     Cream components are labelled and the frame-sized ones merged into
@@ -504,7 +653,8 @@ def ref_frames(rgb, frame, kx, ky):
     """
     x0, y0, x1, y1 = frame
     sub = rgb[y0:y1 + 1, x0:x1 + 1]
-    cream = np.abs(sub - CREAM).max(axis=2) < CREAM_TOL
+    cream = (_ring_chroma(sub) if loose
+             else np.abs(sub - CREAM).max(axis=2) < CREAM_TOL)
     # A one-pixel frame (strips render the canvas ~200 px wide) breaks into
     # dashes; dilating by one closes the gaps before labelling.
     cream = cream | np.roll(cream, 1, axis=0) | np.roll(cream, -1, axis=0) \
@@ -514,13 +664,15 @@ def ref_frames(rgb, frame, kx, ky):
     for area, cx0, cy0, cx1, cy1 in label(cream):
         bw, bh = cx1 - cx0 + 1, cy1 - cy0 + 1
         fill = area / max(bw * bh, 1)
-        if bw < 0.25 * wid or bh < 0.10 * hgt:
+        if bw < min_w_frac * wid or bh < min_h_frac * hgt:
             continue
-        if fill > 0.35:
+        if fill > fill_max:
             continue
         boxes.append([cx0, cy0, cx1, cy1])
     merged = []
-    for b in sorted(boxes):
+    if not merge:
+        merged = sorted(boxes)
+    for b in ([] if not merge else sorted(boxes)):
         for m in merged:
             same_rows = abs(b[1] - m[1]) < 0.05 * hgt and \
                 abs(b[3] - m[3]) < 0.05 * hgt
