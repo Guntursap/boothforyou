@@ -94,6 +94,14 @@ measured union, 4 presets (`happy_halloween`, `polka_day`, `dear_diary`,
 the band mapping produced, so the themed rendering is byte-identical to
 the fitted one.
 
+`collage_pile_3` stays approximate: only two of its three plus marks are
+visible (the top frame covers the third), and the photo route is blocked —
+tapping an empty slot does offer "Dari galeri", but picking an image in the
+system Files picker drops JemBooth back to the launcher (focus returns to
+`com.android.launcher3`, reproduced twice on 2026-12-01), so the slots
+cannot be filled to separate the frames. Its rects are the union-scaled
+fallback.
+
 The four seasonal presets (`happy_halloween`, `polka_day`, `dear_diary`,
 `little_moments`) are *skins* in the original app, drawn over the Classic
 Strip layout — that picker has no layout of their own — so their plain
