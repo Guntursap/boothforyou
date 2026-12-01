@@ -43,6 +43,13 @@ const kPlainPlusBar = 0.18;
 /// 908-unit slot.
 const kSlotRadiusFactor = 0.066;
 
+/// Plain-skin radius for a slot the layout left unauthored. The plain
+/// reference captures show square corners on every non-round layout
+/// (measured radius median 0.3 design), while the themed skins keep the
+/// authored/measured [kSlotRadiusFactor]. Layouts that ship an authored
+/// `cornerRadius` (rounds, circles, capsules) keep it on both skins.
+const kPlainRadiusFactor = 0.0;
+
 /// Empty-slot fill and plus of the plain skin, measured on the original
 /// app: slots are #F2F2F2 on the layout's own background with a #BDBDBD
 /// cross and no frame at all.
@@ -127,7 +134,8 @@ class SlotStyle {
     // units on polaroid_1's 912-unit slot, for the plain skin too.
     final radius = geometry.cornerRadius > 0
         ? BorderRadius.all(geometry.toSlotRect().displayRadius(scale))
-        : BorderRadius.circular(shortPx * kSlotRadiusFactor);
+        : BorderRadius.circular(
+            shortPx * (plain ? kPlainRadiusFactor : kSlotRadiusFactor));
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final bg = backgroundOverride ?? skin.background;
     final light = bg.computeLuminance() > 0.6;

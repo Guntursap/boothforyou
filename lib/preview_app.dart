@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/preview/preview_screen.dart';
+import 'l10n/strings.dart';
+
+/// Locale forced in the preview; `id` is the app default and the language
+/// the plain reference captures were taken in.
+const kPreviewLocale = String.fromEnvironment(
+  'PREVIEW_LOCALE',
+  defaultValue: 'id',
+);
 
 /// Dev-only root selected with `--dart-define=PREVIEW=true`: no router, no
 /// onboarding gates, straight into [PreviewScreen]. The same screen is
@@ -14,6 +23,13 @@ class PreviewApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(Brightness.dark),
+      locale: const Locale(kPreviewLocale),
+      supportedLocales: [for (final c in appLocales) Locale(c)],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const PreviewScreen(),
     );
   }

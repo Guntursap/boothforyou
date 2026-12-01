@@ -71,7 +71,10 @@ class EditorCanvasArea extends StatelessWidget {
                       f == null ? null : PhotoSource.file(f),
                   ],
                   selectedSlot: controller.selected,
-                  captionText: controller.captionText(DateTime.now()),
+                  captionText: controller.captionText(
+                    DateTime.now(),
+                    locale: Localizations.localeOf(context).languageCode,
+                  ),
                   backgroundOverride: controller.backgroundOverride,
                   captionColor: controller.captionColor,
                   catalogBase: catalogBase,

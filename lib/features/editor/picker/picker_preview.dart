@@ -36,7 +36,11 @@ class PickerPreview extends StatelessWidget {
                   skin: skin,
                   filters: [filter],
                   photos: const [],
-                  captionText: template.caption?.resolve(DateTime.now()) ?? '',
+                  captionText: template.caption?.resolve(
+                        DateTime.now(),
+                        locale: Localizations.localeOf(context).languageCode,
+                      ) ??
+                      '',
                   displayWidth: width,
                   catalogBase: catalogBase,
                 ),
