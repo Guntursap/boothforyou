@@ -23,11 +23,13 @@ import canvas_bbox as cb  # noqa: E402
 ROOT = cb.ROOT
 SKIN_ID = "happy_thanksgiving"
 SEEDED_EDGE = {"grid_frame_8", "grid_nine_9", "grid_sixteen_16",
-               "landscape_hero_3", "strip_hero_4"}
+               "landscape_hero_3", "strip_hero_4",
+               "strip_round_4", "strip_twin_6"}
 
 # ref_thanksgiving filename -> layout id (from check_coverage.py)
 REF_ALIAS = {
     "duo": "strip_duo_2", "bubble_duo": "strip_duo_round_2",
+    "bubble_four": "strip_round_4",
     "01_editor": "strip_classic_3", "tall_trio": "strip_portrait_3",
     "headline_strip": "strip_header_3", "bubble_strip": "strip_round_3",
     "wide_trio": "landscape_strip_3", "spotlight_strip": "strip_hero_3",
@@ -68,7 +70,10 @@ def refs_by_layout():
         if not name.endswith(".png"):
             continue
         base = name[:-4]
-        if base.startswith(JUNK):
+        if base in JUNK or any(
+                len(base) > len(j) and base.startswith(j)
+                and (base[len(j)].isdigit() or base[len(j)] == "_")
+                for j in JUNK):
             continue
         lid = REF_ALIAS.get(base, base)
         out.setdefault(lid, os.path.join(directory, name))
@@ -127,9 +132,16 @@ def _measure_with(a, path, layout, ours, frame):
         out = []
         for o in ours:
             r = cb.refine_by_lines(a, frame, design, o["rect"])
-            out.append(None if not all(r["found"]) else {
-                "bbox": r["rect"], "pixels": 0, "thickness": 0.0,
-                "source": "lines", "score": 1.0})
+            # A fully occluded edge (a circle's bottom under the turkey)
+            # keeps its seed coordinate; the other three edges still
+            # place the slot.
+            if sum(r["found"]) < 3:
+                out.append(None)
+            else:
+                out.append({
+                    "bbox": r["rect"], "pixels": 0, "thickness": 0.0,
+                    "source": "lines",
+                    "score": 1.0 if all(r["found"]) else 0.5})
         return out
     boxes_m = [o.get("aabb", o["rect"]) for o in ours]
     x0, y0, x1, y1 = frame

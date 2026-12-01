@@ -21,10 +21,15 @@ posisi dan dua capture ganda:
   Pile;
 - `sgle_postcard_1.png` = Gallery Mat (duplikat `sgle_gallerymat_1.png`).
 
-File sudah dipindah ke nama layout yang benar. `collage_steps_4` (Steps)
-dan `single_postcard_1` (Postcard) **tidak punya capture** yang benar;
-dua file duplikat itu dibuang. 96 layout punya referensi yang bisa
-dipakai. Kategori lain cocok semua dengan judulnya.
+File sudah dipindah ke nama layout yang benar. Dua file duplikat itu
+dibuang. `collage_steps_4` (Steps) dan `single_postcard_1` (Postcard)
+di-capture ulang dari app asli (judul dicek di header editor: "Steps" dan
+"Postcard"). Kategori lain cocok semua dengan judulnya.
+
+**Ronda capture terakhir:** `bubble_four.png` = Bubble Four dan
+`twin_six.png` = Twin Six ternyata sudah ada, hanya belum dipetakan ke
+template (`strip_round_4`, `strip_twin_6`). Pemetaan itu sekarang ada di
+`REF_ALIAS`. Total: **100 layout punya capture** yang bisa dipakai.
 
 ## Cakupan: 100/100 layout, dua sisi
 

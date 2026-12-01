@@ -696,32 +696,28 @@
       "accent": "#1A1718",
       "slots": [
         {
-          "x": 105,
-          "y": 30,
-          "width": 390,
-          "height": 390,
-          "cornerRadius": 195
+          "x": 144.0,
+          "y": 211.0,
+          "width": 312.0,
+          "height": 312.0
         },
         {
-          "x": 105,
-          "y": 445,
-          "width": 390,
-          "height": 390,
-          "cornerRadius": 195
+          "x": 144.0,
+          "y": 532.0,
+          "width": 312.0,
+          "height": 312.0
         },
         {
-          "x": 105,
-          "y": 860,
-          "width": 390,
-          "height": 390,
-          "cornerRadius": 195
+          "x": 144.0,
+          "y": 853.0,
+          "width": 312.0,
+          "height": 312.0
         },
         {
-          "x": 105,
-          "y": 1275,
-          "width": 390,
-          "height": 390,
-          "cornerRadius": 195
+          "x": 144.0,
+          "y": 1181.0,
+          "width": 312.0,
+          "height": 312.0
         }
       ],
       "caption": {
@@ -735,7 +731,9 @@
         "useAccent": true,
         "align": "center",
         "uppercase": true
-      }
+      },
+      "anchorY": 211.0,
+      "bandFit": 0.9586
     },
     {
       "id": "strip_zigzag_4",
@@ -967,40 +965,40 @@
       "accent": "#1A1718",
       "slots": [
         {
-          "x": 30,
-          "y": 30,
-          "width": 262,
-          "height": 543
+          "x": 47.0,
+          "y": 211.0,
+          "width": 247.0,
+          "height": 419.0
         },
         {
-          "x": 308,
-          "y": 30,
-          "width": 262,
-          "height": 543
+          "x": 305.0,
+          "y": 211.0,
+          "width": 247.0,
+          "height": 419.0
         },
         {
-          "x": 30,
-          "y": 589,
-          "width": 262,
-          "height": 543
+          "x": 47.0,
+          "y": 641.0,
+          "width": 247.0,
+          "height": 420.0
         },
         {
-          "x": 308,
-          "y": 589,
-          "width": 262,
-          "height": 543
+          "x": 305.0,
+          "y": 641.0,
+          "width": 247.0,
+          "height": 420.0
         },
         {
-          "x": 30,
-          "y": 1147,
-          "width": 262,
-          "height": 543
+          "x": 47.0,
+          "y": 1069.0,
+          "width": 247.0,
+          "height": 419.0
         },
         {
-          "x": 308,
-          "y": 1147,
-          "width": 262,
-          "height": 543
+          "x": 305.0,
+          "y": 1069.0,
+          "width": 247.0,
+          "height": 419.0
         }
       ],
       "caption": {
@@ -1014,7 +1012,9 @@
         "useAccent": true,
         "align": "center",
         "uppercase": true
-      }
+      },
+      "anchorY": 211.0,
+      "bandFit": 0.9602
     },
     {
       "id": "strip_double_6",
@@ -2946,10 +2946,10 @@
       "accent": "#1A1718",
       "slots": [
         {
-          "x": 60,
-          "y": 60,
-          "width": 960,
-          "height": 720
+          "x": 59.4,
+          "y": 275.0,
+          "width": 958.7,
+          "height": 718.3
         }
       ],
       "caption": {
@@ -2963,7 +2963,9 @@
         "useAccent": true,
         "align": "left",
         "uppercase": false
-      }
+      },
+      "anchorY": 275.0,
+      "bandFit": 0.755
     },
     {
       "id": "single_capsule_1",
@@ -4407,30 +4409,32 @@
       "accent": "#1A1718",
       "slots": [
         {
-          "x": 60,
-          "y": 60,
-          "width": 420,
-          "height": 420
+          "x": 116.6,
+          "y": 243.8,
+          "width": 363.0,
+          "height": 231.5
         },
         {
-          "x": 240,
-          "y": 340,
-          "width": 420,
-          "height": 420
+          "x": 276.5,
+          "y": 418.3,
+          "width": 363.1,
+          "height": 231.4
         },
         {
-          "x": 420,
-          "y": 620,
-          "width": 420,
-          "height": 420
+          "x": 436.5,
+          "y": 594.9,
+          "width": 363.0,
+          "height": 231.5
         },
         {
-          "x": 600,
-          "y": 900,
-          "width": 420,
-          "height": 420
+          "x": 568.4,
+          "y": 775.1,
+          "width": 395.3,
+          "height": 252.0
         }
-      ]
+      ],
+      "anchorY": 243.8,
+      "bandFit": 0.823
     },
     {
       "id": "collage_center_5",

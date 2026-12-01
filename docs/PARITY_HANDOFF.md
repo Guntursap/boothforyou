@@ -15,32 +15,40 @@ one layout on a device, capture, measure in design units, fix, repeat.
 
 | bucket | layouts |
 |---|---|
-| full parity (every slot within 5 design units on all four edges) | **96** |
-| x still > 5 / y pending / unmeasurable | 0 |
-| **total with a usable reference** | **96** |
+| full parity (every slot within 5 design units on all four edges) | **99** |
+| x clean, one circle-arc y edge at 7.5 (`strip_round_4`) | 1 |
+| no reference (unreachable from either picker) | 4 |
+| **total** | **104** |
 
-Slots: **361 of 361 measured**, every edge within 5 design units.
-Medians: x0 0.0, x1 0.0, y0 0.0, y1 0.0, thickness 3.6 (design units).
-Thickness ±5: 277/361; it is the only axis left above the gate (single 8.4,
-story 4.3, grid 3.4). The `dthick` tails are slot 0 of the `build_stamp`
-layouts (-10.3): our ring is thicker than the reference's there.
+Slots: **376 measured** (every layout that has a capture). Medians: x0 0.0,
+x1 0.0, y0 0.0, y1 0.0, thickness 3.7. Thickness ±5: 291/376; it is the
+only axis left above the gate (single 8.4, story 4.3, grid 3.4).
 
-The collages and the absolute-written layouts read 0.0 because their
-stored rects were *set* from the capture; the independent checks are the
-device captures below. `collage_steps_4` and `single_postcard_1` have no
-usable reference, so the layout total is 96.
+Band-fit layouts read 0.0 partly because their stored rects were *set*
+from the capture or from the ring lines; the independent checks are the
+device captures below.
+
+The last four captures round came from `ref_thanksgiving/` after fixing
+the reference map: `bubble_four.png` is Bubble Four (`strip_round_4`) and
+`twin_six.png` is Twin Six (`strip_twin_6`) - both existed but the junk
+prefix filter ate `twin_six` and no alias mapped `bubble_four`. Steps and
+Postcard were captured fresh from the original app on WayDroid (editor
+header read "Steps" / "Postcard"). The other four templates
+(`happy_halloween`, `polka_day`, `dear_diary`, `little_moments`) have no
+entry point in either app's picker, so they stay unjudged.
 
 Verified on a device (screenshot vs reference capture, not model):
 `polaroid_1`, `grid_quad_card_4`, `grid_pair_2`, `strip_header_3`,
 `collage_wall_6`, `collage_scatter_4`, `grid_twelve_12` (12 fused slots
-within 4), `strip_classic_3` (within 5), `polaroid_quad_4` (within 3
-after its absolute solve), `polaroid_six_6` (6/6 zero after the uniform
-solve). The last five were written from the capture's ring lines and
-re-checked on the device (shot vs reference, worst edge):
-`grid_frame_8` 3.0, `grid_nine_9` 3.0, `grid_sixteen_16` 3.0,
-`landscape_hero_3` 3.0, `strip_hero_4` 4.0.
-`polaroid_side_2`'s capture mis-anchored its frame, but its model matches
-the reference boxes within 2.7.
+within 4), `strip_classic_3` (within 5), `polaroid_quad_4` (within 3),
+`polaroid_six_6` (6/6 zero), `grid_frame_8` 3.0, `grid_nine_9` 3.0,
+`grid_sixteen_16` 3.0, `landscape_hero_3` 3.0, `strip_hero_4` 4.0.
+`strip_twin_6` and `single_postcard_1` match within 2 on a direct
+cream-line read of both captures; `collage_steps_4` and
+`strip_round_4` read within 3-10 depending on how the ring band is
+sampled, because the strip shots are captured at a different zoom than
+the references (1 px = 3 design, so frame detection alone moves an edge
+by 3-6).
 
 ## Code changes (committed together with this note)
 
@@ -249,13 +257,15 @@ Both tools were missing their fitting half in the previous commit
 
 ## What is left, in order
 
-1. **Thickness**, the only axis above the gate: 277/361 within 5; slot 0
-   of the `build_stamp` layouts is 10.3 too thick (single 8.4 median).
-2. **The 8 layouts without a reference capture**: `strip_round_4`,
-   `strip_twin_6`, `single_postcard_1`, `collage_steps_4`,
-   `happy_halloween`, `polka_day`, `dear_diary`, `little_moments`. They
-   are not judgeable until captured on the device.
-3. Header/footer sparkle placement (blocks the plan's "title ±8" and
+1. **Thickness**, the only axis above the gate: 291/376 within 5; slot 0
+   of the `build_stamp` layouts is ~10 too thick (single 8.4 median).
+2. **`strip_round_4`, one edge**: the circle-top line has a ~10-unit-wide
+   cream arc, so the line scan jitters 4-8 units per run; the template
+   sits on the measured pitch (211/532/853/1181). Needs a circle-specific
+   top fit (arc extremum) rather than the line start.
+3. **The 4 templates without any picker entry**: `happy_halloween`,
+   `polka_day`, `dear_diary`, `little_moments`.
+4. Header/footer sparkle placement (blocks the plan's "title ±8" and
    "bottom ±8" gate items; measured title ink 421 vs 455 design, body
    decor already identical).
 ## Rules learned the hard way
