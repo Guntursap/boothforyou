@@ -1,8 +1,7 @@
 # Plan: paritas skin Plain terhadap app original
 
-Status: **belum dieksekusi** (ditulis 2026-12-01, untuk sesi baru).
-Pemilik keputusan: user. Toleransi yang disetujui: **5 design** untuk geometri,
-caption mengikuti **locale app** (bukan hard-code Indonesia).
+Status: **selesai dieksekusi** (2026-12-02). Toleransi geometri **5 design**;
+caption mengikuti **locale app**. Hasil akhir ada di bagian "Hasil eksekusi".
 
 ## Tujuan
 
@@ -178,14 +177,86 @@ Kriteria terima:
 
 ## Checklist eksekusi
 
-- [ ] Fase 1: `PREVIEW_LOCALE` + `PREVIEW_ALL` di preview & supervisor
-- [ ] Fase 1: `tools/capture_plain_app.py`
-- [ ] Fase 1: `tools/plain_audit.py`
-- [ ] Fase 1: baseline capture 100 layout + audit tercatat
-- [ ] Fase 2: bulan per locale + hapus nol di depan
-- [ ] Fase 2: `test/caption_resolve_test.dart` lulus
-- [ ] Fase 2: verifikasi caption di device (Δ ≤5 design)
-- [ ] Fase 3: radius/warna/kanvas plain sesuai audit
-- [ ] Fase 4: `plain_audit` bersih (≤5 design, warna exact)
-- [ ] Fase 4: `parity_audit` tidak berubah
-- [ ] Fase 4: commit per fase + doc diperbarui
+- [x] Fase 1: `PREVIEW_LOCALE` + `PREVIEW_ALL` di preview & supervisor
+- [x] Fase 1: `tools/capture_plain_app.py`
+- [x] Fase 1: `tools/plain_audit.py`
+- [x] Fase 1: baseline capture 100 layout + audit tercatat
+- [x] Fase 2: bulan per locale + hapus nol di depan
+- [x] Fase 2: `test/caption_resolve_test.dart` lulus
+- [x] Fase 2: verifikasi caption di device (Δ ≤5 design)
+- [x] Fase 3: radius/warna/kanvas plain sesuai audit
+- [x] Fase 4: `plain_audit` bersih (≤5 design, warna exact)
+- [x] Fase 4: `parity_audit` tidak berubah
+- [x] Fase 4: commit per fase + doc diperbarui
+
+## Hasil eksekusi (2026-12-02)
+
+Capture: satu build `PREVIEW_ALL=1 PREVIEW_SKIN=plain PREVIEW_LOCALE=id`,
+104 layout tersiklus 3 s; 104 PNG di `preview/plain/` + `index.json`.
+4 template tidak punya capture original (`dear_diary`, `happy_halloween`,
+`little_moments`, `polka_day`) sehingga 100 layout diaudit.
+
+Angka audit akhir (`python3 tools/plain_audit.py --csv /tmp/plain_final.csv`):
+
+| metrik | hasil |
+|---|---|
+| layout diaudit | 100 (4 tanpa ref) |
+| slot terukur | 359/359 |
+| geometri \|Δ\| ≤5 | x0 359/359, y0 359/359, x1 359/359, y1 359/359 |
+| median / p90 \|Δ\| | x0 0.84 / 1.11 · y0 0.54 / 1.29 · x1 0.84 / 1.11 · y1 0.84 / 1.11 |
+| radius ≤2 | 312/312, median 0.00 |
+| warna fill exact | 359/359 `#F2F2F2` |
+| warna plus exact | 359/359 `#BDBDBD` |
+| caption bbox ≤5 | 56/56 (median x0 1.91, y0 1.62, x1 0.30, y1 1.69) |
+| max per kategori | collage 4.43, grid 2.21, polaroid 4.76, single 4.06, story 2.25, strip 3.69 |
+
+Baseline pra-perbaikan disimpan di `ref_plain/plain_audit_baseline.csv`.
+
+`python3 tools/parity_audit.py --csv /tmp/theme_final.csv` identik dengan
+baseline `ed9d67e`: 376/376 slot, median 0.0, p90 2.0; CSV byte-identik
+(`cmp`), `themeSlots` tidak disentuh.
+
+`flutter analyze --no-pub`: No issues found. `flutter test` untuk caption,
+widget, preview, editor: 20 test lulus. Device dikembalikan ke
+`Physical size: 480x1080` / `Physical density: 180`.
+
+### Sisa batasan (bukti baru)
+
+Selain `collage_pile_3`, empat collage lain tidak bisa diukur per-slot:
+slot-slotnya **saling menimpa** di capture original sehingga mask fill
+menyatu jadi satu komponen (`canvas_bbox.label`: 1–2 komponen untuk 2–5
+slot). Span lewat satu slot ikut menembus tetangganya. Audit memisahkannya
+sebagai `MEASUREMENT-LIMITED` (bukan lolos senyap) dan mencatat `max|d|`:
+
+| layout | alasan |
+|---|---|
+| `collage_pile_3` | hanya 2 dari 3 tanda plus terlihat |
+| `collage_overlap_2` | 2 kartu besar saling menimpa, 1 komponen |
+| `collage_scatter_4` | 4 kartu jadi 2 komponen (pasangan atas/bawah menyatu) |
+| `collage_scatter_5` | 5 kartu jadi 1 komponen |
+| `collage_venn_3` | 3 lingkaran venn menyatu jadi 1 komponen |
+
+`collage_steps_4`, `collage_center_5`, dan `collage_wall_6` lolos ≤5 setelah
+rect-nya diukur ulang dari span original.
+
+### Catatan implementasi
+
+- Plain `slots` untuk layout miring menyimpan **AABB**; data
+  `strip_tilt_3/4`, `single_tilt_1`, `story_tilt_3`, `grid_scrapbook_3`
+  dikonversi ke rect kartu (invers AABB, sudut absolut), lalu renderer tetap
+  memutar rect itu.
+- Radius plain untuk slot tanpa `cornerRadius` diubah ke 0
+  (`kPlainRadiusFactor`); skin tema tetap `0.066` (`kSlotRadiusFactor`).
+  Layout bulat memakai `cornerRadius` hasil ukur (`strip_round_4`,
+  `story_round_3`, `collage_ring_7`, `single_capsule_1`, `single_soft_1`).
+- Caption: `CaptionDef.resolve(now, locale:)` memakai tabel bulan 15 locale,
+  hari tanpa nol (`1 DES 2026`), dan `CaptionPill` memusatkan teks di rect
+  caption (sisi kiri/kanan mengikuti `align`).
+
+### Commit
+
+| sha | isi |
+|---|---|
+| `2f7ee89` | harness preview (`PREVIEW_LOCALE`/`PREVIEW_ALL`), `capture_plain_app.py`, `plain_audit.py`, caption per locale + centering, radius plain |
+| `30800a0` | data plain: rect tilt dari span, collage `steps`/`center`, radius slot bulat |
+| (doc ini) | status, angka audit akhir, batasan, daftar commit |
