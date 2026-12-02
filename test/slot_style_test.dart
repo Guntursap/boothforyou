@@ -34,21 +34,31 @@ void main() {
   }
 
   test('legacy skins draw the window frame in their own colour', () {
-    for (final id in ['soft_dots', 'notebook', 'seoul_pastel', 'candy_stripe']) {
-      final skin = skins[id]!;
+    final canvasShort =
+        layout.canvasW < layout.canvasH ? layout.canvasW : layout.canvasH;
+    var checked = 0;
+    for (final skin in skins.values) {
+      if (skin.raw['bands'] != null) continue;
       final win = skin.raw['window'] as Map?;
-      expect(win, isNotNull, reason: '$id ships a window');
-      final width = (win!['width'] as num).toDouble();
-      final short = layout.canvasW < layout.canvasH ? layout.canvasW : layout.canvasH;
-      final style = styleOf(id);
-      expect(style.themed, isFalse, reason: '$id has no bands');
-      expect(style.frameBand, closeTo(width * short, 0.01),
-          reason: '$id band = window.width * canvas short side');
-      expect(style.frameColor, parseHex(win['color'] as String?),
-          reason: '$id band uses the window colour');
-      expect(style.showEmptyBorder, isTrue,
-          reason: '$id empty slots keep the window frame');
+      if (win == null) continue;
+      final width = (win['width'] as num).toDouble();
+      final style = styleOf(skin.id);
+      expect(style.themed, isFalse, reason: '${skin.id} has no bands');
+      expect(style.frameBand, closeTo(width * canvasShort, 0.01),
+          reason: '${skin.id} band = window.width * canvas short side');
+      if (width > 0) {
+        expect(style.frameColor, parseHex(win['color'] as String?),
+            reason: '${skin.id} band uses the window colour');
+        expect(style.showEmptyBorder, isTrue,
+            reason: '${skin.id} empty slots keep the window frame');
+        checked++;
+      }
     }
+    // The catalogue's legacy set is 13 skins: plain ships no `window`, and
+    // `confetti_party` and `film` author a zero width. Three ids that exist
+    // in `skins.json` (`cherry_picnic`, `kawung`, `mega_mendung`) are
+    // shadowed by themed versions, so they never reach this branch.
+    expect(checked, 10);
   });
 
   test('plain and a zero-width window paint no band', () {
