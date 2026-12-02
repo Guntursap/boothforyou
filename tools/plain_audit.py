@@ -55,6 +55,9 @@ MERGED_SPAN = {
 }
 LIMITED = APPROXIMATE | MERGED_SPAN
 
+# Verdict for layouts whose slots merge: compare the whole slot-area mask.
+IOU_MIN = 0.97
+
 _CARD_CACHE = {}
 _MEASURE_CACHE = {}
 
@@ -139,6 +142,25 @@ def _span_mask(im):
         | np.all(np.abs(im - PLUS) <= PLUS_TOL, axis=2)
         | np.all(np.abs(im - PLUS_CORE) <= CORE_TOL, axis=2)
     )
+
+
+def _plus_len(mask, cx, cy):
+    """Length of the plus bars through the slot centre, in pixels."""
+    if not (0 <= cy < mask.shape[0] and 0 <= cx < mask.shape[1]):
+        return None
+    if not mask[cy, cx]:
+        return None
+
+    def contig(line, c):
+        i = c
+        while i > 0 and line[i - 1]:
+            i -= 1
+        j = c
+        while j + 1 < len(line) and line[j + 1]:
+            j += 1
+        return j - i + 1
+
+    return contig(mask[cy], cx), contig(mask[:, cx], cy)
 
 
 def _span(im, span, cx, cy):
@@ -242,6 +264,9 @@ def _measure(path, template):
     ky = (by1 - by0 + 1) / ch
     k = (kx + ky) / 2.0
     span = _span_mask(im)
+    # Both plus tones (189 bars, 147 core) are in this channel range;
+    # fill 242 and white 255 are outside it.
+    plus_mask = (im.min(axis=2) >= 129) & (im.max(axis=2) <= 209)
     fill_exact = None
 
     slots = []
@@ -268,6 +293,9 @@ def _measure(path, template):
         if fill_exact is None:
             fill_exact = np.all(im == 242, axis=2)
         rec["radius"] = _slot_radius_design(fill_exact, box, k, slot)
+        pl = _plus_len(plus_mask, cx, cy)
+        rec["plus_len"] = None if pl is None else (
+            pl[0] / kx, pl[1] / ky)
 
         # fill colour: modal RGB inside the box, 3 px inset
         sx0, sy0 = px0 + 3, py0 + 3
@@ -339,6 +367,34 @@ def _measure(path, template):
     return out
 
 
+def _layout_iou(ours_path, ref_path):
+    """IoU of the slot-area mask (fill + plus + core) over the card.
+
+    Independent of span: it compares the union of all slots, so a layout
+    whose reference slots touch is still verifiable.
+    """
+    def crop(path):
+        b = _card_bbox(path)
+        if b is None:
+            return None
+        x0, y0, x1, y1 = b
+        return Image.open(path).convert("RGB").crop(
+            (x0, y0, x1 + 1, y1 + 1))
+
+    def mask(im):
+        v = np.asarray(im).astype(int)
+        return (v.max(axis=2) <= 248) & (v.min(axis=2) >= 130)
+
+    a = crop(ours_path)
+    b = crop(ref_path)
+    if a is None or b is None:
+        return None
+    b = b.resize(a.size)
+    ma, mb = mask(a), mask(b)
+    union = int((ma | mb).sum())
+    return float((ma & mb).sum()) / union if union else None
+
+
 def _fmt(v, nd=2):
     if v is None:
         return ""
@@ -388,6 +444,9 @@ def _audit_layout(lid, template, ours_dir, ref_dir):
                 "dradius": dr,
                 "fill_ok": o["fill_ok"] if o else None,
                 "plus": o["plus"] if o else None,
+                "plus_d": None if not (o and r and o.get("plus_len")
+                                        and r.get("plus_len")) else
+                [o["plus_len"][i] - r["plus_len"][i] for i in (0, 1)],
                 "missing": ob is None or rb is None,
             }
         )
@@ -539,6 +598,9 @@ def main(argv=None):
             if row["dradius"] is not None:
                 radii.append(row["dradius"])
 
+    plus_deltas = [abs(v) for r in main_rows for row in r["rows"]
+                   for v in (row["plus_d"] or [])]
+
     fill_total = sum(1 for r in main_rows for row in r["rows"] if not row["missing"])
     fill_ok = sum(1 for r in main_rows for row in r["rows"] if not row["missing"] and row["fill_ok"])
     plus_ok = sum(1 for r in main_rows for row in r["rows"] if not row["missing"] and row["plus"] == "ok")
@@ -602,6 +664,15 @@ def main(argv=None):
         print("n=0")
 
     print()
+    print("PLUS SIZE (design, |ours-ref| per bar)")
+    if plus_deltas:
+        arr = np.abs(np.asarray(plus_deltas, dtype=float))
+        print(f"n={len(plus_deltas)} median={np.median(arr):.2f} "
+              f"<=5={int((arr <= 5.0).sum())}")
+    else:
+        print("n=0")
+
+    print()
     print("COLOUR")
     print(f"fill exact: {fill_ok}/{fill_total}")
     print(f"plus exact: {plus_ok}/{fill_total}")
@@ -629,16 +700,21 @@ def main(argv=None):
     print("MEASUREMENT-LIMITED (excluded from the counts above)")
     if not approx_rows:
         print("none")
+    iou_pass = 0
     for res in approx_rows:
-        meas = sum(1 for row in res["rows"] if not row["missing"])
-        miss = sum(1 for row in res["rows"] if row["missing"])
-        mx = _layout_max(res)
+        iou = _layout_iou(os.path.join(args.ours, res["id"] + ".png"),
+                          os.path.join(args.ref, res["id"] + ".png"))
+        ok = iou is not None and iou >= IOU_MIN
+        if ok:
+            iou_pass += 1
         why = ("merged slots in ref" if res["id"] in MERGED_SPAN
                else "partial plus marks in ref")
         print(
-            f"{res['id']}: slots {len(res['rows'])} (measured {meas}, missing {miss}) "
-            f"max|d|={_fmt(mx) if mx is not None else 'n/a'} [{why}]"
+            f"{res['id']}: slot-mask IoU "
+            f"{_fmt(iou, 4) if iou is not None else 'n/a'} "
+            f"({'OK' if ok else 'FAIL'} >= {IOU_MIN}) [{why}]"
         )
+    print(f"slot-mask IoU >= {IOU_MIN}: {iou_pass}/{len(approx_rows)}")
 
     # ---- csv ----
     if args.csv:

@@ -27,14 +27,20 @@ const kSlotBandGain = 1.25;
 /// i.e. 193 design on the slot's 758-unit short side (0.255).
 const kPlusSlotFactor = 0.245;
 
-/// Painted plus arm of the plain skin, as a fraction of the slot's short
-/// side. Measured on the plain captures: 60 design on strip_classic_3's
-/// 537-unit slot, 113 on single_frame_1's 961-unit one.
-const kPlainPlusFactor = 0.117;
+/// Painted plain plus length, as a fraction of the slot's short side.
+/// Measured across the plain captures: 237 design on polaroid_1's 912-unit
+/// slot, 137 on strip_classic_3's 531, 250 on single_frame_1's 960 and
+/// 162 on grid_pair_2's 624 — 0.258-0.261 everywhere (0.26).
+const kPlainPlusFactor = 0.26;
 
-/// Plain plus bar thickness, as a fraction of its arm (20 px on a 113 px
-/// arm, 11 on 60). Themed slots draw a thinner stroke, see [PlusMark].
-const kPlainPlusBar = 0.18;
+/// Plain plus bar thickness, as a fraction of its length: measured 21
+/// design on the 237 length, 12.8/137, 22/250 and 14.4/162 (0.088-0.093).
+const kPlainPlusBar = 0.09;
+
+/// The original draws the plain plus as two rounded 189-grey bars, and the
+/// 2x2 stroke overlap at the centre reads #939393 (measured 18 px core on
+/// polaroid_1's 21-design bar).
+const kPlainPlusCore = Color(0xFF939393);
 
 /// Corner radius of a slot the layout left unauthored, as a fraction of
 /// the slot's short side. Measured on the original app by the straight
@@ -98,6 +104,9 @@ class SlotStyle {
   /// Themed skins (`bands`) carry the skin window frame and decor.
   final bool themed;
 
+  /// Plain skin: rounded plus bars with a darker core.
+  final bool plain;
+
   const SlotStyle({
     required this.radius,
     required this.border,
@@ -110,6 +119,7 @@ class SlotStyle {
     required this.plusBar,
     required this.showEmptyBorder,
     required this.themed,
+    required this.plain,
   });
 
   factory SlotStyle.resolve({
@@ -215,6 +225,7 @@ class SlotStyle {
       plusBar: plusBar,
       showEmptyBorder: !plain && !(light && !selected && !themed),
       themed: themed,
+      plain: plain,
     );
   }
 }
