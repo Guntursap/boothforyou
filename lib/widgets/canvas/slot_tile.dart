@@ -80,6 +80,8 @@ class SlotTile extends StatelessWidget {
                       size: style.plusSizePx!,
                       color: style.plusColor,
                       bar: style.plusBar,
+                      rounded: style.plain,
+                      core: style.plain ? kPlainPlusCore : null,
                     )
                   : Text(
                       '+',
