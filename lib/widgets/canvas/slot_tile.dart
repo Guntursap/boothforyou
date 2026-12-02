@@ -92,6 +92,20 @@ class SlotTile extends StatelessWidget {
     Widget visual = Stack(
       clipBehavior: Clip.none,
       children: [
+        // `window.shadow` skins (notebook, cream_paper) cast a soft shadow
+        // behind the window, so it paints under the content and may bleed
+        // outside the slot rect (`clipBehavior: Clip.none`).
+        if (style.shadow > 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _SlotShadowPainter(
+                  radius: radius.topLeft.x,
+                  blur: style.shadow,
+                ),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: ClipRRect(
             borderRadius: BorderRadius.all(
@@ -109,6 +123,8 @@ class SlotTile extends StatelessWidget {
                 // `frameColor` carries the skin's window colour on every
                 // band-painting skin; plain paints no band.
                 color: selected ? slotSelectionOrange : style.frameColor,
+                rimWidth: selected ? 0 : style.rimWidth,
+                rimColor: style.rimColor,
               ),
             ),
           ),
@@ -140,40 +156,83 @@ class SlotTile extends StatelessWidget {
   }
 }
 
+/// Soft drop shadow behind one window, `window.shadow` design units wide.
+class _SlotShadowPainter extends CustomPainter {
+  final double radius;
+  final double blur;
+  const _SlotShadowPainter({required this.radius, required this.blur});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Offset far enough that the fringe clears the opaque window band and
+    // the clip: the shadow reads as a soft edge below/around the photo.
+    final dy = blur * 0.9;
+    final rect = Rect.fromLTWH(0, dy, size.width, size.height);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(math.max(0, radius))),
+      Paint()
+        ..color = const Color(0x22000000)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur * 0.8),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SlotShadowPainter old) =>
+      old.radius != radius || old.blur != blur;
+}
+
 /// Cream band centred on the slot edge; half of it lies outside the slot
 /// rect, exactly like the original app's window frame.
 class _SlotBandPainter extends CustomPainter {
   final Radius radius;
   final double width;
   final Color color;
+
+  /// Outer part of the band, painted in [rimColor] (`window.rimWidth`).
+  final double rimWidth;
+  final Color rimColor;
+
   const _SlotBandPainter({
     required this.radius,
     required this.width,
     required this.color,
+    this.rimWidth = 0,
+    this.rimColor = slotFrameCream,
   });
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (width <= 0) return;
+  void _ring(Canvas canvas, Size size, double w, double inset, Color col) {
     final rect = Rect.fromLTWH(
-      width / 2,
-      width / 2,
-      size.width - width,
-      size.height - width,
+      inset + w / 2,
+      inset + w / 2,
+      size.width - inset * 2 - w,
+      size.height - inset * 2 - w,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         rect,
-        Radius.circular(math.max(0.0, radius.x - width / 2)),
+        Radius.circular(math.max(0.0, radius.x - inset - w / 2)),
       ),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..color = color,
+        ..strokeWidth = w
+        ..color = col,
     );
   }
 
   @override
+  void paint(Canvas canvas, Size size) {
+    if (width <= 0) return;
+    final rim = rimWidth.clamp(0.0, width);
+    if (rim > 0) _ring(canvas, size, rim, 0, rimColor);
+    final frame = width - rim;
+    if (frame > 0) _ring(canvas, size, frame, rim, color);
+  }
+
+  @override
   bool shouldRepaint(covariant _SlotBandPainter old) =>
-      old.width != width || old.color != color || old.radius != radius;
+      old.width != width ||
+      old.color != color ||
+      old.radius != radius ||
+      old.rimWidth != rimWidth ||
+      old.rimColor != rimColor;
 }
