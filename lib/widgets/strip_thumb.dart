@@ -49,7 +49,10 @@ class StripThumb extends StatelessWidget {
               CustomPaint(
                 size: Size(width, h),
                 painter: _DressedPainter(
-                    template, width / template.canvasW, h / template.canvasH),
+                    template,
+                    width / template.canvasW,
+                    h / template.canvasH,
+                    Localizations.localeOf(context).languageCode),
               ),
               TemplateLayers(
                 layout: template,
@@ -124,8 +127,9 @@ class _DressedPainter extends CustomPainter {
   final LayoutTemplate template;
   final double sx;
   final double sy;
+  final String locale;
 
-  _DressedPainter(this.template, this.sx, this.sy);
+  _DressedPainter(this.template, this.sx, this.sy, this.locale);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -168,7 +172,7 @@ class _DressedPainter extends CustomPainter {
     if (cap != null) {
       final tp = TextPainter(
         text: TextSpan(
-          text: cap.resolve(DateTime.now()),
+          text: cap.resolve(DateTime.now(), locale: locale),
           style: TextStyle(
             fontSize: cap.fontSize * sx,
             letterSpacing: cap.letterSpacing * sx,

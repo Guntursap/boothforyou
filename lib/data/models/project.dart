@@ -1,5 +1,5 @@
-/// Saved booth project. Fase B persists id/name/template; skin/filter
-/// choices ride along so Fase D restores the full editing state.
+/// Saved booth project. Persists id/name/template plus the per-slot photo
+/// file names kept in the project's own folder (see [ProjectPhotos]).
 /// photoCount/updatedAt feed the home tile subtitle ("N · Diedit hari ini").
 class Project {
   final String id;
@@ -11,6 +11,12 @@ class Project {
   final DateTime updatedAt;
   final int photoCount;
 
+  /// Per-slot file names inside the project folder; `''` = empty slot.
+  final List<String> photoNames;
+
+  /// Per-slot framing as `SlotCrop.key` (`scale|dx|dy`).
+  final List<String> crops;
+
   const Project({
     required this.id,
     required this.name,
@@ -20,6 +26,8 @@ class Project {
     required this.createdAt,
     DateTime? updatedAt,
     this.photoCount = 0,
+    this.photoNames = const [],
+    this.crops = const [],
   }) : updatedAt = updatedAt ?? createdAt;
   factory Project.create({
     required String name,
@@ -44,6 +52,8 @@ class Project {
         filterId: filterId,
         createdAt: createdAt,
         photoCount: photoCount,
+        photoNames: photoNames,
+        crops: crops,
       );
   factory Project.fromJson(Map<String, dynamic> j) {
     final created =
@@ -60,6 +70,12 @@ class Project {
           DateTime.tryParse(j['updatedAt'] as String? ?? '') ??
               created,
       photoCount: (j['photoCount'] as num?)?.toInt() ?? 0,
+      photoNames: [
+        for (final n in (j['photos'] as List?) ?? const []) '$n',
+      ],
+      crops: [
+        for (final c in (j['crops'] as List?) ?? const []) '$c',
+      ],
     );
   }
 
@@ -72,6 +88,8 @@ class Project {
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'photoCount': photoCount,
+        'photos': photoNames,
+        'crops': crops,
       };
   Project renamed(String name) => Project(
         id: id,
@@ -82,9 +100,11 @@ class Project {
         createdAt: createdAt,
         updatedAt: updatedAt,
         photoCount: photoCount,
+        photoNames: photoNames,
+        crops: crops,
       );
 
-  Project touched({int? photoCount}) => Project(
+  Project touched({int? photoCount, List<String>? photoNames, List<String>? crops}) => Project(
         id: id,
         name: name,
         templateId: templateId,
@@ -93,6 +113,8 @@ class Project {
         createdAt: createdAt,
         updatedAt: DateTime.now(),
         photoCount: photoCount ?? this.photoCount,
+        photoNames: photoNames ?? this.photoNames,
+        crops: crops ?? this.crops,
       );
 
   Project copyWithSkin(String skinId) =>
@@ -110,5 +132,7 @@ class Project {
         createdAt: createdAt,
         updatedAt: updatedAt,
         photoCount: photoCount,
+        photoNames: photoNames,
+        crops: crops,
       );
 }

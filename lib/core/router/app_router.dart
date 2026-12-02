@@ -11,6 +11,7 @@ import '../../features/editor/template_picker_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
+import '../../features/preview/preview_screen.dart';
 import '../../features/settings/settings_screen.dart';
 
 /// Declarative routes mirroring the original `app_router.dart` surface:
@@ -23,6 +24,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/language',
     redirect: (context, state) {
       final loc = state.uri.path;
+      // Dev-only parity preview: never gated by onboarding.
+      if (loc == '/__preview') return null;
       const onboarding = ['/language', '/welcome'];
       if (!langChosen && loc != '/language') return '/language';
       if (langChosen && !done && !onboarding.contains(loc)) {
@@ -32,18 +35,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/language',
-        builder: (_, _) => const LanguageScreen(),
-      ),
-      GoRoute(
-        path: '/welcome',
-        builder: (_, _) => const WelcomeScreen(),
-      ),
-      GoRoute(
-        path: '/home',
-        builder: (_, _) => const HomeScreen(),
-      ),
+      GoRoute(path: '/__preview', builder: (_, _) => const PreviewScreen()),
+      GoRoute(path: '/language', builder: (_, _) => const LanguageScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: '/new',
         builder: (_, _) => Consumer(
@@ -66,9 +61,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/booth',
         builder: (_, state) {
-          final frames = int.tryParse(
-                  state.uri.queryParameters['frames'] ?? '') ??
-              4;
+          final frames =
+              int.tryParse(state.uri.queryParameters['frames'] ?? '') ?? 4;
           return BoothScreen(frames: frames);
         },
       ),
@@ -78,8 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'language',
-            builder: (_, _) =>
-                const LanguageScreen(settingsMode: true),
+            builder: (_, _) => const LanguageScreen(settingsMode: true),
           ),
         ],
       ),

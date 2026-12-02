@@ -6,14 +6,13 @@ import 'photo_import.dart';
 /// booth navigation lives in `BoothPhotoCapture` (features/capture)
 /// with the opener injected, so core never imports a feature.
 abstract class PhotoCapture {
-  Future<List<File>> capture({required int slots, double? aspect});
+  Future<List<File>> capture({required int slots});
 }
 
-/// Gallery + UCrop crop via [importFromGallery].
+/// Gallery via [importFromGallery]; files stay uncropped.
 class GalleryPhotoCapture implements PhotoCapture {
   const GalleryPhotoCapture();
 
   @override
-  Future<List<File>> capture({required int slots, double? aspect}) =>
-      importFromGallery(slots, aspect: aspect);
+  Future<List<File>> capture({required int slots}) => importFromGallery(slots);
 }

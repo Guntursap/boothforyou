@@ -73,15 +73,53 @@ class CaptionDef {
         letterSpacing: (j['letterSpacing'] as num?)?.toDouble() ?? 0,
       );
 
-  static const _months = [
-    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
-  ];
+  /// Title case: [uppercase] decides the final casing. Hard-coded caps
+  /// made `uppercase: false` layouts (the polaroid family) read
+  /// "29 NOV 2026" while the original shows "29 Nov 2026".
+  ///
+  /// One row per app locale; a locale without a row falls back to `en`.
+  /// Only `id` is measured against the original captures — the other rows
+  /// are the language's usual short month names.
+  static const _months = <String, List<String>>{
+    'id': ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+           'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+    'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+           'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    'ar': ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون',
+           'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
+    'de': ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
+           'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+    'es': ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+           'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+    'fr': ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',
+           'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+    'hi': ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून',
+           'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
+    'ja': ['1月', '2月', '3月', '4月', '5月', '6月',
+           '7月', '8月', '9月', '10月', '11月', '12月'],
+    'ko': ['1월', '2월', '3월', '4월', '5월', '6월',
+           '7월', '8월', '9월', '10월', '11월', '12월'],
+    'pt': ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+           'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+    'ru': ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн',
+           'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+    'th': ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+           'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+    'tr': ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+           'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+    'vi': ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6',
+           'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'],
+    'zh': ['1月', '2月', '3月', '4月', '5月', '6月',
+           '7月', '8月', '9月', '10月', '11月', '12月'],
+  };
 
-  /// "{date}" renders like the original: "27 NOV 2026".
-  String resolve(DateTime now) {
-    final d =
-        '${now.day.toString().padLeft(2, '0')} ${_months[now.month - 1]} ${now.year}';
+  /// "{date}" renders like the original: "27 Nov 2026" / "27 NOV 2026",
+  /// with the month abbreviation of [locale] (app locale; `en` fallback).
+  /// The day carries no leading zero: the original shows "1 DES 2026".
+  String resolve(DateTime now, {String locale = 'en'}) {
+    final code = locale.split(RegExp(r'[-_]')).first.toLowerCase();
+    final months = _months[code] ?? _months['en']!;
+    final d = '${now.day} ${months[now.month - 1]} ${now.year}';
     var s = defaultText.replaceAll('{date}', d);
     return uppercase ? s.toUpperCase() : s;
   }
@@ -92,9 +130,22 @@ class LayoutTemplate {
   final bool isPro;
   final double canvasW, canvasH;
   final String background, accent;
+  /// Slot rects of the plain skin (`assets/templates/templates.json`
+  /// `slots`). Plain is the patokan: every skin without a window band
+  /// draws these rects unchanged.
   final List<SlotRect> slots;
+
+  /// Slot rects the themed skins draw (JSON `themeSlots`), measured from
+  /// the original app. Themes lay the group out into their header/footer
+  /// body, so this is authored separately instead of derived: measured on
+  /// the plain captures the two differ by up to 200 design units and no
+  /// single transform reproduces one from the other. Null means the
+  /// layout has no themed variant and `slots` is used for every skin.
+  final List<SlotRect>? themeSlots;
+
   final List<Map<String, dynamic>> layers;
   final CaptionDef? caption;
+
   const LayoutTemplate({
     required this.id,
     required this.name,
@@ -107,6 +158,7 @@ class LayoutTemplate {
     required this.slots,
     required this.layers,
     required this.caption,
+    this.themeSlots,
   });
   factory LayoutTemplate.fromJson(Map<String, dynamic> j) => LayoutTemplate(
         id: j['id'] as String,
@@ -120,6 +172,11 @@ class LayoutTemplate {
         slots: ((j['slots'] as List?) ?? const [])
             .map((e) => SlotRect.fromJson(e as Map<String, dynamic>))
             .toList(),
+        themeSlots: j['themeSlots'] is List
+            ? (j['themeSlots'] as List)
+                  .map((e) => SlotRect.fromJson(e as Map<String, dynamic>))
+                  .toList()
+            : null,
         layers: ((j['layers'] as List?) ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList(),

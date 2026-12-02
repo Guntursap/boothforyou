@@ -7,7 +7,6 @@ import 'core/theme/app_theme.dart';
 import 'data/providers/app_providers.dart';
 import 'l10n/strings.dart';
 
-
 /// Dark-only app shell on GoRouter. Locale follows the stored language.
 class BoothForYouApp extends ConsumerWidget {
   const BoothForYouApp({super.key});
@@ -19,6 +18,9 @@ class BoothForYouApp extends ConsumerWidget {
     final mode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       title: 'BoothForYou',
+      // The DEBUG ribbon covers the canvas corner the parity captures
+      // compare against.
+      debugShowCheckedModeBanner: false,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
       themeMode: switch (mode) {

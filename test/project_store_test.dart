@@ -51,4 +51,24 @@ void main() {
     expect(p.renamed('M').id, p.id);
     expect(p.touched(photoCount: 3).photoCount, 3);
   });
+
+  test('photo names survive JSON and the copy helpers', () {
+    final p = Project(
+        id: 'p1',
+        name: 'N',
+        templateId: 't',
+        createdAt: DateTime(2026, 1, 1),
+        photoCount: 2,
+        photoNames: const ['slot0.jpg', '', 'slot2.png'],
+        crops: const ['2.00|0.10|0.00', '', '1.00|-0.20|0.30']);
+    final round = Project.fromJson(p.toJson());
+    expect(round.photoNames, p.photoNames);
+    expect(round.crops, p.crops);
+    expect(round.touched(photoCount: 2).photoNames, p.photoNames);
+    expect(p.renamed('M').photoNames, p.photoNames);
+    expect(p.touched(photoNames: const ['', 'slot1.jpg']).photoNames,
+        ['', 'slot1.jpg']);
+    expect(p.touched(crops: const ['1.00|0.00|0.00']).crops,
+        ['1.00|0.00|0.00']);
+  });
 }
