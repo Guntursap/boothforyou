@@ -124,6 +124,7 @@ class SlotTile extends StatelessWidget {
                 // `frameColor` carries the skin's window colour on every
                 // band-painting skin; plain paints no band.
                 color: selected ? slotSelectionOrange : style.frameColor,
+                stops: selected ? null : style.frameStops,
                 rimWidth: selected ? 0 : style.rimWidth,
                 rimColor: style.rimColor,
               ),
@@ -241,7 +242,27 @@ class _SlotBandPainter extends CustomPainter {
     final rim = rimWidth.clamp(0.0, width);
     if (rim > 0) _ring(canvas, size, rim, 0, rimColor);
     final frame = width - rim;
-    if (frame > 0) _ring(canvas, size, frame, rim, color);
+    if (frame <= 0) return;
+    if (stops == null || stops!.length < 2) {
+      _ring(canvas, size, frame, rim, color);
+      return;
+    }
+    // `drawRRect` can only stroke one colour, and a `Gradient.linear`
+    // shader would run along one axis instead of across the band on every
+    // edge, so the frame is drawn as concentric rings: each one covers an
+    // eighth of the thickness in its interpolated colour.
+    const steps = 8;
+    final ring = frame / steps;
+    for (var i = 0; i < steps; i++) {
+      _ring(
+        canvas,
+        size,
+        // +0.5 closes the antialiased seam between rings.
+        ring + 0.5,
+        rim + ring * i,
+        _stop((i + 0.5) / steps),
+      );
+    }
   }
 
   @override
