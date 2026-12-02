@@ -1,6 +1,10 @@
 # Plan: satu geometri slot untuk semua skin
 
-Status: **dieksekusi sampai Fase 0; BERHENTI di gate 0.5.** Bukti menunjukkan
+Status: **SUPERSEDED** oleh `docs/SKIN_DRESSING_PARITY_PLAN.md` — gate 0.5 gagal
+(app original memang menggeser kotak foto untuk skin `bands`), jadi menyamakan
+geometri dibatalkan. Isi di bawah disimpan sebagai bukti pengukuran.
+
+Status asli: dieksekusi sampai Fase 0; BERHENTI di gate 0.5. Bukti menunjukkan
 app original menggeser kotak foto pada skin header/footer sebesar 66-611
 design (0 dari 51 slot ≤ 5 design), jadi hipotesis plan salah dan Fase 1-4
 tidak dijalankan. Lihat `ref_skin_geometry/result.md`.
