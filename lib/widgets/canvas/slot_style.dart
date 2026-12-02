@@ -11,16 +11,6 @@ const slotFrameCream = Color(0xFFF5E8D5);
 /// Selection ring color.
 const slotSelectionOrange = Color(0xFFF0A35E);
 
-/// Gain on the skin window width when the slot band is drawn.
-///
-/// The reference band is thicker than `window.width * slotShort`: measured
-/// band/`window.width*slotShort` on the Thanksgiving refs is 1.30
-/// (polaroid_1, 758-unit slot), 1.17 (single_frame_1, 795), 1.16
-/// (story_frame_1, 889), 1.20 (grid_quad_card_4, 350) and 1.14
-/// (grid_pair_2, 394) — i.e. the original reserves a rim on top of the
-/// window width. 1.25 lands every layout inside 0.8 design units.
-const kSlotBandGain = 1.25;
-
 /// Painted plus arm of a themed slot, as a fraction of the slot's short
 /// side. Measured on `ref_thanksgiving/polaroid_1.png`: the cross spans
 /// 78 px of a 480-wide capture whose canvas is 434 px for 1080 design,
@@ -117,6 +107,17 @@ class SlotStyle {
   final double rimWidth;
   final Color rimColor;
 
+  /// `window.colors` when the skin authors more than one, i.e. the band is
+  /// a gradient across its thickness (outer stop first). Null on the
+  /// single-colour skins, where [frameColor] paints the whole band.
+  ///
+  /// 5 of the 77 themed skins ship 3 stops (`trick_or_treat`, `boo`,
+  /// `friendsgiving`, `rainbow_days`, `party_time`). Interpolating across
+  /// the band thickness is unverified against the original app: every
+  /// reference capture is a single-colour skin, so the rule is data-driven
+  /// and pinned by `test/skin_dressing_test.dart`.
+  final List<Color>? frameStops;
+
   const SlotStyle({
     required this.radius,
     required this.border,
@@ -133,6 +134,7 @@ class SlotStyle {
     this.shadow = 0,
     this.rimWidth = 0,
     this.rimColor = slotFrameCream,
+    this.frameStops,
   });
 
   factory SlotStyle.resolve({
@@ -173,12 +175,18 @@ class SlotStyle {
     var shadow = 0.0;
     var rimWidth = 0.0;
     var rimColor = slotFrameCream;
+    List<Color>? frameStops;
     // Fractions of the design; multiplied by the slot's own short side
     // where the band is drawn.
     final winW = (win?['width'] as num?)?.toDouble() ?? 0;
     final rimW = (win?['rimWidth'] as num?)?.toDouble() ?? 0;
     if (themed) {
       final winColors = win?['colors'] as List?;
+      final stops = <Color>[
+        if (winColors != null)
+          for (final c in winColors)
+            if (c is String) parseHex(c, slotFrameCream),
+      ];
       frameColor = parseHex(
         (winColors != null && winColors.isNotEmpty
                 ? winColors.first as String?
@@ -186,13 +194,19 @@ class SlotStyle {
             win?['color'] as String?,
         slotFrameCream,
       );
+      if (stops.length > 1) {
+        frameStops = [
+          for (final c in stops) c.withValues(alpha: 1.0),
+        ];
+      }
       // The band follows the *slot*, not the canvas: a canvas-short-side
       // fraction drew 12.2 design on every layout, so grids came out
-      // 2.4x too heavy. Window width on the slot short side, with the
-      // measured [kSlotBandGain], lands 12.1 on polaroid_1's 758-unit
-      // slot, 6.1 on grid_quad_card_4's 350-unit one.
+      // 2.4x too heavy. The original's band is `(window.width +
+      // window.rimWidth) * slotShort + 1` design: the 1280 px capture of
+      // `strip_classic_3` on `merry_christmas` measures 5.77 against 5.82
+      // from the formula, and a 1.25 gain would draw 7.02.
       final slotShort = math.min(geometry.w, geometry.h);
-      frameWidth = ((winW + rimW) * slotShort * kSlotBandGain + 1.0) * scale;
+      frameWidth = ((winW + rimW) * slotShort + 1.0) * scale;
       // The slot frame is opaque cream in the original app (its border
       // measures r>215 on the Thanksgiving skin); the old 0.65 alpha
       // left it dark and mottled against the maroon fill, and it fell
@@ -276,6 +290,7 @@ class SlotStyle {
       shadow: shadow,
       rimWidth: rimWidth,
       rimColor: rimColor,
+      frameStops: frameStops,
     );
   }
 }
