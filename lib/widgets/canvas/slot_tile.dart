@@ -106,11 +106,9 @@ class SlotTile extends StatelessWidget {
               painter: _SlotBandPainter(
                 radius: Radius.circular(radius.topLeft.x),
                 width: band,
-                color: selected
-                    ? slotSelectionOrange
-                    : style.themed
-                    ? style.frameColor
-                    : slotFrameCream,
+                // `frameColor` carries the skin's window colour on every
+                // band-painting skin; plain paints no band.
+                color: selected ? slotSelectionOrange : style.frameColor,
               ),
             ),
           ),

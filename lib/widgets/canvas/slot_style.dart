@@ -156,6 +156,7 @@ class SlotStyle {
     var fillColor = light ? const Color(0xFFEAEAEA) : const Color(0x00000000);
     var plusColor = light ? const Color(0xFFBDBDBD) : slotFrameCream;
     var plusBar = kThemedPlusBar;
+    var showWindowBorder = false;
     // Fractions of the design; multiplied by the slot's own short side
     // where the band is drawn.
     final winW = (win?['width'] as num?)?.toDouble() ?? 0;
@@ -193,6 +194,23 @@ class SlotStyle {
       plusBar = kPlainPlusBar;
       frameWidth = 0;
       frameBand = 0;
+    } else if (!themed && win != null) {
+      // The baked-in `skins.json` skins ship a `window` as well, and the
+      // original draws that frame around every photo window for them too.
+      // This path used to read `window` only for `bands` skins, so all 15
+      // legacy skins rendered with no photo frame at all. Their sizes are
+      // fractions of the canvas's shorter side (skins.json `_comment`),
+      // not of the slot like the band above.
+      final canvasShort = math.min(layout.canvasW, layout.canvasH);
+      final legacyBand = (winW + rimW) * canvasShort * scale;
+      if (legacyBand > 0) {
+        frameColor = parseHex(win['color'] as String?, slotFrameCream)
+            .withValues(alpha: 1.0);
+        frameBand = legacyBand;
+        // Empty slots carry the same window: the band is only painted when
+        // `showEmptyBorder` asks for it.
+        showWindowBorder = true;
+      }
     }
     if (chrome != null) {
       // Skin chrome: opaque fill (pattern must not show through), full
@@ -223,7 +241,8 @@ class SlotStyle {
       plusColor: plusColor,
       plusSizePx: plusSizePx,
       plusBar: plusBar,
-      showEmptyBorder: !plain && !(light && !selected && !themed),
+      showEmptyBorder:
+          !plain && (showWindowBorder || !(light && !selected && !themed)),
       themed: themed,
       plain: plain,
     );
