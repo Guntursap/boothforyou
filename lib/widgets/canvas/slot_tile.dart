@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'plus_mark.dart';
@@ -188,6 +189,11 @@ class _SlotBandPainter extends CustomPainter {
   final double width;
   final Color color;
 
+  /// `window.colors` of a multi-stop skin; paints the frame part as rings
+  /// interpolated across the band thickness (outer stop first) instead of
+  /// [color].
+  final List<Color>? stops;
+
   /// Outer part of the band, painted in [rimColor] (`window.rimWidth`).
   final double rimWidth;
   final Color rimColor;
@@ -196,6 +202,7 @@ class _SlotBandPainter extends CustomPainter {
     required this.radius,
     required this.width,
     required this.color,
+    this.stops,
     this.rimWidth = 0,
     this.rimColor = slotFrameCream,
   });
@@ -219,6 +226,15 @@ class _SlotBandPainter extends CustomPainter {
     );
   }
 
+  /// Colour at [t] of the band thickness (0 = outer edge, 1 = inner).
+  Color _stop(double t) {
+    final list = stops!;
+    final n = list.length - 1;
+    final x = (t * n).clamp(0.0, n.toDouble());
+    final i = x.floor().clamp(0, n - 1);
+    return Color.lerp(list[i], list[i + 1], x - i)!;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (width <= 0) return;
@@ -234,5 +250,6 @@ class _SlotBandPainter extends CustomPainter {
       old.color != color ||
       old.radius != radius ||
       old.rimWidth != rimWidth ||
-      old.rimColor != rimColor;
+      old.rimColor != rimColor ||
+      !listEquals(old.stops, stops);
 }
