@@ -8,6 +8,7 @@ class BoothRail extends StatelessWidget {
   final String timerLabel;
   final VoidCallback? onFlash;
   final VoidCallback? onFlip;
+  final VoidCallback? onTimer;
 
   const BoothRail({
     super.key,
@@ -16,6 +17,7 @@ class BoothRail extends StatelessWidget {
     required this.timerLabel,
     required this.onFlash,
     required this.onFlip,
+    this.onTimer,
   });
 
   @override
@@ -33,7 +35,7 @@ class BoothRail extends StatelessWidget {
           BoothRailButton(
             icon: Icons.timer_outlined,
             label: timerLabel,
-            onTap: null,
+            onTap: onTimer,
           ),
           const SizedBox(height: 12),
           BoothRailButton(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/project.dart';
+import 'project_photos.dart';
 import 'project_store.dart';
 
 /// Project list. Notifier keeps the home list and the editor title in
@@ -28,11 +29,14 @@ class ProjectsNotifier extends Notifier<List<Project>> {
     return p;
   }
 
-  /// Identical copy with a fresh id, like the original Duplikat.
+  /// Identical copy with a fresh id, like the original Duplikat. Its photos
+  /// are copied too, so the duplicate opens with the same slots filled.
   Future<void> duplicate(String id) async {
     final src = byId(id);
     if (src == null) return;
-    await _save([...state, src.duplicated(state.length)]);
+    final copy = src.duplicated(state.length);
+    await _save([...state, copy]);
+    await (await ProjectPhotos.open()).copy(src.id, copy.id);
   }
 
   Future<void> _patch(
@@ -53,16 +57,24 @@ class ProjectsNotifier extends Notifier<List<Project>> {
         [for (final p in state) p.id == id ? p.renamed(name) : p]);
   }
 
-  /// Marks a project edited now, optionally updating its photo count.
-  Future<void> touch(String id, {int? photoCount}) async {
+  /// Marks a project edited now, optionally updating its photo count and
+  /// the per-slot file names.
+  Future<void> touch(String id,
+      {int? photoCount,
+      List<String>? photoNames,
+      List<String>? crops}) async {
     await _save([
       for (final p in state)
-        p.id == id ? p.touched(photoCount: photoCount) : p
+        p.id == id
+            ? p.touched(
+                photoCount: photoCount, photoNames: photoNames, crops: crops)
+            : p
     ]);
   }
 
   Future<void> remove(String id) async {
     await _save([for (final p in state) if (p.id != id) p]);
+    await (await ProjectPhotos.open()).delete(id);
   }
 
   Project? byId(String id) {

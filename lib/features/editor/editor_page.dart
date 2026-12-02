@@ -9,15 +9,16 @@ import '../../core/catalogue/models.dart';
 import '../../core/env/app_env.dart';
 import '../../core/image/photo_capture.dart';
 import '../../core/image/photo_import.dart';
+import '../../core/render/photo_adjust.dart';
 import '../../core/widgets/rename_project_dialog.dart';
 import '../../data/models/project.dart';
 import '../../data/providers/app_providers.dart';
+import '../../data/repositories/project_photos.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../l10n/strings.dart';
 import '../capture/booth_capture.dart';
 import 'editor_controller.dart';
 import 'editor_export.dart';
-import 'panels/tool_rail.dart';
 import 'widgets/editor_app_bar.dart';
 import 'widgets/editor_canvas_area.dart';
 import 'widgets/editor_panel_host.dart';
@@ -33,12 +34,16 @@ class EditorPage extends ConsumerStatefulWidget {
   final LayoutTemplate template;
   final String projectId;
 
+  /// Durable photo store; null = the real app-support folder.
+  final ProjectPhotos? photos;
+
   const EditorPage({
     super.key,
     required this.env,
     required this.catalogue,
     required this.template,
     required this.projectId,
+    this.photos,
   });
 
   @override
@@ -51,6 +56,10 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   final _gallery = const GalleryPhotoCapture();
   late final BoothPhotoCapture _booth;
   bool _exporting = false;
+  ProjectPhotos? _photoStore;
+
+  /// Serialises the photo-folder writes so a later sync always wins.
+  Future<void> _persist = Future.value();
 
   @override
   void initState() {
@@ -72,10 +81,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       template: widget.template,
       initialSkin: savedSkin,
     );
+    _photoStore = widget.photos;
     _booth = BoothPhotoCapture(
       openBooth: (frames) => context.push<List<File>>('/booth?frames=$frames'),
     );
-    _syncProjectPhotos();
+    _restorePhotos();
   }
 
   @override
@@ -84,11 +94,60 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     super.dispose();
   }
 
-  /// Keeps the home tile subtitle ("N · Diedit …") truthful.
+  Future<ProjectPhotos> _photos() async =>
+      _photoStore ??= await ProjectPhotos.open();
+
+  /// Reopening a project puts its saved slot files back (missing files just
+  /// leave their slot empty).
+  Future<void> _restorePhotos() async {
+    Project? project;
+    for (final p in ref.read(projectsProvider)) {
+      if (p.id == widget.projectId) {
+        project = p;
+        break;
+      }
+    }
+    if (project == null || project.photoNames.isEmpty) return;
+    final files =
+        await (await _photos()).load(widget.projectId, project.photoNames);
+    if (!mounted) return;
+    _c.restorePhotos(files);
+    _c.restoreCrops([for (final c in project.crops) SlotCrop.decode(c)]);
+    // Home tile count can drift from the folder (older rows, missing file):
+    // one write settles it.
+    if (project.photoCount != _c.filledCount) {
+      await ref
+          .read(projectsProvider.notifier)
+          .touch(widget.projectId, photoCount: _c.filledCount);
+    }
+  }
+
+  /// Mirrors the slots into the project folder (so reopening finds them)
+  /// and keeps the home tile subtitle ("N · Diedit …") truthful.
   void _syncProjectPhotos() {
-    ref
-        .read(projectsProvider.notifier)
-        .touch(widget.projectId, photoCount: _c.filledCount);
+    final photos = List<File?>.of(_c.photos);
+    final count = _c.filledCount;
+    _persist = _persist.then((_) async {
+      final names = await (await _photos()).sync(widget.projectId, photos);
+      if (!mounted) return;
+      await ref.read(projectsProvider.notifier).touch(
+          widget.projectId,
+          photoCount: count,
+          photoNames: names,
+          crops: _cropKeys());
+    }).catchError((Object _) {});
+  }
+
+  List<String> _cropKeys() => [for (final c in _c.slotCrops) c.key];
+
+  /// Framing-only change: no file IO, just the project row.
+  void _syncCrops() {
+    _persist = _persist.then((_) async {
+      if (!mounted) return;
+      await ref
+          .read(projectsProvider.notifier)
+          .touch(widget.projectId, crops: _cropKeys());
+    }).catchError((Object _) {});
   }
 
   String _projectName(List<Project> projects) {
@@ -106,11 +165,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _addFromGallery(List<int> slots) async {
-    final s = _c.layout.slots[slots.first.clamp(0, _c.layout.slots.length - 1)];
-    final picked = await _gallery.capture(
-      slots: slots.length,
-      aspect: s.w / s.h,
-    );
+    final picked = await _gallery.capture(slots: slots.length);
     if (!mounted || picked.isEmpty) return;
     _c.fill(slots, picked);
     _syncProjectPhotos();
@@ -125,11 +180,26 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   /// Ganti: pick one photo straight into the selected slot.
   Future<void> _replaceFromGallery(int slot) async {
-    final s = _c.layout.slots[slot.clamp(0, _c.layout.slots.length - 1)];
-    final picked = await _gallery.capture(slots: 1, aspect: s.w / s.h);
+    final picked = await _gallery.capture(slots: 1);
     if (!mounted || picked.isEmpty) return;
     _c.fill([slot], picked);
     _syncProjectPhotos();
+  }
+
+  /// Reset: grading back to default and the framing back to the
+  /// automatic cover crop.
+  void _resetSelected() {
+    final slot = _c.selected;
+    if (slot == null) return;
+    _c.resetAdjust();
+    _c.resetCrop(slot);
+    _syncCrops();
+  }
+
+  /// Gesture end on a slot: remember the framing and persist it.
+  void _onCropChanged(int slot, SlotCrop crop) {
+    _c.setCrop(slot, crop);
+    _syncCrops();
   }
 
   /// Potong: re-crop the selected slot's file in place.
@@ -200,6 +270,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 child: EditorCanvasArea(
                   controller: _c,
                   boundaryKey: _boundary,
+                  onCropChanged: _onCropChanged,
                   exporting: _exporting,
                   catalogBase: catalogBase,
                 ),
@@ -212,11 +283,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 onBooth: _addFromBooth,
                 onReplace: _replaceFromGallery,
                 onCrop: _cropSelected,
+                onReset: _resetSelected,
                 onPhotosChanged: _syncProjectPhotos,
                 onPickLayout: _pickLayout,
                 onPickSkin: _pickSkin,
               ),
-              ToolRail(tool: _c.tool, onPick: _c.setTool),
             ],
           ),
         );
