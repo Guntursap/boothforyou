@@ -85,6 +85,18 @@ class TemplateCanvasView extends StatelessWidget {
               ),
             ),
           ),
+          // Skin stickers are card decoration: they belong *under* the photo
+          // windows, so they never cover a photo or its frame.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: StickerLayer(
+                layout: layout,
+                skin: skin,
+                scale: scale,
+                catalogBase: catalogBase,
+              ),
+            ),
+          ),
           for (var i = 0; i < layout.slots.length; i++)
             _slot(i, scale, resolver),
           Positioned.fill(
@@ -101,16 +113,6 @@ class TemplateCanvasView extends StatelessWidget {
           // the original app draws the turkey on top of it. Old skins
           // without decor keep the pill on top of everything.
           if (caption != null && _captionBehindDecor) _pill(caption, scale),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: StickerLayer(
-                layout: layout,
-                skin: skin,
-                scale: scale,
-                catalogBase: catalogBase,
-              ),
-            ),
-          ),
           if (caption != null && !_captionBehindDecor) _pill(caption, scale),
         ],
       ),
