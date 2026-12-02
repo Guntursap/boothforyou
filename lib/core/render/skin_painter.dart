@@ -36,10 +36,30 @@ class SkinPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     final contentBox = Offset.zero & size;
-    canvas.drawRect(
-      contentBox,
-      Paint()..color = backgroundOverride ?? skin.background,
-    );
+    // `gradient` (21 themed skins) is a linear fill over the whole canvas;
+    // "Latar" overrides replace it entirely, and a skin without the key
+    // keeps the flat `background` (plain has neither).
+    final gradient = raw['gradient'] as Map?;
+    final bg = Paint();
+    final stops = (gradient?['colors'] as List?)
+        ?.map((c) => parseHex(c as String?))
+        .toList(growable: false);
+    if (backgroundOverride != null) {
+      bg.color = backgroundOverride!;
+    } else if (stops != null && stops.length > 1) {
+      // Angle in degrees, clockwise from "top to bottom".
+      final angle = ((gradient?['angle'] as num?)?.toDouble() ?? 0) * pi / 180;
+      final dx = sin(angle) * 0.5;
+      final dy = cos(angle) * 0.5;
+      bg.shader = ui.Gradient.linear(
+        Offset(size.width * (0.5 - dx), size.height * (0.5 - dy)),
+        Offset(size.width * (0.5 + dx), size.height * (0.5 + dy)),
+        stops,
+      );
+    } else {
+      bg.color = stops?.first ?? skin.background;
+    }
+    canvas.drawRect(contentBox, bg);
 
     final pattern = raw['pattern'] as Map?;
     if (pattern != null) {

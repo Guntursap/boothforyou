@@ -107,6 +107,16 @@ class SlotStyle {
   /// Plain skin: rounded plus bars with a darker core.
   final bool plain;
 
+  /// Soft drop shadow behind the window, in px (0 = none). Only the
+  /// legacy skins that author `window.shadow` ask for it.
+  final double shadow;
+
+  /// Outer rim of the themed window band, in px, and its colour. 57 of the
+  /// 77 themed skins author `rimWidth` with a `rimColor` that differs from
+  /// the frame colour; the rim sits outside the frame colour.
+  final double rimWidth;
+  final Color rimColor;
+
   const SlotStyle({
     required this.radius,
     required this.border,
@@ -120,6 +130,9 @@ class SlotStyle {
     required this.showEmptyBorder,
     required this.themed,
     required this.plain,
+    this.shadow = 0,
+    this.rimWidth = 0,
+    this.rimColor = slotFrameCream,
   });
 
   factory SlotStyle.resolve({
@@ -157,6 +170,9 @@ class SlotStyle {
     var plusColor = light ? const Color(0xFFBDBDBD) : slotFrameCream;
     var plusBar = kThemedPlusBar;
     var showWindowBorder = false;
+    var shadow = 0.0;
+    var rimWidth = 0.0;
+    var rimColor = slotFrameCream;
     // Fractions of the design; multiplied by the slot's own short side
     // where the band is drawn.
     final winW = (win?['width'] as num?)?.toDouble() ?? 0;
@@ -185,6 +201,13 @@ class SlotStyle {
       frameBand = frameWidth;
       fillColor = const Color(0x00000000);
       plusColor = const Color(0xFFFFFFFF);
+      // `rimWidth` is the outer part of that band and paints in `rimColor`;
+      // the frame colour only covers the part `window.width` asks for.
+      if (rimW > 0 && winW + rimW > 0) {
+        rimWidth = frameWidth * (rimW / (winW + rimW));
+        rimColor = parseHex(win?['rimColor'] as String?, slotFrameCream)
+            .withValues(alpha: 1.0);
+      }
     }
     double? plusSizePx;
     if (plain) {
@@ -211,6 +234,11 @@ class SlotStyle {
         // `showEmptyBorder` asks for it.
         showWindowBorder = true;
       }
+      // `window.shadow` (notebook, cream_paper) is a soft shadow behind
+      // the window, sized like every other skins.json length: a fraction
+      // of the canvas short side.
+      final shadowFrac = (win['shadow'] as num?)?.toDouble() ?? 0;
+      if (shadowFrac > 0) shadow = shadowFrac * canvasShort * scale;
     }
     if (chrome != null) {
       // Skin chrome: opaque fill (pattern must not show through), full
@@ -245,6 +273,9 @@ class SlotStyle {
           !plain && (showWindowBorder || !(light && !selected && !themed)),
       themed: themed,
       plain: plain,
+      shadow: shadow,
+      rimWidth: rimWidth,
+      rimColor: rimColor,
     );
   }
 }
