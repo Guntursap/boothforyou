@@ -3,8 +3,9 @@
 Capture ulang, tanpa menebak. Semua screenshot 480×1080 di WayDroid.
 
 - `ref_thanksgiving/` — dari app asli `com.anggastudio.jembooth`.
-- `audit_thanksgiving/` — dari app ini `com.boothforyou.app`.
-- `compare_<kategori>_<n>.png` — lembar sanding (kiri asli, kanan app ini).
+- Capture app ini (`audit_thanksgiving/`) dan lembar sanding
+  (`compare_<kategori>_<n>.png`) dihapus dari repo; hasilnya bisa dibuat
+  ulang lewat `tools/parity_audit.py`.
 
 Identitas app tiap file diverifikasi otomatis lewat bentuk tombol Back
 (asli = chevron, app ini = panah di lingkaran `#1F1F1F`) dan skin
