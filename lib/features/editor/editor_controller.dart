@@ -25,6 +25,7 @@ class EditorController extends ChangeNotifier {
          (_) => const PhotoAdjust(),
        ),
        _mirrored = List<bool>.filled(template.slots.length, false),
+       _crops = List<SlotCrop>.filled(template.slots.length, const SlotCrop()),
        _skin = initialSkin ?? pickDefaultSkin(template, catalogue.skins);
 
   static const String defaultFilterId = 'none';
@@ -36,6 +37,7 @@ class EditorController extends ChangeNotifier {
   List<String> _filters;
   List<PhotoAdjust> _adjusts;
   List<bool> _mirrored;
+  List<SlotCrop> _crops;
   SkinDef _skin;
   final TextEditingController caption = TextEditingController();
   final List<List<File?>> _history = [];
@@ -71,9 +73,9 @@ class EditorController extends ChangeNotifier {
   ];
 
   /// Effective caption: hidden, template date, or custom text.
-  String captionText(DateTime now) {
+  String captionText(DateTime now, {String locale = 'en'}) {
     if (!_showCaption) return '';
-    if (_useDate) return _layout.caption?.resolve(now) ?? '';
+    if (_useDate) return _layout.caption?.resolve(now, locale: locale) ?? '';
     return caption.text;
   }
 
@@ -124,13 +126,22 @@ class EditorController extends ChangeNotifier {
     snapshot();
     for (var k = 0; k < slots.length && k < files.length; k++) {
       _photos[slots[k]] = files[k];
+      // New photo → its own automatic framing, not the old one's.
+      _crops[slots[k]] = const SlotCrop();
     }
+    notifyListeners();
+  }
+
+  /// Reopening a project: put its saved files back into their slots.
+  void restorePhotos(List<File?> photos) {
+    _photos = _resized<File?>(photos, _layout.slots.length, null);
     notifyListeners();
   }
 
   void removeAt(int i) {
     snapshot();
     _photos[i] = null;
+    _crops[i] = const SlotCrop();
     _selected = null;
     notifyListeners();
   }
@@ -146,6 +157,33 @@ class EditorController extends ChangeNotifier {
       (f) => f.id == id,
       orElse: () => catalogue.filters.first,
     );
+  }
+
+  SlotCrop slotCrop(int i) =>
+      (i >= 0 && i < _crops.length) ? _crops[i] : const SlotCrop();
+
+  List<SlotCrop> get slotCrops => List<SlotCrop>.unmodifiable(_crops);
+
+  /// Committed pan/zoom from a canvas gesture (persisted by the page).
+  void setCrop(int i, SlotCrop crop) {
+    if (i < 0 || i >= _crops.length) return;
+    if (_crops[i].key == crop.key) return;
+    _crops[i] = crop;
+    notifyListeners();
+  }
+
+  /// Framing back to the automatic cover crop.
+  void resetCrop(int i) {
+    if (i < 0 || i >= _crops.length) return;
+    _crops[i] = const SlotCrop();
+    notifyListeners();
+  }
+
+  /// Reopening a project: saved framing back into its slots.
+  void restoreCrops(List<SlotCrop> crops) {
+    _crops = _resized<SlotCrop>(
+        crops, _layout.slots.length, const SlotCrop());
+    notifyListeners();
   }
 
   PhotoAdjust slotAdjust(int i) =>

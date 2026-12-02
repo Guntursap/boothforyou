@@ -33,7 +33,7 @@ void main() {
         uppercase: true,
         align: 'center',
         useAccent: false);
-    expect(c.resolve(DateTime(2026, 11, 2)), '02 NOV 2026');
+    expect(c.resolve(DateTime(2026, 11, 2)), '2 NOV 2026');
   });
   test('legacy project rows migrate: photoCount 0, updatedAt=createdAt',
       () {

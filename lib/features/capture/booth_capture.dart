@@ -11,6 +11,6 @@ class BoothPhotoCapture implements PhotoCapture {
   final Future<List<File>?> Function(int frames) openBooth;
 
   @override
-  Future<List<File>> capture({required int slots, double? aspect}) async =>
+  Future<List<File>> capture({required int slots}) async =>
       await openBooth(slots) ?? [];
 }

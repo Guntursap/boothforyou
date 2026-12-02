@@ -10,6 +10,27 @@ Identitas app tiap file diverifikasi otomatis lewat bentuk tombol Back
 (asli = chevron, app ini = panah di lingkaran `#1F1F1F`) dan skin
 diverifikasi lewat tutupan maroon. Hasil: 0 file salah app, 0 file tanpa skin.
 
+**Koreksi (ronda parity collage):** identitas *layout* dicek dari judul
+yang dicetak app. Ternyata nama file untuk kelompok collage bergeser satu
+posisi dan dua capture ganda:
+
+- `collage_pile_3.png` dan `collage_venn_3.png` sama-sama "Scatter Four";
+- `collage_scatter_4.png` = Centrepiece, `collage_steps_4.png` = Circle
+  Mix, `collage_center_5.png` = Scatter Five, `collage_circle_mix_5.png`
+  = Venn, `collage_scatter_5.png` = Scrapbook, `grid_scrapbook_3.png` =
+  Pile;
+- `sgle_postcard_1.png` = Gallery Mat (duplikat `sgle_gallerymat_1.png`).
+
+File sudah dipindah ke nama layout yang benar. Dua file duplikat itu
+dibuang. `collage_steps_4` (Steps) dan `single_postcard_1` (Postcard)
+di-capture ulang dari app asli (judul dicek di header editor: "Steps" dan
+"Postcard"). Kategori lain cocok semua dengan judulnya.
+
+**Ronda capture terakhir:** `bubble_four.png` = Bubble Four dan
+`twin_six.png` = Twin Six ternyata sudah ada, hanya belum dipetakan ke
+template (`strip_round_4`, `strip_twin_6`). Pemetaan itu sekarang ada di
+`REF_ALIAS`. Total: **100 layout punya capture** yang bisa dipakai.
+
 ## Cakupan: 100/100 layout, dua sisi
 
 | Kategori | Layout | Ref | App ini |
