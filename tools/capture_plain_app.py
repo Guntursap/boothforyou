@@ -78,7 +78,7 @@ def preview(cmd, serial):
     env.update(
         {
             "PREVIEW_DEVICE": serial,
-            "PREVIEW_SKIN": "plain",
+            "PREVIEW_SKIN": os.environ.get("PREVIEW_SKIN") or "plain",
             "PREVIEW_LOCALE": "id",
             "PREVIEW_ALL": "1",
         }
