@@ -26,7 +26,7 @@ SEEDED_EDGE = {"grid_frame_8", "grid_nine_9", "grid_sixteen_16",
                "landscape_hero_3", "strip_hero_4",
                "strip_round_4", "strip_twin_6"}
 
-# ref_thanksgiving filename -> layout id (from check_coverage.py)
+# ref_thanksgiving filename -> layout id
 REF_ALIAS = {
     "duo": "strip_duo_2", "bubble_duo": "strip_duo_round_2",
     "bubble_four": "strip_round_4",
