@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -24,6 +25,11 @@ class Shot {
   String at(int x, int y) {
     final i = _i(x, y);
     return '#${hex(rgba[i])}${hex(rgba[i + 1])}${hex(rgba[i + 2])}';
+  }
+
+  List<int> rgb(int x, int y) {
+    final i = _i(x, y);
+    return [rgba[i], rgba[i + 1], rgba[i + 2]];
   }
 
   int lum(int x, int y) {
@@ -59,7 +65,8 @@ void main() {
     };
   });
 
-  Future<Shot> render(WidgetTester tester, String layoutId, String skinId) async {
+  Future<Shot> render(WidgetTester tester, String layoutId, String skinId,
+      {double displayWidth = 300}) async {
     final layout = layouts[layoutId]!;
     await tester.pumpWidget(MaterialApp(
       home: Center(
@@ -73,7 +80,7 @@ void main() {
             catalogBase: '',
             captionText: '2 DES 2026',
             filters: const [],
-            displayWidth: 300,
+            displayWidth: displayWidth,
           ),
         ),
       ),
@@ -132,7 +139,10 @@ void main() {
   testWidgets('window.rimColor paints the outer band, frame colour the inner',
       (tester) async {
     final layout = layouts['strip_duo_2']!;
-    final shot = await render(tester, 'strip_duo_2', 'ghost_squad');
+    // 600 px wide: the band is 13 design there, so the 3.7 px rim has an
+    // opaque pixel to read (a 300 px render antialiases every rim pixel).
+    final shot =
+        await render(tester, 'strip_duo_2', 'ghost_squad', displayWidth: 600);
     final w = skins['ghost_squad']!.raw['window'] as Map;
     final rim = (w['rimColor'] as String).toUpperCase();
     final frame = (w['colors'] as List).first as String;
@@ -149,5 +159,44 @@ void main() {
         reason: 'outer rim uses rimColor');
     expect(seen.map((c) => c.toUpperCase()), contains(frame.toUpperCase()),
         reason: 'frame colour still paints inside the rim');
+  });
+
+  testWidgets('multi-stop window colours grade across the band',
+      (tester) async {
+    final layout = layouts['strip_duo_2']!;
+    final win = skins['trick_or_treat']!.raw['window'] as Map;
+    final stops = win['colors'] as List;
+    expect(stops.length, greaterThan(1), reason: 'skin authors 3 stops');
+    final shot = await render(tester, 'strip_duo_2', 'trick_or_treat',
+        displayWidth: 600);
+    final k = shot.w / layout.canvasW;
+    final s = layout.themeSlots![0];
+    final y = ((s.y + s.h / 2) * k).round();
+    final band = ((win['width'] as num) + (win['rimWidth'] as num)).toDouble() *
+            math.min(s.w, s.h) +
+        1.0;
+
+    int ch(String hex, int i) =>
+        int.parse(hex.substring(1 + i * 2, 3 + i * 2), radix: 16);
+    final first = stops.first as String;
+    final g0 = ch(first, 1), b0 = ch(first, 2);
+    final x0 = (s.x * k).round();
+    final span = (band * k).ceil() + 4;
+
+    // Blending the first stop with the white rim stays on one line in RGB:
+    // green fixes the blend ratio, so the blue is `b0 + (255 - b0) * t`. The
+    // middle stop (#FFD666) sits well below that line, and a band painted in
+    // `colors.first` alone can never produce such a pixel.
+    var graded = 0;
+    for (var x = x0; x <= x0 + span && x < shot.w; x++) {
+      final c = shot.rgb(x, y);
+      if (c[0] < 240) continue;
+      final t = ((c[1] - g0) / (255 - g0)).clamp(0.0, 1.0);
+      final blend = b0 + (255 - b0) * t;
+      if (c[1] > g0 + 20 && c[2] < blend - 40) graded++;
+    }
+    expect(graded, greaterThan(0),
+        reason: 'the band thickness carries the middle stop, not just '
+            'colors.first');
   });
 }

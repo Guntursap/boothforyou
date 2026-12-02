@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
 import 'package:boothforyou/core/catalogue/models.dart';
@@ -70,8 +72,39 @@ void main() {
   });
 
   test('themed skins keep their measured band', () {
-    final style = styleOf('happy_thanksgiving');
-    expect(style.themed, isTrue);
-    expect(style.frameBand, greaterThan(0));
+    // The band is `(window.width + window.rimWidth) * slot short side + 1`
+    // design, no gain. A 1.25 gain drew 7.02 on strip_classic_3 where the
+    // original measures 5.77 (1280 px capture, merry_christmas).
+    double shortSide(String id) {
+      final g = SlotGeometryResolver(layout: layout, skin: skins[id]!)
+          .resolve(0, layout.slots[0]);
+      return math.min(g.w, g.h);
+    }
+
+    final thanksgiving = styleOf('happy_thanksgiving');
+    expect(thanksgiving.themed, isTrue);
+    final win0 = skins['happy_thanksgiving']!.raw['window'] as Map;
+    expect((win0['rimWidth'] as num).toDouble(), 0);
+    expect(
+      thanksgiving.frameBand,
+      closeTo((win0['width'] as num).toDouble() * shortSide('happy_thanksgiving') + 1.0,
+          0.01),
+      reason: 'happy_thanksgiving has no rim: window.width * slot short + 1',
+    );
+
+    // 57 of the 77 themed skins author a rim, which is part of the band.
+    final halloween = styleOf('trick_or_treat');
+    final win1 = skins['trick_or_treat']!.raw['window'] as Map;
+    final terms =
+        (win1['width'] as num).toDouble() + (win1['rimWidth'] as num).toDouble();
+    expect(terms, greaterThan(0));
+    expect(
+      halloween.frameBand,
+      closeTo(terms * shortSide('trick_or_treat') + 1.0, 0.01),
+      reason: 'rim skins: (window.width + rimWidth) * slot short + 1',
+    );
+    expect(halloween.rimWidth,
+        closeTo(halloween.frameBand * (win1['rimWidth'] as num) / terms, 0.01),
+        reason: 'the rim keeps its share of the band');
   });
 }
