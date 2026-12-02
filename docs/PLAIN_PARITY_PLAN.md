@@ -203,8 +203,9 @@ Angka audit akhir (`python3 tools/plain_audit.py --csv /tmp/plain_final.csv`):
 | layout diaudit | 100 (4 tanpa ref) |
 | slot terukur | 359/359 |
 | geometri \|Δ\| ≤5 | x0 359/359, y0 359/359, x1 359/359, y1 359/359 |
-| median / p90 \|Δ\| | x0 0.84 / 1.11 · y0 0.54 / 1.29 · x1 0.84 / 1.11 · y1 0.84 / 1.11 |
+| median / p90 \|Δ\| | x0 0.79 / 1.11 · y0 0.54 / 1.15 · x1 0.84 / 1.11 · y1 0.84 / 1.11 |
 | radius ≤2 | 312/312, median 0.00 |
+| plus length \|Δ\| ≤5 | 713/718 bar lengths, median 0.44 |
 | warna fill exact | 359/359 `#F2F2F2` |
 | warna plus exact | 359/359 `#BDBDBD` |
 | caption bbox ≤5 | 56/56 (median x0 1.91, y0 1.62, x1 0.30, y1 1.69) |
@@ -220,24 +221,26 @@ baseline `ed9d67e`: 376/376 slot, median 0.0, p90 2.0; CSV byte-identik
 widget, preview, editor: 20 test lulus. Device dikembalikan ke
 `Physical size: 480x1080` / `Physical density: 180`.
 
-### Sisa batasan (bukti baru)
+### Lima collage yang slot-nya menyatu
 
-Selain `collage_pile_3`, empat collage lain tidak bisa diukur per-slot:
-slot-slotnya **saling menimpa** di capture original sehingga mask fill
-menyatu jadi satu komponen (`canvas_bbox.label`: 1–2 komponen untuk 2–5
-slot). Span lewat satu slot ikut menembus tetangganya. Audit memisahkannya
-sebagai `MEASUREMENT-LIMITED` (bukan lolos senyap) dan mencatat `max|d|`:
+Lima layout ini tidak bisa diukur per-slot dengan span: slot-slotnya
+**saling menimpa** di capture original sehingga mask fill menyatu jadi
+satu komponen (`canvas_bbox.label`: 1–2 komponen untuk 2–5 slot). Span
+lewat satu slot ikut menembus tetangganya. Verdict-nya sekarang memakai
+**slot-mask IoU** (union seluruh slot, mask `130..248`), bukan span:
 
-| layout | alasan |
-|---|---|
-| `collage_pile_3` | hanya 2 dari 3 tanda plus terlihat |
-| `collage_overlap_2` | 2 kartu besar saling menimpa, 1 komponen |
-| `collage_scatter_4` | 4 kartu jadi 2 komponen (pasangan atas/bawah menyatu) |
-| `collage_scatter_5` | 5 kartu jadi 1 komponen |
-| `collage_venn_3` | 3 lingkaran venn menyatu jadi 1 komponen |
+| layout | alasan | IoU |
+|---|---|---|
+| `collage_overlap_2` | 2 kartu besar saling menimpa, 1 komponen | 0.9849 |
+| `collage_pile_3` | hanya 2 dari 3 tanda plus terlihat | 0.9916 |
+| `collage_scatter_4` | 4 kartu jadi 2 komponen (pasangan atas/bawah) | 0.9827 |
+| `collage_scatter_5` | 5 kartu jadi 1 komponen | 0.9849 |
+| `collage_venn_3` | 3 lingkaran venn menyatu jadi 1 komponen | 0.9902 |
 
-`collage_steps_4`, `collage_center_5`, dan `collage_wall_6` lolos ≤5 setelah
-rect-nya diukur ulang dari span original.
+Kelima rect-nya di-fit ulang terhadap mask original (coordinate descent,
+rotasi tetap); sebelumnya IoU 0.90–0.97, sekarang 0.983–0.992 (ambang
+0.97). `collage_steps_4`, `collage_center_5`, dan `collage_wall_6` lolos
+span ≤5.
 
 ### Catatan implementasi
 
@@ -252,6 +255,10 @@ rect-nya diukur ulang dari span original.
 - Caption: `CaptionDef.resolve(now, locale:)` memakai tabel bulan 15 locale,
   hari tanpa nol (`1 DES 2026`), dan `CaptionPill` memusatkan teks di rect
   caption (sisi kiri/kanan mengikuti `align`).
+- Plus plain: dua bar 189-grey berujung bulat, panjang `0.26 × short side`
+  (terukur 0.258–0.261), tebal `0.09 × panjang`, plus kotak inti
+  `#939393` di persilangan (`kPlainPlusFactor`, `kPlainPlusBar`,
+  `kPlainPlusCore`). Sebelumnya panjangnya separuh dan berujung kotak.
 
 ### Commit
 
@@ -259,4 +266,5 @@ rect-nya diukur ulang dari span original.
 |---|---|
 | `2f7ee89` | harness preview (`PREVIEW_LOCALE`/`PREVIEW_ALL`), `capture_plain_app.py`, `plain_audit.py`, caption per locale + centering, radius plain |
 | `30800a0` | data plain: rect tilt dari span, collage `steps`/`center`, radius slot bulat |
+| `6be37ab` | plus plain (panjang/tebal/ujung bulat/inti) + refit lima collage + audit plus & IoU |
 | (doc ini) | status, angka audit akhir, batasan, daftar commit |
