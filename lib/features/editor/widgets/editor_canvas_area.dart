@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/image/photo_source.dart';
+import '../../../core/render/photo_adjust.dart';
 import '../../../widgets/template_canvas.dart';
 import '../editor_controller.dart';
 
@@ -12,6 +13,9 @@ import '../editor_controller.dart';
 class EditorCanvasArea extends StatelessWidget {
   final EditorController controller;
   final GlobalKey boundaryKey;
+
+  /// Committed slot framing, from the controller (project restore + Reset).
+  final void Function(int slot, SlotCrop crop)? onCropChanged;
   final bool exporting;
   final String catalogBase;
 
@@ -19,6 +23,7 @@ class EditorCanvasArea extends StatelessWidget {
     super.key,
     required this.controller,
     required this.boundaryKey,
+    this.onCropChanged,
     required this.exporting,
     required this.catalogBase,
   });
@@ -66,6 +71,11 @@ class EditorCanvasArea extends StatelessWidget {
                     for (var i = 0; i < preview.slots.length; i++)
                       controller.slotMirrored(i),
                   ],
+                  initialCrops: [
+                    for (var i = 0; i < preview.slots.length; i++)
+                      controller.slotCrop(i),
+                  ],
+                  onCropChanged: onCropChanged,
                   photos: [
                     for (final f in controller.photos)
                       f == null ? null : PhotoSource.file(f),

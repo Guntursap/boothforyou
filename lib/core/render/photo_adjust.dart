@@ -65,6 +65,14 @@ class SlotCrop {
 
   String get key =>
       '${scale.toStringAsFixed(2)}|${dx.toStringAsFixed(2)}|${dy.toStringAsFixed(2)}';
+
+  /// `key` round-trips through the project file (see [decode]).
+  static SlotCrop decode(String raw) {
+    final p = raw.split('|');
+    if (p.length != 3) return const SlotCrop();
+    double v(int i) => double.tryParse(p[i]) ?? 0;
+    return SlotCrop(scale: v(0), dx: v(1), dy: v(2));
+  }
 }
 
 /// Picks the default skin for a template, mirroring `theme_fit.dart`:

@@ -18,6 +18,14 @@ class TemplateCanvas extends StatefulWidget {
   final List<FilterDef> filters;
   final List<PhotoAdjust> adjusts;
   final List<bool> mirrored;
+
+  /// Saved framing per slot (project restore). Applied on build and again
+  /// whenever the list changes, so a restore that lands after the first
+  /// frame still reaches the slot.
+  final List<SlotCrop> initialCrops;
+
+  /// Committed pan/zoom of one slot (gesture end). The owner persists it.
+  final void Function(int slot, SlotCrop crop)? onCropChanged;
   final List<PhotoSource?> photos;
   final String captionText;
   final int? selectedSlot;
@@ -44,6 +52,8 @@ class TemplateCanvas extends StatefulWidget {
     required this.filters,
     this.adjusts = const [],
     this.mirrored = const [],
+    this.initialCrops = const [],
+    this.onCropChanged,
     required this.photos,
     required this.captionText,
     this.selectedSlot,
@@ -56,11 +66,35 @@ class TemplateCanvas extends StatefulWidget {
   });
 
   @override
-  State<TemplateCanvas> createState() => _TemplateCanvasState();
+  State<TemplateCanvas> createState() => TemplateCanvasState();
 }
 
-class _TemplateCanvasState extends State<TemplateCanvas> {
+class TemplateCanvasState extends State<TemplateCanvas> {
   final SlotGestureStore _store = SlotGestureStore();
+
+  @override
+  void initState() {
+    super.initState();
+    _applyCrops();
+  }
+
+  @override
+  void didUpdateWidget(TemplateCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _applyCrops();
+  }
+
+  /// Mirrors [TemplateCanvas.initialCrops] into the store. The owner is the
+  /// source of truth (it also resets a slot when its photo is swapped), so
+  /// a restore landing after the first frame still reaches the slot.
+  void _applyCrops() {
+    for (var i = 0; i < widget.photos.length; i++) {
+      final wanted = i < widget.initialCrops.length
+          ? widget.initialCrops[i]
+          : const SlotCrop();
+      if (_store.cropOf(i).key != wanted.key) _store.set(i, wanted);
+    }
+  }
 
   void _onScaleStart(int slot) {
     _store.start(slot);
@@ -72,6 +106,7 @@ class _TemplateCanvasState extends State<TemplateCanvas> {
 
   void _onScaleEnd(int slot, double slotW, double slotH) {
     setState(() => _store.end(slot, slotW, slotH));
+    widget.onCropChanged?.call(slot, _store.cropOf(slot));
   }
 
   @override

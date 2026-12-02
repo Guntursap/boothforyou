@@ -40,6 +40,38 @@ Catalogue _catalogue() {
 }
 
 void main() {
+  test('crops survive set/restore and reset on photo change', () {
+    final cat = _catalogue();
+    final c = EditorController(catalogue: cat, template: cat.templates.first);
+    addTearDown(c.dispose);
+    c.restoreCrops([const SlotCrop(scale: 1.5), const SlotCrop()]);
+    expect(c.slotCrop(0).scale, 1.5);
+    c.setCrop(1, const SlotCrop(dx: -0.3));
+    expect(c.slotCrop(1).dx, -0.3);
+    c.resetCrop(1);
+    expect(c.slotCrop(1).key, const SlotCrop().key);
+    // A different photo starts from its own framing.
+    c.fill([0], [File('new.png')]);
+    expect(c.slotCrop(0).key, const SlotCrop().key);
+    c.setCrop(0, const SlotCrop(scale: 3));
+    c.removeAt(0);
+    expect(c.slotCrop(0).key, const SlotCrop().key);
+  });
+
+  test('restorePhotos puts saved files back in their slots', () {
+    final c = EditorController(
+        catalogue: _catalogue(), template: _catalogue().templates.first);
+    addTearDown(c.dispose);
+    c.restorePhotos([File('slot0.png'), null]);
+    expect(c.photos[0]?.path, 'slot0.png');
+    expect(c.photos[1], isNull);
+    expect(c.filledCount, 1);
+    // Names from a longer/shorter layout are clamped to the slot count.
+    c.restorePhotos([File('a'), File('b'), File('c')]);
+    expect(c.photos, hasLength(2));
+    expect(c.filledCount, 2);
+  });
+
   test('init mirrors template slots, restores nothing', () {
     final c = EditorController(
         catalogue: _catalogue(),

@@ -4,6 +4,9 @@ import '../../../l10n/strings.dart';
 import '../editor_controller.dart';
 
 /// Bottom tool rail: Foto/Layout/Bingkai/Filter/Atur/Teks.
+///
+/// Tinggi rail mengikuti isinya (label boleh terbungkus pada locale
+/// panjang); host menaruhnya di `Column(mainAxisSize: min)`.
 class ToolRail extends StatelessWidget {
   final EditorTool tool;
   final void Function(EditorTool) onPick;
@@ -36,27 +39,29 @@ class ToolRail extends StatelessWidget {
             Expanded(
               child: InkWell(
                 onTap: () => onPick(t),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      icon,
-                      size: 28,
-                      color: t == tool
-                          ? const Color(0xFFF2994A)
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 11,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 28,
                         color: t == tool
                             ? const Color(0xFFF2994A)
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 7),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: t == tool
+                              ? const Color(0xFFF2994A)
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

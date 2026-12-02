@@ -27,6 +27,18 @@ class SlotGestureStore {
 
   LiveSlotGesture? liveOf(int i) => _live[i];
 
+  /// Overrides a slot's committed crop (project restore, reset).
+  void set(int i, SlotCrop crop) {
+    _crops[i] = crop;
+    _live.remove(i);
+  }
+
+  /// Drops a slot's committed crop and any in-flight gesture.
+  void clear(int i) {
+    _crops.remove(i);
+    _live.remove(i);
+  }
+
   void start(int i) {
     _live[i] = LiveSlotGesture(cropOf(i));
   }

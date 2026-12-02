@@ -58,12 +58,14 @@ class PhotoImageCache {
     }
     dx = (sw - cw) / 2;
     dy = (sh - ch) / 2;
-    // Gesture: zoom into the cover window, then pan (clamped).
+    // Gesture: zoom into the cover window, then pan (clamped). dx/dy are
+    // drags as a fraction of the slot, so 1 slot width of travel moves the
+    // window by its own width; the drag distance matches one-to-one.
     final sc = crop.scale.clamp(1.0, 4.0);
     cw /= sc;
     ch /= sc;
-    dx += crop.dx * (sw - cw) / 2;
-    dy += crop.dy * (sh - ch) / 2;
+    dx = dx - crop.dx * cw;
+    dy = dy - crop.dy * ch;
     dx = dx.clamp(0.0, sw - cw);
     dy = dy.clamp(0.0, sh - ch);
     final rec = ui.PictureRecorder();

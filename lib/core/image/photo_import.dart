@@ -3,19 +3,16 @@ import 'dart:io';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Gallery side of the photo flow: pick up to [max], then crop each to
-/// [aspect] (slot aspect) via UCrop. Cancelling a crop keeps the original.
+/// Gallery side of the photo flow: pick up to [max] and return the files
+/// untouched. The slot shows them cover + pan/zoom, so nothing is cropped
+/// out of the original.
 ///
 /// Lives in core (not `features/capture`) because it is a pure function
 /// with no UI of its own — any feature may import it.
-Future<List<File>> importFromGallery(int max, {double? aspect}) async {
+Future<List<File>> importFromGallery(int max) async {
   if (max <= 0) return [];
   final files = await ImagePicker().pickMultiImage();
-  final out = <File>[];
-  for (final f in files.take(max)) {
-    out.add(await cropToAspect(File(f.path), aspect));
-  }
-  return out;
+  return files.take(max).map((f) => File(f.path)).toList();
 }
 
 /// Re-crop an existing file (Potong action). Cancelling keeps [file].
