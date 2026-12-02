@@ -11,8 +11,9 @@ import 'event_promo.dart';
 import 'widgets/empty_illustration.dart';
 import 'widgets/project_grid.dart';
 
-/// Project home: title + settings shortcut, active event card, project
-/// list (or the empty state), "Proyek baru" entry points.
+/// Project home: title + settings shortcut, project list (or the empty
+/// state), "Proyek baru" entry points. The FAB only shows with projects;
+/// the empty state carries its own "Proyek baru" button.
 /// Shows the active-event promo sheet once per event (like the original).
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -38,12 +39,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       });
     }
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/new'),
-        backgroundColor: const Color(0xFFF0A35E),
-        foregroundColor: Colors.black87,
-        label: Text(tr(context, 'newProject')),
-      ),
+      floatingActionButton: projects.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push('/new'),
+              backgroundColor: const Color(0xFFF0A35E),
+              foregroundColor: Colors.black87,
+              label: Text(tr(context, 'newProject')),
+            ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppTokens.pad),
@@ -68,10 +71,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ],
               ),
-              if (event != null) ...[
-                const SizedBox(height: 12),
-                EventPromoCard(event: event),
-              ],
               Expanded(
                 child: projects.isEmpty || catalogue == null
                     ? EmptyState(
