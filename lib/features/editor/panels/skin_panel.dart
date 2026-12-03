@@ -22,7 +22,6 @@ class SkinPanel extends StatelessWidget {
   final void Function(SkinDef) onPickSkin;
   final void Function(Color) onPickBackground;
   final void Function(Color) onPickCaptionColor;
-  final String catalogBase;
 
   const SkinPanel({
     super.key,
@@ -38,7 +37,6 @@ class SkinPanel extends StatelessWidget {
     required this.onPickSkin,
     required this.onPickBackground,
     required this.onPickCaptionColor,
-    this.catalogBase = '',
   });
 
   /// Pill background of the active skin (`plate.color`); legacy skins ship
@@ -63,7 +61,6 @@ class SkinPanel extends StatelessWidget {
           activeSkinId: activeSkinId,
           layout: layout,
           onPickSkin: onPickSkin,
-          catalogBase: catalogBase,
         ),
         ColorSectionRow(
           title: tr(context, 'bgTitle'),

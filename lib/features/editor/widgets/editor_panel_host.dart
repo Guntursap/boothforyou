@@ -21,7 +21,6 @@ import '../panels/tool_rail.dart';
 class EditorPanelHost extends StatefulWidget {
   final EditorController controller;
   final Catalogue catalogue;
-  final String catalogBase;
   final void Function(List<int> slots) onGallery;
   final void Function(List<int> slots) onBooth;
   final void Function(int slot) onReplace;
@@ -37,7 +36,6 @@ class EditorPanelHost extends StatefulWidget {
     super.key,
     required this.controller,
     required this.catalogue,
-    required this.catalogBase,
     required this.onGallery,
     required this.onBooth,
     required this.onReplace,
@@ -130,7 +128,6 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         onPickSkin: widget.onPickSkin,
         onPickBackground: c.toggleBackground,
         onPickCaptionColor: c.toggleCaptionColor,
-        catalogBase: widget.catalogBase,
       ),
       EditorTool.filter => FilterPanel(
         filters: widget.catalogue.filters,

@@ -10,7 +10,6 @@ class PickerPreview extends StatelessWidget {
   final SkinDef skin;
   final bool dressed;
   final FilterDef filter;
-  final String catalogBase;
   final double width;
 
   const PickerPreview({
@@ -19,7 +18,6 @@ class PickerPreview extends StatelessWidget {
     required this.skin,
     required this.dressed,
     required this.filter,
-    required this.catalogBase,
     required this.width,
   });
 
@@ -42,7 +40,6 @@ class PickerPreview extends StatelessWidget {
                       ) ??
                       '',
                   displayWidth: width,
-                  catalogBase: catalogBase,
                 ),
               ),
             ),

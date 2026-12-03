@@ -7,13 +7,11 @@ import '../../core/image/image_loader.dart';
 
 /// Template divider/overlay layers, mirroring the layer pass of
 /// `template_renderer.dart`. `fill` draws immediately; `asset` layers
-/// resolve via [loader] (default: bundled, lalu remote [catalogBase]
-/// dengan cache disk — lihat `AssetImageLoader`). Painted in ascending `z`.
+/// resolve via [loader] (default: bundled). Painted in ascending `z`.
 class TemplateLayers extends StatefulWidget {
   final LayoutTemplate layout;
   final double sx;
   final double sy;
-  final String catalogBase;
   final AssetImageLoader? loader;
 
   const TemplateLayers({
@@ -21,7 +19,6 @@ class TemplateLayers extends StatefulWidget {
     required this.layout,
     required this.sx,
     required this.sy,
-    this.catalogBase = '',
     this.loader,
   });
 
@@ -30,7 +27,6 @@ class TemplateLayers extends StatefulWidget {
 }
 
 class _TemplateLayersState extends State<TemplateLayers> {
-  static final Map<String, CatalogueImageLoader> _defaults = {};
   Map<String, ui.Image> _imgs = {};
 
   @override
@@ -42,17 +38,13 @@ class _TemplateLayersState extends State<TemplateLayers> {
   @override
   void didUpdateWidget(TemplateLayers old) {
     super.didUpdateWidget(old);
-    if (old.layout != widget.layout ||
-        old.catalogBase != widget.catalogBase ||
-        old.loader != widget.loader) {
+    if (old.layout != widget.layout || old.loader != widget.loader) {
       _load();
     }
   }
 
   Future<void> _load() async {
-    final loader = widget.loader ??
-        _defaults.putIfAbsent(widget.catalogBase,
-            () => CatalogueImageLoader(catalogBase: widget.catalogBase));
+    final loader = widget.loader ?? const BundledImageLoader();
     final paths = {
       for (final m in widget.layout.layers)
         if (m['type'] == 'asset' && (m['asset'] is String))

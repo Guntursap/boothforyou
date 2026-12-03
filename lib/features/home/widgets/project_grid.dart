@@ -48,7 +48,6 @@ class ProjectGrid extends ConsumerWidget {
                   template: t,
                   skin: skinOf(catalogue, p.skinId),
                   filter: catalogue.filters.first,
-                  catalogBase: catalogBaseOf(env.catalogUrl),
                 ),
           onOpen: t == null
               ? null

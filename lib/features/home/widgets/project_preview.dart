@@ -9,14 +9,12 @@ class ProjectPreview extends StatelessWidget {
   final LayoutTemplate template;
   final SkinDef skin;
   final FilterDef filter;
-  final String catalogBase;
 
   const ProjectPreview({
     super.key,
     required this.template,
     required this.skin,
     required this.filter,
-    required this.catalogBase,
   });
 
   @override
@@ -34,7 +32,6 @@ class ProjectPreview extends StatelessWidget {
             ) ??
             '',
         displayWidth: template.canvasW,
-        catalogBase: catalogBase,
       ),
     );
   }

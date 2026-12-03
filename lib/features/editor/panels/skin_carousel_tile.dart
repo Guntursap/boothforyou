@@ -10,7 +10,6 @@ class SkinCarouselTile extends StatelessWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
   final bool active;
-  final String catalogBase;
   final VoidCallback onTap;
 
   /// Ring tile aktif, terukur di panel original.
@@ -26,7 +25,6 @@ class SkinCarouselTile extends StatelessWidget {
     required this.skin,
     required this.active,
     required this.onTap,
-    this.catalogBase = '',
   });
 
   @override
@@ -56,7 +54,6 @@ class SkinCarouselTile extends StatelessWidget {
                       child: SkinThumbMini(
                         layout: layout,
                         skin: skin,
-                        catalogBase: catalogBase,
                       ),
                     ),
                   ),
