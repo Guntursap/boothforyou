@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'plus_mark.dart';
@@ -142,7 +141,6 @@ class SlotTile extends StatelessWidget {
                 // `frameColor` carries the skin's window colour on every
                 // band-painting skin; plain paints no band.
                 color: selected ? slotSelectionOrange : style.frameColor,
-                stops: selected ? null : style.frameStops,
                 rimWidth: selected ? 0 : style.rimWidth,
                 rimColor: style.rimColor,
               ),
@@ -210,11 +208,6 @@ class _SlotBandPainter extends CustomPainter {
   final double width;
   final Color color;
 
-  /// `window.colors` of a multi-stop skin; paints the frame part as rings
-  /// interpolated across the band thickness (outer stop first) instead of
-  /// [color].
-  final List<Color>? stops;
-
   /// Outer part of the band, painted in [rimColor] (`window.rimWidth`).
   final double rimWidth;
   final Color rimColor;
@@ -225,7 +218,6 @@ class _SlotBandPainter extends CustomPainter {
     required this.scale,
     required this.width,
     required this.color,
-    this.stops,
     this.rimWidth = 0,
     this.rimColor = slotFrameCream,
   });
@@ -251,15 +243,6 @@ class _SlotBandPainter extends CustomPainter {
     );
   }
 
-  /// Colour at [t] of the band thickness (0 = outer edge, 1 = inner).
-  Color _stop(double t) {
-    final list = stops!;
-    final n = list.length - 1;
-    final x = (t * n).clamp(0.0, n.toDouble());
-    final i = x.floor().clamp(0, n - 1);
-    return Color.lerp(list[i], list[i + 1], x - i)!;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     if (width <= 0) return;
@@ -267,26 +250,7 @@ class _SlotBandPainter extends CustomPainter {
     if (rim > 0) _ring(canvas, size, rim, 0, rimColor);
     final frame = width - rim;
     if (frame <= 0) return;
-    if (stops == null || stops!.length < 2) {
-      _ring(canvas, size, frame, rim, color);
-      return;
-    }
-    // `drawRRect` can only stroke one colour, and a `Gradient.linear`
-    // shader would run along one axis instead of across the band on every
-    // edge, so the frame is drawn as concentric rings: each one covers an
-    // eighth of the thickness in its interpolated colour.
-    const steps = 8;
-    final ring = frame / steps;
-    for (var i = 0; i < steps; i++) {
-      _ring(
-        canvas,
-        size,
-        // +0.5 closes the antialiased seam between rings.
-        ring + 0.5,
-        rim + ring * i,
-        _stop((i + 0.5) / steps),
-      );
-    }
+    _ring(canvas, size, frame, rim, color);
   }
 
   @override
@@ -297,8 +261,7 @@ class _SlotBandPainter extends CustomPainter {
       old.shape != shape ||
       old.scale != scale ||
       old.rimWidth != rimWidth ||
-      old.rimColor != rimColor ||
-      !listEquals(old.stops, stops);
+      old.rimColor != rimColor;
 }
 
 
