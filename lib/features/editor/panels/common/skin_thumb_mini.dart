@@ -11,7 +11,6 @@ class SkinThumbMini extends StatelessWidget {
   final SkinDef skin;
   final double w;
   final double h;
-  final String catalogBase;
 
   const SkinThumbMini({
     super.key,
@@ -19,7 +18,6 @@ class SkinThumbMini extends StatelessWidget {
     required this.skin,
     this.w = 70.0,
     this.h = 88.0,
-    this.catalogBase = '',
   });
 
   @override
@@ -41,7 +39,6 @@ class SkinThumbMini extends StatelessWidget {
             displayWidth: layout.canvasW,
             captionText: '',
             thumbnail: true,
-            catalogBase: catalogBase,
           ),
         ),
       ),

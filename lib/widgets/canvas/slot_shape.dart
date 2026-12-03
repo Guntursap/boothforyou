@@ -41,7 +41,9 @@ Path _wavy(Rect rect, double r, {required double amp, required double len}) {
 
   void edge(Offset from, Offset to, Offset normal) {
     final span = (to - from).distance;
-    final n = math.max((span / step).ceil(), 2);
+    // Cap samples: long edges of landscape strips otherwise emit hundreds
+    // of points per side for a 7-unit amplitude.
+    final n = math.min(math.max((span / step).ceil(), 2), 24);
     for (var i = 1; i <= n; i++) {
       final u = i / n;
       final p = Offset.lerp(from, to, u)!;

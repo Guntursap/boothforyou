@@ -188,7 +188,6 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
       hideChrome: false,
       selectedSlot: null,
       onSlotTap: null,
-      catalogBase: '',
       captionText: c.captionText(
         DateTime.now(),
         locale: Localizations.localeOf(context).languageCode,

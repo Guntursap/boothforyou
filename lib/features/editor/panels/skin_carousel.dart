@@ -8,7 +8,6 @@ class SkinCarousel extends StatelessWidget {
   final List<SkinDef> skins;
   final String activeSkinId;
   final LayoutTemplate layout;
-  final String catalogBase;
   final void Function(SkinDef) onPickSkin;
 
   const SkinCarousel({
@@ -17,7 +16,6 @@ class SkinCarousel extends StatelessWidget {
     required this.activeSkinId,
     required this.layout,
     required this.onPickSkin,
-    this.catalogBase = '',
   });
 
   @override
@@ -40,7 +38,6 @@ class SkinCarousel extends StatelessWidget {
               layout: layout,
               skin: s,
               active: active,
-              catalogBase: catalogBase,
               onTap: () => onPickSkin(s),
             ),
           );

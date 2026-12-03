@@ -117,10 +117,13 @@ List<DecorPlacement> placeDecorTiles(
   final pitch = base.rect.width;
   if (pitch < 1) return [base];
   final canvasW = layout.canvasW * scale;
-  // Tiles start at the canvas edge: the original's checker band begins a
-  // cell on the left edge, not half a cell in.
+  // Keep the authored phase (base.rect.left) and start one tile earlier so
+  // `[0, canvasW]` is always covered — starting at 0 crops wide art at the
+  // right edge when the authored offset is not 0.
+  final phase = ((base.rect.left % pitch) + pitch) % pitch;
+  final start = phase == 0 ? 0.0 : phase - pitch;
   final tiles = <DecorPlacement>[];
-  for (var x = 0.0; x < canvasW; x += pitch) {
+  for (var x = start; x < canvasW; x += pitch) {
     tiles.add(DecorPlacement(
       rect: Rect.fromLTWH(x, base.rect.top, pitch, base.rect.height),
       shape: base.shape,

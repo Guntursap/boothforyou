@@ -65,10 +65,8 @@ final exportSizeProvider =
 final themeModeProvider =
     NotifierProvider<Seed<String>, String>(() => Seed('dark'));
 
-/// Single-flight catalogue (bundled + remote overlay). Semua screen
-/// watch ini, bukan `loadCatalogue()` sendiri. Refresh paksa:
+/// Single-flight bundled catalogue. Semua screen watch ini, bukan
+/// `loadCatalogue()` sendiri. Refresh paksa:
 /// `ref.invalidate(catalogueProvider)`.
-final catalogueProvider = FutureProvider<Catalogue>((ref) {
-  final env = ref.watch(envProvider);
-  return loadCatalogue(catalogUrl: env.catalogUrl);
-});
+final catalogueProvider =
+    FutureProvider<Catalogue>((ref) => loadCatalogue());

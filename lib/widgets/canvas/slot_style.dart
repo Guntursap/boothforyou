@@ -230,6 +230,10 @@ class SlotStyle {
       // below the cream threshold in pixel checks.
       frameColor = frameColor.withValues(alpha: 1.0);
       frameBand = frameWidth;
+      // SkinThumbMini draws 600 design units into ~70 px, so a 3.5-unit
+      // band (thankful, film_roll, little_moments) renders under half a
+      // pixel and vanishes; 8 design ≈ 0.9 px keeps the frame readable.
+      if (thumbnail) frameBand = math.max(frameBand, 8.0);
       // Original: empty themed slot = body +7% white on the canvas
       // (`#B3202C`→`#B8303B`), +16% in the panel minis (`#B3202C`→`#BF444E`,
       // `#3B1F6E`→`#5A4385`) — `ref_colour_panel/README.md`.
