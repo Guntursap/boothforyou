@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -163,43 +162,31 @@ void main() {
         reason: 'frame colour still paints inside the rim');
   });
 
-  testWidgets('multi-stop window colours grade across the band',
-      (tester) async {
-    final layout = layouts['strip_duo_2']!;
+  testWidgets('window.colors memetakan satu warna per slot', (tester) async {
+    // Evidence app asli (`ref_themes/trick_or_treat/editor.png`): slot 0
+    // orange `#FF8A1F`, slot 1 kuning `#FFD666`, slot 2 orange lagi. Bukan
+    // gradasi tebal band.
+    final layout = layouts['strip_classic_3']!;
     final win = skins['trick_or_treat']!.raw['window'] as Map;
-    final stops = win['colors'] as List;
-    expect(stops.length, greaterThan(1), reason: 'skin authors 3 stops');
-    final shot = await render(tester, 'strip_duo_2', 'trick_or_treat',
-        displayWidth: 600);
+    final colors = [
+      for (final c in win['colors'] as List) (c as String).toUpperCase(),
+    ];
+    expect(colors, hasLength(3), reason: 'skin authors 3 slot colours');
+    // 200 px: kanvas 600x1800 jadi 600 px tinggi, masih di dalam view uji.
+    final shot = await render(tester, 'strip_classic_3', 'trick_or_treat',
+        displayWidth: 200);
     final k = shot.w / layout.canvasW;
-    final s = layout.themeSlots![0];
-    final y = ((s.y + s.h / 2) * k).round();
-    final band = ((win['width'] as num) + (win['rimWidth'] as num)).toDouble() *
-            math.min(s.w, s.h) +
-        1.0;
-
-    int ch(String hex, int i) =>
-        int.parse(hex.substring(1 + i * 2, 3 + i * 2), radix: 16);
-    final first = stops.first as String;
-    final g0 = ch(first, 1), b0 = ch(first, 2);
-    final x0 = (s.x * k).round();
-    final span = (band * k).ceil() + 4;
-
-    // Blending the first stop with the white rim stays on one line in RGB:
-    // green fixes the blend ratio, so the blue is `b0 + (255 - b0) * t`. The
-    // middle stop (#FFD666) sits well below that line, and a band painted in
-    // `colors.first` alone can never produce such a pixel.
-    var graded = 0;
-    for (var x = x0; x <= x0 + span && x < shot.w; x++) {
-      final c = shot.rgb(x, y);
-      if (c[0] < 240) continue;
-      final t = ((c[1] - g0) / (255 - g0)).clamp(0.0, 1.0);
-      final blend = b0 + (255 - b0) * t;
-      if (c[1] > g0 + 20 && c[2] < blend - 40) graded++;
+    for (var i = 0; i < layout.themeSlots!.length; i++) {
+      final s = layout.themeSlots![i];
+      final y = ((s.y + s.h / 2) * k).round();
+      final seen = <String>{};
+      for (var x = ((s.x - 8) * k).round();
+          x <= ((s.x + 8) * k).round() && x < shot.w; x++) {
+        seen.add(shot.at(x < 0 ? 0 : x, y).toUpperCase());
+      }
+      expect(seen, contains(colors[i]),
+          reason: 'slot $i memakai colors[$i]');
     }
-    expect(graded, greaterThan(0),
-        reason: 'the band thickness carries the middle stop, not just '
-            'colors.first');
   });
   List<int> channels(Color c) {
     final v = c.toARGB32();

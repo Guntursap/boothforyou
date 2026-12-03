@@ -99,7 +99,7 @@
       }
     },
     {
-      "id": "cherry_picnic",
+      "id": "cherry_picnic_legacy",
       "name": "Cherry Picnic",
       "isPro": true,
       "theme": "cute",
@@ -398,7 +398,7 @@
       }
     },
     {
-      "id": "kawung",
+      "id": "kawung_legacy",
       "name": "Kawung",
       "isPro": true,
       "theme": "batik",
@@ -438,7 +438,7 @@
       }
     },
     {
-      "id": "mega_mendung",
+      "id": "mega_mendung_legacy",
       "name": "Mega Mendung",
       "isPro": true,
       "theme": "batik",

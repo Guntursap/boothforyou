@@ -4,6 +4,12 @@ Branch: `skin-no-header-footer` (dibuat dari `offline-skins` @ `6cfca97`).
 `offline-skins` **belum** di-merge ke `main` (`main` tetap `a784d7f`), jadi
 pekerjaan ini menumpuk di atas kerja skin offline dan belum menyentuh `main`.
 
+> **Sesi lanjutan:** pekerjaan header/footer + id skin bertabrakan ada di
+> branch `skin-header-footer`, dibuat dari `main` `135e703` (merge PR #8).
+> §9 dan §10 di bawah ini milik sesi tersebut; §1–§8 tetap catatan sesi
+> skin tanpa header/footer. Katalog bundel sekarang **93 skin** (77 tema +
+> 16 legacy), bukan 90.
+
 Referensi: app asli JemBooth 1.2.5 (`com.anggastudio.jembooth`) di WayDroid
 480x1080 → `ref_skins/` (`tools/capture_ref_skins.py`). Render kita:
 `MATRIX_MODE=places` di `test/skin_capture_test.dart` → `/tmp/skinplaces`
@@ -179,3 +185,212 @@ slot persegi dengan band tipis; cross besar tipis; pill tanggal putih dengan tek
 `3 DES 2026` (font asli, jadi pill di sini bisa dinilai — di render test teks
 jadi kotak Ahem); tile 70 px menampilkan pola/band/stiker yang sama dengan
 `ref_skins/panel_21.png` (lebar kanvas di dalam tile 33-34 px, sama seperti ref).
+
+## 8. Verifikasi sesi `skin-header-footer`
+
+- Branch: `skin-header-footer`, dibuat dari `main` `135e703` (merge PR #8,
+  sama dengan `origin/main` saat sesi dimulai). Tidak ada commit ke `main`.
+- Katalog bundel setelah §9: **104 template, 93 skin, 20 filter, 4 event**
+  (`assets/templates/`).
+- Referensi baru: `ref_themes/` — 77 skin tema, capture app asli di
+  WayDroid 192.168.240.112:5555, layout Classic Strip.
+  Dibuat oleh `tools/capture_ref_themes.py` (sapuan carousel, satu tap per
+  posisi karena memilih skin membuat carousel menggulir).
+- Audit baru: `tools/theme_skin_audit.py` (metrik tema + verdict per skin).
+  `tools/legacy_skin_audit.py` **tidak diubah** dan tetap 12 skin lama.
+
+## 9. Id skin bertabrakan (`kawung`, `mega_mendung`, `cherry_picnic`)
+
+### Diagnosis
+
+`_parseBundled` membuang entri `skins.json` yang id-nya sudah dipakai
+`themes.json`, lalu `dedupeSkins` menyisakan satu per id. Akibat terukur
+sebelum perbaikan:
+
+1. `catalogue.skins` berisi **90** entri (77 tema + 13 legacy), padahal
+   `skins.json` mengirim 16. Tiga skin legacy — `Kawung`, `Mega Mendung`,
+   `Cherry Picnic` — **tidak pernah tampil** di carousel Bingkai, kartu
+   picker `/new`, maupun editor.
+2. `skinById('kawung')` mengembalikan body **tema** (Batik Kawung, header
+   185/footer 285). Perilaku ini dipertahankan: id tersimpan di proyek lama
+   tidak berubah artinya.
+3. Skin legacy-nya hanya bisa muncul lewat tombol latar, bukan lewat
+   identitas skin.
+
+### Perbaikan
+
+| hal | sebelum | sesudah |
+|---|---|---|
+| id legacy di `assets/templates/skins.json` | `kawung`, `mega_mendung`, `cherry_picnic` | `kawung_legacy`, `mega_mendung_legacy`, `cherry_picnic_legacy` |
+| `catalogue.skins` | 90 | **93** (77 tema + 16 legacy) |
+| `skinById('kawung')` | Batik Kawung | Batik Kawung (tidak berubah) |
+| `skinById('kawung_legacy')` | tidak ada | Kawung |
+
+Sufiks `_legacy` dipakai karena jalur render sudah menamai objek ini *legacy*
+(`legacy = raw['bands'] == null && raw['decor'] == null` di
+`skin_painter.dart`), jadi JSON, kode, dan tes memakai satu nama.
+
+Berkas yang berubah:
+
+- `assets/templates/skins.json` — 3 field `id` (+3/−3).
+- `lib/core/catalogue/catalogue_repository.dart` — komentar `_parseBundled`
+  + jumlah skin di doc `Catalogue` (90 → 93). Tidak ada logika baru: filter
+  legacy otomatis tidak membuang apa pun karena ketiga id baru tidak ada di
+  `themes.json`.
+- `test/catalogue_merge_test.dart` — grup `bundled catalogue union`: 93 entri,
+  16 skin legacy, `kawung_legacy`=Kawung, `kawung`=Batik Kawung + `bands`
+  tema, pola sama untuk `mega_mendung*` dan `cherry_picnic*`.
+- `test/offline_skin_network_test.dart` — `hasLength(90)` → `93`, plus tes
+  widget carousel (bawah).
+- `test/slot_style_test.dart` — cabang legacy sekarang 13 skin berkekuatan
+  band (dulu 10, tiga skin tertimpa id tema).
+
+### Bukti 4 tempat tampil
+
+Render `MATRIX_MODE=places MATRIX_EDITOR_W=146` menulis lima berkas per skin
+(`home`, `picker`, `editor`, `panel`, `panel3x`) untuk keenam id:
+
+| tempat tampil | berkas | hasil |
+|---|---|---|
+| thumbnail Home | `places/strip_classic_3/<id>/home.png` | `kawung_legacy` = tile batik cokelat, `kawung` = Batik Kawung berbingkai emas |
+| kartu picker `/new` | `.../picker.png` | dua kartu berbeda, tidak saling menimpa |
+| kanvas editor | `.../editor.png` | tiga slot dengan band legacy vs band tema |
+| panel Bingkai (`SkinThumbMini` 70 px) | `.../panel.png` | keenam tile berdampingan, jelas berbeda |
+
+Bukti otomatis: `test/catalogue_merge_test.dart` (grup `bundled catalogue
+union`) memastikan 93 entri, 16 legacy, dan kedua sisi tiap id bertabrakan;
+`test/offline_skin_network_test.dart` → `carousel Bingkai memuat kedua sisi
+id bertabrakan` memastikan `bingkaiSkins(null)` memuat keenam id itu tanpa
+duplikat.
+
+Tes *widget* yang mem-pump `SkinCarousel` (rencana awal) dibuang: setiap tile
+menggambar `TemplateCanvas` 600x1800 penuh, dan 6 tile saja tidak selesai
+dalam batas waktu tes (10 menit, `did not complete`). Bukti visual tetap ada
+dalam bentuk render statis `places/.../{home,picker,editor,panel}.png` untuk
+keenam id, yang dipakai tabel di atas.
+
+## 10. Skin tema ber-header/footer
+
+### Referensi
+
+`ref_themes/` (dibuat `tools/capture_ref_themes.py`):
+
+- `index.json` — 77 entri, **77 `ok`**, `layout: strip_classic_3`,
+  `canvas_rect`, dan nama proyek yang dipakai.
+- `_tiles/<id>.png` — potongan tile carousel asli (bukti ukuran mini).
+- `<id>/editor.png` — screenshot editor 480x1080 (kanvas 146 px).
+- `unmatched.json` — `{"santaclaus": 6}`: app asli punya tile **Santa Claus**
+  yang tidak ada di `themes.json` (katalog bundel kita 77 skin). Tidak
+  ditebak; tidak dihitung sebagai skin yang hilang.
+
+Catatan capture: memilih skin membuat app menggulir carousel ke tile aktif,
+jadi koordinat dari dump sebelumnya tidak sah. Skrip men-tap **satu** tile per
+dump lalu dump ulang; versi pertama (banyak tap per dump) kehilangan 11 skin
+dan memberi canvas yang salah untuk `party_ticket` (capture ulang: `--skins
+party_ticket`, diff 99% → 11%).
+
+### Audit
+
+`tools/theme_skin_audit.py --ref ref_themes --ours .../strip_classic_3`.
+
+Rect kanvas dibaca dari deteksi aspect pada capture ref (167,142,312,579),
+bukan dari node a11y editor: node itu menangkap wrapper 198x593 selain kanvas
+146x438.
+
+Verdict per skin memakai metrik yang benar-benar terukur di kanvas 146 px
+(satu piksel ref = 4.1 unit design):
+
+| metrik | verdict | keterangan |
+|---|---|---|
+| `bg` | ya | warna body terbanyak di luar slot (`modal_bg`) |
+| `band.median`/`band.max` | tidak | band tema digambar setengah di luar tepi slot, jadi probe lama membaca 0 di kedua sisi |
+| `pattern.band`/`period` | tidak | run pola bergeser sampai 2 px karena resample/antialias |
+| `plate` | tidak | plate hanya terlihat di celah antar slot ~1-2 px; patch 5x5 selalu menyerempet slot |
+| `caption` | tidak | teks tanggal dirender font uji Ahem (kotak penuh) |
+| `diff.*`, `edge.*` | tidak | dipakai sebagai penunjuk untuk review gambar, bukan verdict |
+
+Semua metrik "tidak" tetap dicetak di `--json` supaya selisihnya bisa dibaca.
+
+### Hasil
+
+**76 `sesuai`, 1 `cacat: bg` (`beach_day`)** dari 77 skin tema.
+
+| id | status | id | status |
+|---|---|---|---|
+| `trick_or_treat` | sesuai | `boo` | sesuai |
+| `happy_halloween` | sesuai | `spooky_night` | sesuai |
+| `sweet_spooky` | sesuai | `halloween_party` | sesuai |
+| `ghost_squad` | sesuai | `witchy_vibes` | sesuai |
+| `happy_thanksgiving` | sesuai | `give_thanks` | sesuai |
+| `gather_together` | sesuai | `harvest_time` | sesuai |
+| `grateful` | sesuai | `turkey_day` | sesuai |
+| `friendsgiving` | sesuai | `gobble_gobble` | sesuai |
+| `thankful` | sesuai | `falling_leaves` | sesuai |
+| `pass_the_pie` | sesuai | `cozy_crew` | sesuai |
+| `merry_christmas` | sesuai | `ugly_sweater` | sesuai |
+| `dear_santa` | sesuai | `nice_list` | sesuai |
+| `gingerbread_house` | sesuai | `snow_globe` | sesuai |
+| `deck_the_halls` | sesuai | `wrapped_up` | sesuai |
+| `cookies_for_santa` | sesuai | `mistletoe` | sesuai |
+| `sleigh_ride` | sesuai | `movie_night` | sesuai |
+| `happy_new_year` | sesuai | `cheers` | sesuai |
+| `countdown` | sesuai | `disco_night` | sesuai |
+| `resolutions` | sesuai | `party_ticket` | sesuai |
+| `ball_drop` | sesuai | `midnight_kiss` | sesuai |
+| `spring_bloom` | sesuai | `cherry_blossom` | sesuai |
+| `april_showers` | sesuai | `hello_spring` | sesuai |
+| `butterfly_garden` | sesuai | `rainbow_days` | sesuai |
+| `sunny_days` | sesuai | `beach_day` | cacat: bg |
+| `two_scoops` | sesuai | `tropical_vibes` | sesuai |
+| `one_in_a_melon` | sesuai | `summer_nights` | sesuai |
+| `hello_fall` | sesuai | `sweater_weather` | sesuai |
+| `apple_picking` | sesuai | `pumpkin_spice` | sesuai |
+| `forest_walk` | sesuai | `golden_hour` | sesuai |
+| `snow_day` | sesuai | `cozy_cocoa` | sesuai |
+| `frosty_friends` | sesuai | `cabin_days` | sesuai |
+| `chill_vibes` | sesuai | `first_frost` | sesuai |
+| `polka_day` | sesuai | `dear_diary` | sesuai |
+| `seoul_days` | sesuai | `cherry_picnic` | sesuai |
+| `film_roll` | sesuai | `y2k_baby` | sesuai |
+| `starry_night` | sesuai | `candy_shop` | sesuai |
+| `party_time` | sesuai | `little_moments` | sesuai |
+| `garden_bloom` | sesuai | `mega_mendung` | sesuai |
+| `kawung` | sesuai | `` |  |
+Cacat yang tersisa (dicatat, tidak disembunyikan):
+
+1. `beach_day` — `bg` ref `[60,193,201]` vs render `[236,249,250]`.
+   Pola `stripes` (opacity 0.902, size 0.06, spacing 0.12) di app asli
+   tercetak nyaris opak dan bergeser fase ~3 px terhadap render kita; yang
+   terbaca sebagai warna terbanyak jadi berbeda. Perioda dan lebar pita sama
+   (17.6 px / 8 px), jadi ini bukan ukuran pola yang salah.
+2. `film_roll` — perforasi sudah diperbaiki (lihat tabel di bawah), tetapi
+   artwork `glow_1.webp` di header masih bertepi keras dan bergeser ~11 px
+   ke kiri dibanding capture (ref x 38..145, render 27..108). Penyebabnya
+   pemetaan `x` decor bertema (`dxx`), bukan geometri artwork; tidak diubah
+   karena tiga skin acuan lama (`trick_or_treat`, `pass_the_pie`,
+   `happy_thanksgiving`) memakai jalur yang sama dan tidak bisa diregresikan
+   tanpa capture tambahan.
+3. Skin bergradient (21 buah) — `bg` hanya informasi: warna terbanyak di luar
+   slot bergantung pada interpolasi gradient, bukan warna solid.
+
+### Cacat & perbaikan
+
+| skin | metrik/gejala | sebelum | sesudah | berkas + fungsi | alasan di akar bersama |
+|---|---|---|---|---|---|
+| `trick_or_treat`, `boo`, `friendsgiving`, `rainbow_days`, `party_time` | warna band slot | semua slot memakai `window.colors[0]` (dan gradasi tebal band) | slot ke-i memakai `window.colors[i % n]` | `slot_style.dart` `SlotStyle.resolve` (+ param `slotIndex`), `slot_tile.dart` `_SlotBandPainter` (ring gradasi dihapus), `template_canvas_view.dart` `_slot(i)` | capture asli: slot 0/1/2 orange/kuning/orange, `friendsgiving` hijau/biru/kuning, `rainbow_days` 5 warna |
+| `happy_halloween`, `friendsgiving`, `cookies_for_santa`, `sweater_weather`, `apple_picking`, `cherry_picnic` | lebar pita pola gingham | `pattern.size` default 0.02 (12 design) | `spacing / 2` (33-44 design) | `skin_painter.dart` `_paintPattern` cabang `gingham` | capture `friendsgiving`: pita 33 design, perioda 68 design (= spacing 0.11333 x 600) |
+| semua skin tema berbody terang (`friendsgiving`, `cherry_picnic`, `sunny_days`, …) | isi slot kosong + glyph plus | putih 7% di semua body, plus putih | body terang: hitam 5% + plus hitam 26%; body gelap: putih 7% + plus putih | `slot_style.dart` `SlotStyle.resolve` cabang `themed` | capture: `#FFF8EE`→`#F2ECE2`, `#FFFFFF`→`#F2F2F2` (light), `#B3202C`→`#B8303B` (dark) |
+| `film_roll` | perforasi bingkai film | pita hitam + lubang besar di tepi atas/bawah | dua kolom perforasi kiri/kanan (lubang 20x27 design, perioda 55 design) | `skin_painter.dart` `_paintFilmFrame` | capture asli: lubang di x 6..10 dan 135..139, perioda 13.5 px, warna `window.colors[0]` |
+
+### Audit layout kedua dan jalur legacy
+
+- `polaroid_1` dirender untuk semua 93 skin (`MATRIX_LAYOUTS=strip_classic_3,polaroid_1`,
+  930 PNG) tetapi tidak punya capture app asli, jadi tidak ada baris verdict
+  kedua; dipakai sebagai bukti render tidak error di layout lain.
+- `tools/legacy_skin_audit.py` pada render yang sama: **11 `sesuai`,
+  0 `cacat` baru**. Satu baris `cacat: bg` untuk `candy_stripe` sudah ada
+  sebelum sesi ini — render `candy_stripe` **byte-identik** dengan render
+  `main` `135e703` (`cmp` sama), jadi itu artefak probe `corner_bg` (patch
+  sudut menyerempet tepi slot), bukan regresi.
+- Tiga id baru `*_legacy` tidak punya capture referensi (dulu tidak pernah
+  bisa dipilih), sehingga dilaporkan `referensi tidak ada` — bukan cacat.

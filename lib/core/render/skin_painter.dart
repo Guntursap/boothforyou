@@ -119,7 +119,7 @@ class SkinPainter extends CustomPainter {
     // draws no rim at the canvas edge; window styling lives on the
     // per-slot frames. Plate + film paths above are kept.
     if (!legacy && (raw['frame'] as String?) == 'film') {
-      _paintFilmFrame(canvas, size);
+      _paintFilmFrame(canvas, size, const Color(0xFFE8E2D5));
     }
     canvas.restore();
   }
@@ -154,12 +154,17 @@ class SkinPainter extends CustomPainter {
           canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
         }
       case 'gingham':
+        // Pita gingham selebar setengah perioda, bukan `size` (default 12
+        // design): capture `friendsgiving` di app asli mengukur pita 33
+        // design dengan perioda 68 design (spacing 0.11333 x 600), sedangkan
+        // pita 12 design membuat latar terlihat hampir polos.
+        final bandW = spacing / 2;
         final paint = Paint()..color = color;
         for (var x = 0.0; x < size.width; x += spacing) {
-          canvas.drawRect(Rect.fromLTWH(x, 0, psize, size.height), paint);
+          canvas.drawRect(Rect.fromLTWH(x, 0, bandW, size.height), paint);
         }
         for (var y = 0.0; y < size.height; y += spacing) {
-          canvas.drawRect(Rect.fromLTWH(0, y, size.width, psize), paint);
+          canvas.drawRect(Rect.fromLTWH(0, y, size.width, bandW), paint);
         }
       case 'checker':
         final paint = Paint()..color = color;
@@ -216,26 +221,33 @@ class SkinPainter extends CustomPainter {
     }
   }
 
-  void _paintFilmFrame(Canvas canvas, Size size) {
-    const bandFrac = 0.085;
-    final bandH = size.height * bandFrac;
-    final band = Paint()..color = Colors.black.withValues(alpha: 0.85);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, bandH), band);
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height - bandH, size.width, bandH),
-      band,
-    );
-    final holeW = bandH * 0.55;
-    final holeH = bandH * 0.42;
-    final hole = Paint()..color = const Color(0xFFE8E2D5);
-    var i = 0;
-    for (var x = holeW * 0.5; x < size.width; x += holeW * 1.9, i++) {
-      final r = RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, (bandH - holeH) / 2, holeW, holeH),
-        Radius.circular(holeH * 0.2),
-      );
-      canvas.drawRRect(r, hole);
-      canvas.drawRRect(r.shift(Offset(0, size.height - bandH)), hole);
+  /// Bingkai film (`frame: film`) = dua kolom perforasi di tepi kiri dan
+  /// kanan, bukan pita atas/bawah. Diukur pada capture app asli
+  /// (`ref_themes/film_roll/editor.png`, kanvas 146 px untuk 600 design):
+  /// lubang 3 x 6.5 px di x 6..10 dan 135..139, perioda 13.5 px, warna
+  /// `window.colors[0]` (#EDE3D1). Tidak ada lubang di tepi atas/bawah.
+  void _paintFilmFrame(Canvas canvas, Size size, Color holeColor) {
+    final win = skin.raw['window'] as Map?;
+    final holes = ((win?['colors'] as List?)?.isNotEmpty ?? false)
+        ? (win!['colors'] as List).first as String?
+        : win?['color'] as String?;
+    final color = parseHex(holes, holeColor);
+    final paint = Paint()..color = color;
+    final holeW = 20 * scale;
+    final holeH = 27 * scale;
+    final period = 55 * scale;
+    final inset = 25 * scale;
+    final radius = Radius.circular(holeH * 0.2);
+    for (var y = 10 * scale; y < size.height; y += period) {
+      for (final x in [inset, size.width - inset - holeW]) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, y, holeW, holeH),
+            radius,
+          ),
+          paint,
+        );
+      }
     }
   }
 
