@@ -86,3 +86,48 @@ DecorPlacement? placeDecor(
     dieCut: item['diecut'] == true,
   );
 }
+
+/// Decor items to paint, with `repeat` (and band-wide artwork) tiled
+/// horizontally across the canvas.
+///
+/// The original app repeats an item flagged `repeat`, and also tiles any
+/// header/footer artwork that spans at least 90% of the skin's design width:
+/// `trick_or_treat`'s 560.5-wide ribbon is drawn about twice across the
+/// canvas while a 453-wide card is drawn once.
+List<DecorPlacement> placeDecorTiles(
+  Map item, {
+  required BandScale band,
+  required LayoutTemplate layout,
+  required double scale,
+  Map? bands,
+}) {
+  final base = placeDecor(
+    item,
+    band: band,
+    layout: layout,
+    scale: scale,
+    bands: bands,
+  );
+  if (base == null) return const [];
+  final designW = (bands?['designWidth'] as num?)?.toDouble() ?? 600;
+  final authoredW = (item['width'] as num?)?.toDouble() ?? 0;
+  final repeat = item['repeat'] == true ||
+      (bands != null && designW > 0 && authoredW >= designW * 0.9);
+  if (!repeat) return [base];
+  final pitch = base.rect.width;
+  if (pitch < 1) return [base];
+  final canvasW = layout.canvasW * scale;
+  // Tiles start at the canvas edge: the original's checker band begins a
+  // cell on the left edge, not half a cell in.
+  final tiles = <DecorPlacement>[];
+  for (var x = 0.0; x < canvasW; x += pitch) {
+    tiles.add(DecorPlacement(
+      rect: Rect.fromLTWH(x, base.rect.top, pitch, base.rect.height),
+      shape: base.shape,
+      asset: base.asset,
+      color: base.color,
+      dieCut: base.dieCut,
+    ));
+  }
+  return tiles;
+}
