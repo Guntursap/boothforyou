@@ -40,6 +40,9 @@ class StickerScene extends StatelessWidget {
     final w = layout.canvasW * s;
     final h = layout.canvasH * s;
     final shortSide = min(layout.canvasW, layout.canvasH) * s;
+    // App asli menjaga rect tanggal (`TemplateCaption.rect()`) plus
+    // `0.4 * unit`, `unit = min(canvasW, canvasH)`.
+    final cap = layout.caption;
     final placed = stickers == null
         ? const <PlacedSticker>[]
         : placeStickers(
@@ -50,11 +53,14 @@ class StickerScene extends StatelessWidget {
             w: w,
             h: h,
             shortSide: shortSide,
-            slotRects: [
-              for (final slot in layout.slots)
-                Rect.fromLTWH(
-                    slot.x * s, slot.y * s, slot.w * s, slot.h * s),
-            ],
+            keepClear: cap == null
+                ? null
+                : Rect.fromLTWH(
+                    cap.x * s,
+                    cap.y * s,
+                    cap.w * s,
+                    cap.h * s,
+                  ).inflate(0.4 * shortSide),
           );
     final bands = skin.raw['bands'] as Map?;
     final band = BandScale.fromSkin(skin, layout);
@@ -99,7 +105,11 @@ class StickerScene extends StatelessWidget {
   /// asset (opsional dengan halo die-cut) atau shape prosedural. Item tanpa
   /// payload, atau aset yang belum termuat, tidak menggambar apa pun.
   Iterable<Widget> _decorTiles(
-      Map m, Map? bands, BandScale band, double scale) sync* {
+    Map m,
+    Map? bands,
+    BandScale band,
+    double scale,
+  ) sync* {
     final places = placeDecorTiles(
       m,
       band: band,
