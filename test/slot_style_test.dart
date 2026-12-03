@@ -57,11 +57,12 @@ void main() {
         checked++;
       }
     }
-    // The catalogue's legacy set is 13 skins: plain ships no `window`, and
-    // `confetti_party` and `film` author a zero width. Three ids that exist
-    // in `skins.json` (`cherry_picnic`, `kawung`, `mega_mendung`) are
-    // shadowed by themed versions, so they never reach this branch.
-    expect(checked, 10);
+    // The catalogue's legacy set is 16 skins: plain ships no `window`, and
+    // `confetti_party` and `film` author a zero width. Three skins that
+    // collide with themed ids (`cherry_picnic_legacy`, `kawung_legacy`,
+    // `mega_mendung_legacy`) carry the `_legacy` suffix, so they reach this
+    // branch instead of being shadowed.
+    expect(checked, 13);
   });
 
   test('thumbnail empty slots use the original tile tint', () {

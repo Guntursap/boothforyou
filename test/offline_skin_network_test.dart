@@ -10,8 +10,9 @@ void main() {
   test('katalog hanya bundel', () async {
     final c = await loadCatalogue();
     expect(c.templates, hasLength(104));
-    // 77 di themes.json + 16 di skins.json, 3 id dipakai bersama.
-    expect(c.skins, hasLength(90));
+    // 77 di themes.json + 16 di skins.json (3 id dilepas dari tabrakan
+    // lewat sufiks _legacy).
+    expect(c.skins, hasLength(93));
     expect(c.filters, hasLength(20));
     expect(c.events, hasLength(4));
     final cloud = c.skins.firstWhere((s) => s.id == 'happy_halloween');
