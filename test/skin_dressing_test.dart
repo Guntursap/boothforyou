@@ -66,7 +66,7 @@ void main() {
   });
 
   Future<Shot> render(WidgetTester tester, String layoutId, String skinId,
-      {double displayWidth = 300}) async {
+      {double displayWidth = 300, Color? backgroundOverride}) async {
     final layout = layouts[layoutId]!;
     await tester.pumpWidget(MaterialApp(
       home: Center(
@@ -81,6 +81,7 @@ void main() {
             captionText: '2 DES 2026',
             filters: const [],
             displayWidth: displayWidth,
+            backgroundOverride: backgroundOverride,
           ),
         ),
       ),
@@ -198,5 +199,83 @@ void main() {
     expect(graded, greaterThan(0),
         reason: 'the band thickness carries the middle stop, not just '
             'colors.first');
+  });
+  List<int> channels(Color c) {
+    final v = c.toARGB32();
+    return [(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF];
+  }
+
+  void expectColour(List<int> got, Color expected, {int tol = 3}) {
+    final want = channels(expected);
+    for (var i = 0; i < 3; i++) {
+      expect(got[i], closeTo(want[i], tol),
+          reason: 'channel $i: got ${got.join(",")} want ${want.join(",")}');
+    }
+  }
+
+  /// Most frequent colour of a design-space rect (left, top, right, bottom).
+  List<int> modal(Shot shot, double scale, double l, double t, double r,
+      double b) {
+    final counts = <int, int>{};
+    final x1 = (r * scale).round().clamp(0, shot.w);
+    for (var y = (t * scale).round(); y < (b * scale).round(); y++) {
+      for (var x = (l * scale).round(); x < x1; x++) {
+        final i = (y * shot.w + x) * 4;
+        final v = (shot.rgba[i] << 16) |
+            (shot.rgba[i + 1] << 8) |
+            shot.rgba[i + 2];
+        counts[v] = (counts[v] ?? 0) + 1;
+      }
+    }
+    var best = -1;
+    var bestN = -1;
+    counts.forEach((v, n) {
+      if (n > bestN) {
+        bestN = n;
+        best = v;
+      }
+    });
+    return [(best >> 16) & 0xFF, (best >> 8) & 0xFF, best & 0xFF];
+  }
+
+  testWidgets('themed empty slot tints the body with 7% white',
+      (tester) async {
+    final layout = layouts['strip_duo_2']!;
+    final shot =
+        await render(tester, 'strip_duo_2', 'ugly_sweater', displayWidth: 600);
+    final k = shot.w / layout.canvasW;
+    final s = layout.themeSlots![0];
+    // (25%, 25%) of the slot: inside the fill, clear of the centred plus.
+    final got = shot.rgb(((s.x + s.w * 0.25) * k).round(),
+        ((s.y + s.h * 0.25) * k).round());
+    expectColour(
+        got,
+        Color.alphaBlend(
+            const Color(0x12FFFFFF), skins['ugly_sweater']!.background));
+    // Capture reference: the default tile reads #B8303B.
+    expect(got, [0xB8, 0x30, 0x3B], reason: 'tile matches the capture');
+  });
+
+  testWidgets('Latar override replaces the body, keeps the band',
+      (tester) async {
+    // The 600x1800 canvas must fit the test surface, or the capture clips
+    // the footer the body sample lives in.
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final layout = layouts['strip_duo_2']!;
+    const override = Color(0xFFFF9F43);
+    final shot = await render(tester, 'strip_duo_2', 'ugly_sweater',
+        displayWidth: 600, backgroundOverride: override);
+    final k = shot.w / layout.canvasW;
+    // Body strip between the last slot and the caption: mostly body, plus
+    // the skin's dots, so the dominant colour is the overridden body.
+    final body = modal(shot, k, 40, 930, 560, 1090);
+    expectColour(body, override);
+    // The slot band keeps the skin window colour, not the override.
+    final s = layout.themeSlots![0];
+    final band = shot.rgb(((s.x + s.w / 2) * k).round(), (s.y * k).round());
+    final win = skins['ugly_sweater']!.raw['window'] as Map;
+    expectColour(band, parseHex((win['colors'] as List).first as String), tol: 6);
   });
 }

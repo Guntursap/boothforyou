@@ -29,6 +29,7 @@ class TemplateCanvasView extends StatelessWidget {
   final void Function(int slot)? onSlotTap;
   final double displayWidth;
   final bool hideChrome;
+  final bool thumbnail;
   final Color? backgroundOverride;
   final Color? captionColor;
   final String catalogBase;
@@ -53,6 +54,7 @@ class TemplateCanvasView extends StatelessWidget {
     this.onSlotTap,
     this.displayWidth = 300,
     this.hideChrome = false,
+    this.thumbnail = false,
     this.backgroundOverride,
     this.captionColor,
     this.catalogBase = '',
@@ -141,6 +143,7 @@ class TemplateCanvasView extends StatelessWidget {
       scale: scale,
       selected: selected,
       backgroundOverride: backgroundOverride,
+      thumbnail: thumbnail,
     );
     final photo = i < photos.length ? photos[i] : null;
     final swPx = geometry.w * scale;
@@ -164,6 +167,7 @@ class TemplateCanvasView extends StatelessWidget {
       filled: photo != null,
       selected: selected,
       hideChrome: hideChrome,
+      thumbnail: thumbnail,
       onTap: onSlotTap == null ? null : () => onSlotTap!(i),
       onScaleStart: (_) => onScaleStart?.call(i),
       onScaleUpdate: (d) => onScaleUpdate?.call(i, d),

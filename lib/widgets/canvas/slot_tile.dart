@@ -20,6 +20,9 @@ class SlotTile extends StatelessWidget {
   final bool selected;
   final bool hideChrome;
 
+  /// Panel mini: draws the empty-slot frame and fill but no plus.
+  final bool thumbnail;
+
   /// Filled-slot content (photo). Null = empty slot.
   final Widget? child;
 
@@ -36,6 +39,7 @@ class SlotTile extends StatelessWidget {
     required this.filled,
     required this.selected,
     required this.hideChrome,
+    this.thumbnail = false,
     this.child,
     this.onTap,
     this.onScaleStart,
@@ -52,7 +56,8 @@ class SlotTile extends StatelessWidget {
     // (a Border inside a Clip.antiAlias container lost half of its stroke:
     // a 10-design band rendered as 2.5 on the stored captures). Plain
     // skins paint none at all.
-    final band = !hideChrome &&
+    final band =
+        !hideChrome &&
             style.frameBand > 0 &&
             (filled || selected || style.showEmptyBorder)
         ? (selected ? style.frameBand + 1 : style.frameBand)
@@ -72,23 +77,28 @@ class SlotTile extends StatelessWidget {
                     )
                   : null,
             ),
-            child: Center(
-              // Skin-chrome slots get a painted cross whose arm
-              // length is `plusSize` (percent of the slot); other
-              // skins keep the plain text plus.
-              child: style.plusSizePx != null
-                  ? PlusMark(
-                      size: style.plusSizePx!,
-                      color: style.plusColor,
-                      bar: style.plusBar,
-                      rounded: style.plain,
-                      core: style.plain ? kPlainPlusCore : null,
-                    )
-                  : Text(
-                      '+',
-                      style: TextStyle(color: style.plusColor, fontSize: 28),
-                    ),
-            ),
+            child: thumbnail
+                ? null
+                : Center(
+                    // Skin-chrome slots get a painted cross whose arm
+                    // length is `plusSize` (percent of the slot); other
+                    // skins keep the plain text plus.
+                    child: style.plusSizePx != null
+                        ? PlusMark(
+                            size: style.plusSizePx!,
+                            color: style.plusColor,
+                            bar: style.plusBar,
+                            rounded: style.plain,
+                            core: style.plain ? kPlainPlusCore : null,
+                          )
+                        : Text(
+                            '+',
+                            style: TextStyle(
+                              color: style.plusColor,
+                              fontSize: 28,
+                            ),
+                          ),
+                  ),
           );
     Widget visual = Stack(
       clipBehavior: Clip.none,

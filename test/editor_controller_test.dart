@@ -160,6 +160,21 @@ void main() {
     addTearDown(c.dispose);
   });
 
+  test('colour rows carry the original palettes, skin colour first', () {
+    final c = EditorController(
+        catalogue: _catalogue(),
+        template: _catalogue().templates.first);
+    addTearDown(c.dispose);
+    expect(EditorController.bgPalette, hasLength(23));
+    expect(EditorController.datePalette, hasLength(9));
+    expect(c.bgOptions.first, c.skin.background);
+    expect(c.bgOptions.toSet(), hasLength(c.bgOptions.length));
+    expect(c.dateOptions.first, c.skin.accent);
+    expect(c.dateOptions.toSet(), hasLength(c.dateOptions.length));
+    expect(EditorController.bgPalette, contains(const Color(0xFFF2ECD9)));
+    expect(EditorController.datePalette, contains(const Color(0xFFF0D68A)));
+  });
+
   test('background toggle sets then clears override', () {
     final c = EditorController(
         catalogue: _catalogue(),

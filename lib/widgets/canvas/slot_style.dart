@@ -144,6 +144,9 @@ class SlotStyle {
     required double scale,
     required bool selected,
     Color? backgroundOverride,
+    /// Panel mini: empty slots get the original tile tint (white 16% over the
+    /// body; plain is #DEDEDE) instead of the canvas 7%.
+    bool thumbnail = false,
   }) {
     final chrome = skin.raw['slot'] is Map ? skin.raw['slot'] as Map : null;
     final win = skin.raw['window'] as Map?;
@@ -213,7 +216,13 @@ class SlotStyle {
       // below the cream threshold in pixel checks.
       frameColor = frameColor.withValues(alpha: 1.0);
       frameBand = frameWidth;
-      fillColor = const Color(0x00000000);
+      // Original: empty themed slot = body +7% white on the canvas
+      // (`#B3202C`→`#B8303B`), +16% in the panel minis (`#B3202C`→`#BF444E`,
+      // `#3B1F6E`→`#5A4385`) — `ref_colour_panel/README.md`.
+      fillColor = Color.alphaBlend(
+        Color(thumbnail ? 0x29FFFFFF : 0x12FFFFFF),
+        bg,
+      );
       plusColor = const Color(0xFFFFFFFF);
       // `rimWidth` is the outer part of that band and paints in `rimColor`;
       // the frame colour only covers the part `window.width` asks for.
@@ -225,7 +234,7 @@ class SlotStyle {
     }
     double? plusSizePx;
     if (plain) {
-      fillColor = kPlainSlotFill;
+      fillColor = thumbnail ? const Color(0xFFDEDEDE) : kPlainSlotFill;
       plusColor = kPlainPlusColor;
       plusSizePx = kPlainPlusFactor * shortPx;
       plusBar = kPlainPlusBar;

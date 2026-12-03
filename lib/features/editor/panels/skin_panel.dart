@@ -41,6 +41,18 @@ class SkinPanel extends StatelessWidget {
     this.catalogBase = '',
   });
 
+  /// Pill background of the active skin (`plate.color`); legacy skins ship
+  /// no plate and fall back to white.
+  Color? _plateColor() {
+    for (final s in skins) {
+      if (s.id != activeSkinId) continue;
+      final plate = s.raw['plate'];
+      final value = plate is Map ? plate['color'] : null;
+      return value is String ? parseHex(value) : null;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -50,8 +62,6 @@ class SkinPanel extends StatelessWidget {
           skins: skins,
           activeSkinId: activeSkinId,
           layout: layout,
-          captionPreview: captionPreview,
-          captionPreviewColor: captionPreviewColor,
           onPickSkin: onPickSkin,
           catalogBase: catalogBase,
         ),
@@ -70,6 +80,7 @@ class SkinPanel extends StatelessWidget {
             trailing: CaptionSwatchPreview(
               text: captionPreview,
               color: captionPreviewColor,
+              plateColor: _plateColor(),
             ),
           ),
       ],
