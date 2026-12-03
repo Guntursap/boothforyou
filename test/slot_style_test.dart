@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
 import 'package:boothforyou/core/catalogue/models.dart';
@@ -61,6 +62,32 @@ void main() {
     // in `skins.json` (`cherry_picnic`, `kawung`, `mega_mendung`) are
     // shadowed by themed versions, so they never reach this branch.
     expect(checked, 10);
+  });
+
+  test('thumbnail empty slots use the original tile tint', () {
+    SlotStyle mini(String skinId) {
+      final skin = skins[skinId]!;
+      final geometry = SlotGeometryResolver(layout: layout, skin: skin)
+          .resolve(0, layout.slots[0]);
+      return SlotStyle.resolve(
+        layout: layout,
+        skin: skin,
+        geometry: geometry,
+        scale: 1.0,
+        selected: false,
+        thumbnail: true,
+      );
+    }
+
+    final ugly = skins['ugly_sweater']!;
+    expect(ugly.raw['bands'], isNotNull);
+    // Measured #B3202C -> #BF444E in the original panel tiles.
+    final tint =
+        Color.alphaBlend(const Color(0x29FFFFFF), ugly.background);
+    expect(mini('ugly_sweater').fillColor.toARGB32(), tint.toARGB32());
+    expect(mini('ugly_sweater').fillColor.toARGB32(), 0xFFBF444E);
+    // Plain tiles are grey #DEDEDE, not the canvas #F2F2F2.
+    expect(mini('plain').fillColor.toARGB32(), 0xFFDEDEDE);
   });
 
   test('plain and a zero-width window paint no band', () {
