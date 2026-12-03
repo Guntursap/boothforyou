@@ -300,6 +300,7 @@ class SlotStyle {
       rimWidth: rimWidth,
       rimColor: rimColor,
       frameStops: frameStops,
+      shape: shape,
     );
   }
 }

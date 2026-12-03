@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../catalogue/models.dart';
-import 'decor_size.dart';
 import 'sticker_model.dart';
 
 /// Satu item `decor` yang sudah dipetakan ke px canvas.
@@ -41,8 +40,8 @@ DecorPlacement? placeDecor(
   // layout.
   final headerB = (bands?['header'] as num?)?.toDouble() ?? 0;
   final footerB = (bands?['footer'] as num?)?.toDouble() ?? 0;
-  var ww = (item['width'] as num).toDouble() * scale;
-  var hh = (item['height'] as num).toDouble() * scale;
+  final ww = (item['width'] as num).toDouble() * scale;
+  final hh = (item['height'] as num).toDouble() * scale;
   final ax = (item['x'] as num).toDouble() * dxx * scale;
   double ay;
   if (bands == null) {
@@ -56,32 +55,18 @@ DecorPlacement? placeDecor(
     // 0.09 * canvasH + 0.75 * dyy * (y + headerB) lands the pie and the
     // maple within ~6 design px everywhere (Story: pie 707 vs 707,
     // maple 1090 vs 1090 in the original; Grid, Polaroid and Duo match
-    // too). The old headerB + y * dyy left the maple ~120-150 px too
-    // low and the pie ~50-90 px too high. The one outlier is
-    // strip_classic_3 (the authored-slots layout), off ~30 px either
-    // way.
+    // too). The one outlier is strip_classic_3 (the authored-slots
+    // layout), off ~30 px either way.
     final yAbs = (item['y'] as num).toDouble() + headerB;
     ay = (0.09 * layout.canvasH + 0.75 * dyy * yAbs) * scale;
   } else {
     ay = (item['y'] as num).toDouble() * scale;
   }
-  final sized = responsiveDecorSize(
-    item: item,
-    bandName: bandName,
-    ww: ww,
-    hh: hh,
-    ay: ay,
-    dxx: dxx,
-    dyy: dyy,
-    canvasW: layout.canvasW,
-    canvasH: layout.canvasH,
-    scale: scale,
-  );
-  ww = sized.w;
-  hh = sized.h;
-  ay = sized.ay;
+  // The original draws decor at its authored size in canvas design units
+  // (measured on trick_or_treat, pass_the_pie and happy_thanksgiving):
+  // no height-fraction scaling and no per-band capping.
   var left = ax;
-  var top = ay - hh / 2;
+  final top = ay - hh / 2;
   switch (item['anchor'] as String?) {
     case 'left':
       break;
