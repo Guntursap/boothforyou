@@ -17,7 +17,6 @@ class EditorCanvasArea extends StatelessWidget {
   /// Committed slot framing, from the controller (project restore + Reset).
   final void Function(int slot, SlotCrop crop)? onCropChanged;
   final bool exporting;
-  final String catalogBase;
 
   const EditorCanvasArea({
     super.key,
@@ -25,7 +24,6 @@ class EditorCanvasArea extends StatelessWidget {
     required this.boundaryKey,
     this.onCropChanged,
     required this.exporting,
-    required this.catalogBase,
   });
 
   @override
@@ -87,7 +85,6 @@ class EditorCanvasArea extends StatelessWidget {
                   ),
                   backgroundOverride: controller.backgroundOverride,
                   captionColor: controller.captionColor,
-                  catalogBase: catalogBase,
                   onSlotTap: controller.selectSlot,
                   displayWidth: preview.canvasW * s,
                 ),

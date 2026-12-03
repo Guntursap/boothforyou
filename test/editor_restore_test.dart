@@ -18,7 +18,7 @@ final _png = base64Decode(
 );
 
 const _env = AppEnv(
-    catalogUrl: '', sentryDsn: '', sentryTracesRate: 0, debugOverlay: false);
+    sentryDsn: '', sentryTracesRate: 0, debugOverlay: false);
 
 void main() {
   testWidgets('reopening a project restores its saved slots', (tester) async {

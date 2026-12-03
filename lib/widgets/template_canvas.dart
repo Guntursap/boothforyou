@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/image/photo_source.dart';
 import '../../core/render/photo_adjust.dart';
+import '../core/image/image_loader.dart';
 import 'canvas/slot_content.dart';
 import 'canvas/template_canvas_view.dart';
 
@@ -47,8 +48,8 @@ class TemplateCanvas extends StatefulWidget {
   /// "Warna tanggal" caption override. Null = caption default.
   final Color? captionColor;
 
-  /// Remote catalogue base for `asset` layers in remote form.
-  final String catalogBase;
+  /// Image loader override (golden tests pre-load assets); null = bundled.
+  final AssetImageLoader? loader;
 
   const TemplateCanvas({
     super.key,
@@ -68,7 +69,7 @@ class TemplateCanvas extends StatefulWidget {
     this.thumbnail = false,
     this.backgroundOverride,
     this.captionColor,
-    this.catalogBase = '',
+    this.loader,
   });
 
   @override
@@ -132,7 +133,7 @@ class TemplateCanvasState extends State<TemplateCanvas> {
       thumbnail: widget.thumbnail,
       backgroundOverride: widget.backgroundOverride,
       captionColor: widget.captionColor,
-      catalogBase: widget.catalogBase,
+      loader: widget.loader,
       store: _store,
       onScaleStart: _onScaleStart,
       onScaleUpdate: _onScaleUpdate,

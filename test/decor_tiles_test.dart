@@ -46,10 +46,17 @@ void main() {
   }
 
   test('a repeat item tiles across the canvas width', () {
+    const canvasW = 600.0 * 0.5;
     final out = tiles('pass_the_pie', 'edge_1');
     expect(out.length, greaterThan(3));
-    expect(out.first.rect.left, closeTo(0, 0.01));
-    expect(out.last.rect.right, greaterThanOrEqualTo(layouts['strip_classic_3']!.canvasW * 0.5));
+    // The authored phase may start half a cell before 0; that tile must
+    // straddle the left edge so the canvas is fully covered.
+    expect(out.first.rect.left, lessThanOrEqualTo(0.01));
+    expect(out.first.rect.right, greaterThan(0));
+    expect(out.last.rect.right, greaterThanOrEqualTo(canvasW));
+    for (var i = 1; i < out.length; i++) {
+      expect(out[i].rect.left, closeTo(out[i - 1].rect.right, 0.01));
+    }
   });
 
   test('an ordinary card is drawn once', () {

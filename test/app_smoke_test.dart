@@ -14,7 +14,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     const env = AppEnv(
-      catalogUrl: '',
       sentryDsn: '',
       sentryTracesRate: 0,
       debugOverlay: false,

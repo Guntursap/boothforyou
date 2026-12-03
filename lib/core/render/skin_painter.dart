@@ -51,10 +51,18 @@ class SkinPainter extends CustomPainter {
       final angle = ((gradient?['angle'] as num?)?.toDouble() ?? 0) * pi / 180;
       final dx = sin(angle) * 0.5;
       final dy = cos(angle) * 0.5;
+      // `Gradient.linear` needs one stop per colour once there are more
+      // than two; `y2k_baby` ships 5 colours with no `stops` key.
       bg.shader = ui.Gradient.linear(
         Offset(size.width * (0.5 - dx), size.height * (0.5 - dy)),
         Offset(size.width * (0.5 + dx), size.height * (0.5 + dy)),
         stops,
+        stops.length == 2
+            ? null
+            : [
+                for (var i = 0; i < stops.length; i++)
+                  i / (stops.length - 1),
+              ],
       );
     } else {
       bg.color = stops?.first ?? skin.background;

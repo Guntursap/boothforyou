@@ -245,7 +245,6 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   Widget build(BuildContext context) {
     final projects = ref.watch(projectsProvider);
-    final catalogBase = catalogBaseOf(widget.env.catalogUrl);
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
@@ -272,13 +271,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   boundaryKey: _boundary,
                   onCropChanged: _onCropChanged,
                   exporting: _exporting,
-                  catalogBase: catalogBase,
                 ),
               ),
               EditorPanelHost(
                 controller: _c,
                 catalogue: widget.catalogue,
-                catalogBase: catalogBase,
                 onGallery: _addFromGallery,
                 onBooth: _addFromBooth,
                 onReplace: _replaceFromGallery,

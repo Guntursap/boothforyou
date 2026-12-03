@@ -2,15 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 
 import 'models.dart';
 
-/// Bundled catalogue + optional remote overlay.
-/// Remote `templates.json`/`events.json` only **add** unknown ids; a reused
-/// id is ignored so bundled entries are never replaced or shadowed.
-/// Remote skins are not merged (Play 1.2.5 shows bundled skins only).
-/// Falls back to bundled assets on any failure.
+/// Bundled catalogue only — no remote overlay. 104 template, 90 skin,
+/// 20 filter, 4 event, all read from `assets/templates/`.
 ///
 /// [skins] order matches Play: themes.json first, then skins.json-only
 /// ids; on id conflict themes body wins (first position kept for
@@ -106,25 +102,6 @@ List<SkinDef> dedupeSkins(List<SkinDef> ordered) {
   return byId.values.toList();
 }
 
-/// Add-if-absent merge: existing ids win; remote only appends unknown ids.
-/// Mirrors the original `remote_catalog` contract (reused id is ignored).
-@visibleForTesting
-List<T> mergeCatalogueById<T>(
-  Iterable<T> existing,
-  Iterable<T> remote,
-  String Function(T) idOf,
-) {
-  final byId = <String, T>{};
-  for (final e in existing) {
-    byId[idOf(e)] = e;
-  }
-  for (final r in remote) {
-    final id = idOf(r);
-    if (!byId.containsKey(id)) byId[id] = r;
-  }
-  return byId.values.toList();
-}
-
 Catalogue _parseBundled({
   required Map<String, dynamic> templatesJson,
   required Map<String, dynamic> skinsJson,
@@ -165,63 +142,10 @@ Catalogue _parseBundled({
   );
 }
 
-Future<Catalogue> loadCatalogue({String catalogUrl = ''}) async {
-  final bundled = _parseBundled(
-    templatesJson: await _bundledJson('assets/templates/templates.json'),
-    skinsJson: await _bundledJson('assets/templates/skins.json'),
-    themesJson: await _bundledJson('assets/templates/skins/themes.json'),
-    filtersJson: await _bundledJson('assets/templates/filters.json'),
-    eventsJson: await _bundledJson('assets/templates/events.json'),
-  );
-  if (catalogUrl.isEmpty) return bundled;
-  try {
-    final base = catalogUrl.endsWith('/') ? catalogUrl : '$catalogUrl/';
-    final tRes = await http
-        .get(Uri.parse('${base}templates.json'))
-        .timeout(const Duration(seconds: 8));
-    final eRes = await http
-        .get(Uri.parse('${base}events.json'))
-        .timeout(const Duration(seconds: 8));
-    var templates = List<LayoutTemplate>.from(bundled.templates);
-    var events = List<BoothEvent>.from(bundled.events);
-    if (tRes.statusCode == 200) {
-      final remote = jsonDecode(tRes.body) as Map<String, dynamic>;
-      templates = mergeCatalogueById(
-        templates,
-        [
-          for (final e in (remote['templates'] as List? ?? const []))
-            LayoutTemplate.fromJson(e as Map<String, dynamic>),
-        ],
-        (t) => t.id,
-      );
-    }
-    if (eRes.statusCode == 200) {
-      final remote = jsonDecode(eRes.body) as Map<String, dynamic>;
-      events = mergeCatalogueById(
-        events,
-        [
-          for (final e in (remote['events'] as List? ?? const []))
-            BoothEvent.fromJson(e as Map<String, dynamic>),
-        ],
-        (ev) => ev.id,
-      );
-    }
-    return Catalogue(
-      templates: templates,
-      skins: bundled.skins,
-      filters: bundled.filters,
-      events: events,
-      aliases: bundled.aliases,
+Future<Catalogue> loadCatalogue() async => _parseBundled(
+      templatesJson: await _bundledJson('assets/templates/templates.json'),
+      skinsJson: await _bundledJson('assets/templates/skins.json'),
+      themesJson: await _bundledJson('assets/templates/skins/themes.json'),
+      filtersJson: await _bundledJson('assets/templates/filters.json'),
+      eventsJson: await _bundledJson('assets/templates/events.json'),
     );
-  } catch (_) {
-    return bundled;
-  }
-}
-
-/// Catalogue base for remote `asset` layers (`TemplateLayers`,
-/// `TemplateCanvas`): the catalog URL minus its trailing segment.
-/// '' = bundled only.
-String catalogBaseOf(String catalogUrl) {
-  final i = catalogUrl.lastIndexOf('/');
-  return i < 0 ? '' : catalogUrl.substring(0, i);
-}

@@ -82,7 +82,6 @@ class PickerCard extends ConsumerWidget {
                       skin: skin ?? catalogue.skins.first,
                       dressed: dressed,
                       filter: catalogue.filters.first,
-                      catalogBase: catalogBaseOf(env.catalogUrl),
                       width: constraints.maxWidth,
                     ),
                   ),

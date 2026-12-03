@@ -15,7 +15,6 @@ class StickerLayer extends StatefulWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
   final double scale;
-  final String catalogBase;
   final AssetImageLoader? loader;
 
   const StickerLayer({
@@ -23,7 +22,6 @@ class StickerLayer extends StatefulWidget {
     required this.layout,
     required this.skin,
     required this.scale,
-    this.catalogBase = '',
     this.loader,
   });
 
@@ -32,7 +30,6 @@ class StickerLayer extends StatefulWidget {
 }
 
 class _StickerLayerState extends State<StickerLayer> {
-  static final Map<String, CatalogueImageLoader> _defaults = {};
   Map<String, ui.Image> _assets = {};
 
   @override
@@ -46,21 +43,15 @@ class _StickerLayerState extends State<StickerLayer> {
     super.didUpdateWidget(old);
     if (old.skin != widget.skin ||
         old.layout != widget.layout ||
-        old.catalogBase != widget.catalogBase ||
         old.loader != widget.loader) {
       _assets = {};
       _load();
     }
   }
 
-  /// Loader default: bundled-only, atau loader katalog (bundled dulu, lalu
-  /// remote + cache) ketika pemanggil memberi `catalogBase`.
-  AssetImageLoader _resolveLoader() {
-    if (widget.loader != null) return widget.loader!;
-    if (widget.catalogBase.isEmpty) return const BundledImageLoader();
-    return _defaults.putIfAbsent(widget.catalogBase,
-        () => CatalogueImageLoader(catalogBase: widget.catalogBase));
-  }
+  /// Loader default: bundled-only.
+  AssetImageLoader _resolveLoader() =>
+      widget.loader ?? const BundledImageLoader();
 
   Future<void> _load() async {
     final loader = _resolveLoader();

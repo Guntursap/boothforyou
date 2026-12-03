@@ -39,7 +39,6 @@ void main() {
                 builder: (context, _) => EditorPanelHost(
                   controller: controller,
                   catalogue: bundled,
-                  catalogBase: '',
                   onGallery: (_) {},
                   onBooth: (_) {},
                   onReplace: (_) {},
