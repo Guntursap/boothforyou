@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'plus_mark.dart';
 import 'slot_geometry.dart';
+import 'slot_shape.dart';
 import 'slot_style.dart';
 
 /// One canvas slot: outer clip/border, empty-state fill or photo child,
@@ -118,9 +119,12 @@ class SlotTile extends StatelessWidget {
             ),
           ),
         Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.all(
-              Radius.circular(math.max(0.0, radius.topLeft.x - band)),
+          child: ClipPath(
+            clipper: _SlotShapeClipper(
+              shape: style.shape,
+              radius: math.max(0.0, radius.topLeft.x - band),
+              inset: band,
+              scale: scale,
             ),
             child: content,
           ),
@@ -130,6 +134,8 @@ class SlotTile extends StatelessWidget {
             child: CustomPaint(
               painter: _SlotBandPainter(
                 radius: Radius.circular(radius.topLeft.x),
+                shape: style.shape,
+                scale: scale,
                 width: band,
                 // `frameColor` carries the skin's window colour on every
                 // band-painting skin; plain paints no band.
@@ -197,6 +203,8 @@ class _SlotShadowPainter extends CustomPainter {
 /// rect, exactly like the original app's window frame.
 class _SlotBandPainter extends CustomPainter {
   final Radius radius;
+  final String? shape;
+  final double scale;
   final double width;
   final Color color;
 
@@ -211,6 +219,8 @@ class _SlotBandPainter extends CustomPainter {
 
   const _SlotBandPainter({
     required this.radius,
+    required this.shape,
+    required this.scale,
     required this.width,
     required this.color,
     this.stops,
@@ -225,10 +235,12 @@ class _SlotBandPainter extends CustomPainter {
       size.width - inset * 2 - w,
       size.height - inset * 2 - w,
     );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        rect,
-        Radius.circular(math.max(0.0, radius.x - inset - w / 2)),
+    canvas.drawPath(
+      slotShapePath(
+        rect: rect,
+        shape: shape,
+        radius: math.max(0.0, radius.x - inset - w / 2),
+        scale: scale,
       ),
       Paint()
         ..style = PaintingStyle.stroke
@@ -280,7 +292,45 @@ class _SlotBandPainter extends CustomPainter {
       old.width != width ||
       old.color != color ||
       old.radius != radius ||
+      old.shape != shape ||
+      old.scale != scale ||
       old.rimWidth != rimWidth ||
       old.rimColor != rimColor ||
       !listEquals(old.stops, stops);
+}
+
+
+/// Clips a slot's content to the skin's window shape, inset by the band.
+class _SlotShapeClipper extends CustomClipper<Path> {
+  final String? shape;
+  final double radius;
+  final double inset;
+  final double scale;
+
+  const _SlotShapeClipper({
+    required this.shape,
+    required this.radius,
+    required this.inset,
+    required this.scale,
+  });
+
+  @override
+  Path getClip(Size size) => slotShapePath(
+        rect: Rect.fromLTWH(
+          inset,
+          inset,
+          math.max(0, size.width - inset * 2),
+          math.max(0, size.height - inset * 2),
+        ),
+        shape: shape,
+        radius: radius,
+        scale: scale,
+      );
+
+  @override
+  bool shouldReclip(covariant _SlotShapeClipper old) =>
+      old.shape != shape ||
+      old.radius != radius ||
+      old.inset != inset ||
+      old.scale != scale;
 }
