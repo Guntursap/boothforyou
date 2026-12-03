@@ -1,0 +1,1060 @@
+{
+  "device": "192.168.240.112:5555",
+  "screen": [
+    480,
+    1080
+  ],
+  "captured_at": "2026-12-03T15:10:01+00:00",
+  "layout": "strip_classic_3",
+  "canvas_rect": [
+    141,
+    143,
+    339,
+    736
+  ],
+  "skins": {
+    "merry_christmas": {
+      "name": "Merry Christmas",
+      "status": "ok",
+      "editor": "ref_themes/merry_christmas/editor.png",
+      "tile": "ref_themes/_tiles/merry_christmas.png",
+      "carousel_swipes": 0,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "ugly_sweater": {
+      "name": "Ugly Sweater",
+      "status": "ok",
+      "editor": "ref_themes/ugly_sweater/editor.png",
+      "tile": "ref_themes/_tiles/ugly_sweater.png",
+      "carousel_swipes": 1,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "dear_santa": {
+      "name": "Dear Santa",
+      "status": "ok",
+      "editor": "ref_themes/dear_santa/editor.png",
+      "tile": "ref_themes/_tiles/dear_santa.png",
+      "carousel_swipes": 2,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "nice_list": {
+      "name": "Nice List",
+      "status": "ok",
+      "editor": "ref_themes/nice_list/editor.png",
+      "tile": "ref_themes/_tiles/nice_list.png",
+      "carousel_swipes": 4,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "gingerbread_house": {
+      "name": "Gingerbread House",
+      "status": "ok",
+      "editor": "ref_themes/gingerbread_house/editor.png",
+      "tile": "ref_themes/_tiles/gingerbread_house.png",
+      "carousel_swipes": 5,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "snow_globe": {
+      "name": "Let It Snow",
+      "status": "ok",
+      "editor": "ref_themes/snow_globe/editor.png",
+      "tile": "ref_themes/_tiles/snow_globe.png",
+      "carousel_swipes": 6,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "deck_the_halls": {
+      "name": "Deck the Halls",
+      "status": "ok",
+      "editor": "ref_themes/deck_the_halls/editor.png",
+      "tile": "ref_themes/_tiles/deck_the_halls.png",
+      "carousel_swipes": 7,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "wrapped_up": {
+      "name": "Wrapped Up",
+      "status": "ok",
+      "editor": "ref_themes/wrapped_up/editor.png",
+      "tile": "ref_themes/_tiles/wrapped_up.png",
+      "carousel_swipes": 8,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cookies_for_santa": {
+      "name": "Cookies for Santa",
+      "status": "ok",
+      "editor": "ref_themes/cookies_for_santa/editor.png",
+      "tile": "ref_themes/_tiles/cookies_for_santa.png",
+      "carousel_swipes": 10,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "mistletoe": {
+      "name": "Under the Mistletoe",
+      "status": "ok",
+      "editor": "ref_themes/mistletoe/editor.png",
+      "tile": "ref_themes/_tiles/mistletoe.png",
+      "carousel_swipes": 11,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "sleigh_ride": {
+      "name": "Sleigh Ride",
+      "status": "ok",
+      "editor": "ref_themes/sleigh_ride/editor.png",
+      "tile": "ref_themes/_tiles/sleigh_ride.png",
+      "carousel_swipes": 12,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "movie_night": {
+      "name": "Holiday Movie Night",
+      "status": "ok",
+      "editor": "ref_themes/movie_night/editor.png",
+      "tile": "ref_themes/_tiles/movie_night.png",
+      "carousel_swipes": 13,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "first_frost": {
+      "name": "First Frost",
+      "status": "ok",
+      "editor": "ref_themes/first_frost/editor.png",
+      "tile": "ref_themes/_tiles/first_frost.png",
+      "carousel_swipes": 15,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "trick_or_treat": {
+      "name": "Trick or Treat",
+      "status": "ok",
+      "editor": "ref_themes/trick_or_treat/editor.png",
+      "tile": "ref_themes/_tiles/trick_or_treat.png",
+      "carousel_swipes": 16,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "boo": {
+      "name": "BOO!",
+      "status": "ok",
+      "editor": "ref_themes/boo/editor.png",
+      "tile": "ref_themes/_tiles/boo.png",
+      "carousel_swipes": 17,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "happy_halloween": {
+      "name": "Happy Halloween",
+      "status": "ok",
+      "editor": "ref_themes/happy_halloween/editor.png",
+      "tile": "ref_themes/_tiles/happy_halloween.png",
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "spooky_night": {
+      "name": "Spooky Night",
+      "status": "ok",
+      "editor": "ref_themes/spooky_night/editor.png",
+      "tile": "ref_themes/_tiles/spooky_night.png",
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "give_thanks": {
+      "name": "Give Thanks",
+      "status": "ok",
+      "editor": "ref_themes/give_thanks/editor.png",
+      "tile": "ref_themes/_tiles/give_thanks.png",
+      "carousel_swipes": 21,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "gather_together": {
+      "name": "Gather Together",
+      "status": "ok",
+      "editor": "ref_themes/gather_together/editor.png",
+      "tile": "ref_themes/_tiles/gather_together.png",
+      "carousel_swipes": 22,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "harvest_time": {
+      "name": "Harvest Time",
+      "status": "ok",
+      "editor": "ref_themes/harvest_time/editor.png",
+      "tile": "ref_themes/_tiles/harvest_time.png",
+      "carousel_swipes": 23,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "grateful": {
+      "name": "Grateful",
+      "status": "ok",
+      "editor": "ref_themes/grateful/editor.png",
+      "tile": "ref_themes/_tiles/grateful.png",
+      "carousel_swipes": 24,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "turkey_day": {
+      "name": "Turkey Day",
+      "status": "ok",
+      "editor": "ref_themes/turkey_day/editor.png",
+      "tile": "ref_themes/_tiles/turkey_day.png",
+      "carousel_swipes": 25,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "friendsgiving": {
+      "name": "Friendsgiving",
+      "status": "ok",
+      "editor": "ref_themes/friendsgiving/editor.png",
+      "tile": "ref_themes/_tiles/friendsgiving.png",
+      "carousel_swipes": 26,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "happy_new_year": {
+      "name": "Happy New Year",
+      "status": "ok",
+      "editor": "ref_themes/happy_new_year/editor.png",
+      "tile": "ref_themes/_tiles/happy_new_year.png",
+      "carousel_swipes": 28,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cheers": {
+      "name": "Cheers",
+      "status": "ok",
+      "editor": "ref_themes/cheers/editor.png",
+      "tile": "ref_themes/_tiles/cheers.png",
+      "carousel_swipes": 29,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "countdown": {
+      "name": "Countdown",
+      "status": "ok",
+      "editor": "ref_themes/countdown/editor.png",
+      "tile": "ref_themes/_tiles/countdown.png",
+      "carousel_swipes": 30,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "disco_night": {
+      "name": "Disco Night",
+      "status": "ok",
+      "editor": "ref_themes/disco_night/editor.png",
+      "tile": "ref_themes/_tiles/disco_night.png",
+      "carousel_swipes": 31,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "resolutions": {
+      "name": "Resolutions",
+      "status": "ok",
+      "editor": "ref_themes/resolutions/editor.png",
+      "tile": "ref_themes/_tiles/resolutions.png",
+      "carousel_swipes": 32,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "april_showers": {
+      "name": "April Showers",
+      "status": "ok",
+      "editor": "ref_themes/april_showers/editor.png",
+      "tile": "ref_themes/_tiles/april_showers.png",
+      "carousel_swipes": 35,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "hello_spring": {
+      "name": "Hello Spring",
+      "status": "ok",
+      "editor": "ref_themes/hello_spring/editor.png",
+      "tile": "ref_themes/_tiles/hello_spring.png",
+      "carousel_swipes": 36,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "butterfly_garden": {
+      "name": "Butterfly Garden",
+      "status": "ok",
+      "editor": "ref_themes/butterfly_garden/editor.png",
+      "tile": "ref_themes/_tiles/butterfly_garden.png",
+      "carousel_swipes": 37,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "rainbow_days": {
+      "name": "Rainbow Days",
+      "status": "ok",
+      "editor": "ref_themes/rainbow_days/editor.png",
+      "tile": "ref_themes/_tiles/rainbow_days.png",
+      "carousel_swipes": 38,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "sunny_days": {
+      "name": "Sunny Days",
+      "status": "ok",
+      "editor": "ref_themes/sunny_days/editor.png",
+      "tile": "ref_themes/_tiles/sunny_days.png",
+      "carousel_swipes": 39,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "beach_day": {
+      "name": "Beach Day",
+      "status": "ok",
+      "editor": "ref_themes/beach_day/editor.png",
+      "tile": "ref_themes/_tiles/beach_day.png",
+      "carousel_swipes": 40,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "sweater_weather": {
+      "name": "Sweater Weather",
+      "status": "ok",
+      "editor": "ref_themes/sweater_weather/editor.png",
+      "tile": "ref_themes/_tiles/sweater_weather.png",
+      "carousel_swipes": 42,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "apple_picking": {
+      "name": "Apple Picking",
+      "status": "ok",
+      "editor": "ref_themes/apple_picking/editor.png",
+      "tile": "ref_themes/_tiles/apple_picking.png",
+      "carousel_swipes": 43,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "pumpkin_spice": {
+      "name": "Pumpkin Spice",
+      "status": "ok",
+      "editor": "ref_themes/pumpkin_spice/editor.png",
+      "tile": "ref_themes/_tiles/pumpkin_spice.png",
+      "carousel_swipes": 44,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "forest_walk": {
+      "name": "Forest Walk",
+      "status": "ok",
+      "editor": "ref_themes/forest_walk/editor.png",
+      "tile": "ref_themes/_tiles/forest_walk.png",
+      "carousel_swipes": 45,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "golden_hour": {
+      "name": "Golden Hour",
+      "status": "ok",
+      "editor": "ref_themes/golden_hour/editor.png",
+      "tile": "ref_themes/_tiles/golden_hour.png",
+      "carousel_swipes": 46,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "polka_day": {
+      "name": "Polka Day",
+      "status": "ok",
+      "editor": "ref_themes/polka_day/editor.png",
+      "tile": "ref_themes/_tiles/polka_day.png",
+      "carousel_swipes": 47,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "sweet_spooky": {
+      "name": "Sweet & Spooky",
+      "status": "ok",
+      "editor": "ref_themes/sweet_spooky/editor.png",
+      "tile": "ref_themes/_tiles/sweet_spooky.png",
+      "carousel_swipes": 4,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "halloween_party": {
+      "name": "Halloween Party",
+      "status": "ok",
+      "editor": "ref_themes/halloween_party/editor.png",
+      "tile": "ref_themes/_tiles/halloween_party.png",
+      "carousel_swipes": 5,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "ghost_squad": {
+      "name": "Ghost Squad",
+      "status": "ok",
+      "editor": "ref_themes/ghost_squad/editor.png",
+      "tile": "ref_themes/_tiles/ghost_squad.png",
+      "carousel_swipes": 6,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "witchy_vibes": {
+      "name": "Witchy Vibes",
+      "status": "ok",
+      "editor": "ref_themes/witchy_vibes/editor.png",
+      "tile": "ref_themes/_tiles/witchy_vibes.png",
+      "carousel_swipes": 7,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "happy_thanksgiving": {
+      "name": "Happy Thanksgiving",
+      "status": "ok",
+      "editor": "ref_themes/happy_thanksgiving/editor.png",
+      "tile": "ref_themes/_tiles/happy_thanksgiving.png",
+      "carousel_swipes": 8,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "gobble_gobble": {
+      "name": "Gobble Gobble",
+      "status": "ok",
+      "editor": "ref_themes/gobble_gobble/editor.png",
+      "tile": "ref_themes/_tiles/gobble_gobble.png",
+      "carousel_swipes": 10,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "thankful": {
+      "name": "Thankful & Full",
+      "status": "ok",
+      "editor": "ref_themes/thankful/editor.png",
+      "tile": "ref_themes/_tiles/thankful.png",
+      "carousel_swipes": 11,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "falling_leaves": {
+      "name": "Friends & Feasts",
+      "status": "ok",
+      "editor": "ref_themes/falling_leaves/editor.png",
+      "tile": "ref_themes/_tiles/falling_leaves.png",
+      "carousel_swipes": 12,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "pass_the_pie": {
+      "name": "Pass the Pie",
+      "status": "ok",
+      "editor": "ref_themes/pass_the_pie/editor.png",
+      "tile": "ref_themes/_tiles/pass_the_pie.png",
+      "carousel_swipes": 13,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cozy_crew": {
+      "name": "Cozy Crew",
+      "status": "ok",
+      "editor": "ref_themes/cozy_crew/editor.png",
+      "tile": "ref_themes/_tiles/cozy_crew.png",
+      "carousel_swipes": 15,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "ball_drop": {
+      "name": "Ball Drop",
+      "status": "ok",
+      "editor": "ref_themes/ball_drop/editor.png",
+      "tile": "ref_themes/_tiles/ball_drop.png",
+      "carousel_swipes": 17,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "midnight_kiss": {
+      "name": "Midnight Kiss",
+      "status": "ok",
+      "editor": "ref_themes/midnight_kiss/editor.png",
+      "tile": "ref_themes/_tiles/midnight_kiss.png",
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "spring_bloom": {
+      "name": "Spring Bloom",
+      "status": "ok",
+      "editor": "ref_themes/spring_bloom/editor.png",
+      "tile": "ref_themes/_tiles/spring_bloom.png",
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cherry_blossom": {
+      "name": "Cherry Blossom",
+      "status": "ok",
+      "editor": "ref_themes/cherry_blossom/editor.png",
+      "tile": "ref_themes/_tiles/cherry_blossom.png",
+      "carousel_swipes": 21,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "two_scoops": {
+      "name": "Two Scoops",
+      "status": "ok",
+      "editor": "ref_themes/two_scoops/editor.png",
+      "tile": "ref_themes/_tiles/two_scoops.png",
+      "carousel_swipes": 24,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "tropical_vibes": {
+      "name": "Tropical Vibes",
+      "status": "ok",
+      "editor": "ref_themes/tropical_vibes/editor.png",
+      "tile": "ref_themes/_tiles/tropical_vibes.png",
+      "carousel_swipes": 25,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "one_in_a_melon": {
+      "name": "One in a Melon",
+      "status": "ok",
+      "editor": "ref_themes/one_in_a_melon/editor.png",
+      "tile": "ref_themes/_tiles/one_in_a_melon.png",
+      "carousel_swipes": 26,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "summer_nights": {
+      "name": "Summer Nights",
+      "status": "ok",
+      "editor": "ref_themes/summer_nights/editor.png",
+      "tile": "ref_themes/_tiles/summer_nights.png",
+      "carousel_swipes": 27,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "dear_diary": {
+      "name": "Dear Diary",
+      "status": "ok",
+      "editor": "ref_themes/dear_diary/editor.png",
+      "tile": "ref_themes/_tiles/dear_diary.png",
+      "carousel_swipes": 29,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "seoul_days": {
+      "name": "Seoul Days",
+      "status": "ok",
+      "editor": "ref_themes/seoul_days/editor.png",
+      "tile": "ref_themes/_tiles/seoul_days.png",
+      "carousel_swipes": 30,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cherry_picnic": {
+      "name": "Cherry Picnic",
+      "status": "ok",
+      "editor": "ref_themes/cherry_picnic/editor.png",
+      "tile": "ref_themes/_tiles/cherry_picnic.png",
+      "carousel_swipes": 31,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "film_roll": {
+      "name": "Film Roll",
+      "status": "ok",
+      "editor": "ref_themes/film_roll/editor.png",
+      "tile": "ref_themes/_tiles/film_roll.png",
+      "carousel_swipes": 32,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "garden_bloom": {
+      "name": "Garden Bloom",
+      "status": "ok",
+      "editor": "ref_themes/garden_bloom/editor.png",
+      "tile": "ref_themes/_tiles/garden_bloom.png",
+      "carousel_swipes": 34,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "mega_mendung": {
+      "name": "Mega Mendung",
+      "status": "ok",
+      "editor": "ref_themes/mega_mendung/editor.png",
+      "tile": "ref_themes/_tiles/mega_mendung.png",
+      "carousel_swipes": 35,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "kawung": {
+      "name": "Batik Kawung",
+      "status": "ok",
+      "editor": "ref_themes/kawung/editor.png",
+      "tile": "ref_themes/_tiles/kawung.png",
+      "carousel_swipes": 36,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "snow_day": {
+      "name": "Snow Day",
+      "status": "ok",
+      "editor": "ref_themes/snow_day/editor.png",
+      "tile": "ref_themes/_tiles/snow_day.png",
+      "carousel_swipes": 1,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cozy_cocoa": {
+      "name": "Cozy Cocoa",
+      "status": "ok",
+      "editor": "ref_themes/cozy_cocoa/editor.png",
+      "tile": "ref_themes/_tiles/cozy_cocoa.png",
+      "carousel_swipes": 2,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "frosty_friends": {
+      "name": "Frosty Friends",
+      "status": "ok",
+      "editor": "ref_themes/frosty_friends/editor.png",
+      "tile": "ref_themes/_tiles/frosty_friends.png",
+      "carousel_swipes": 4,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cabin_days": {
+      "name": "Cabin Days",
+      "status": "ok",
+      "editor": "ref_themes/cabin_days/editor.png",
+      "tile": "ref_themes/_tiles/cabin_days.png",
+      "carousel_swipes": 5,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "chill_vibes": {
+      "name": "Chill Vibes",
+      "status": "ok",
+      "editor": "ref_themes/chill_vibes/editor.png",
+      "tile": "ref_themes/_tiles/chill_vibes.png",
+      "carousel_swipes": 6,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "hello_fall": {
+      "name": "Hello Fall",
+      "status": "ok",
+      "editor": "ref_themes/hello_fall/editor.png",
+      "tile": "ref_themes/_tiles/hello_fall.png",
+      "carousel_swipes": 14,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "y2k_baby": {
+      "name": "Y2K Baby",
+      "status": "ok",
+      "editor": "ref_themes/y2k_baby/editor.png",
+      "tile": "ref_themes/_tiles/y2k_baby.png",
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "starry_night": {
+      "name": "Starry Night",
+      "status": "ok",
+      "editor": "ref_themes/starry_night/editor.png",
+      "tile": "ref_themes/_tiles/starry_night.png",
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "candy_shop": {
+      "name": "Candy Shop",
+      "status": "ok",
+      "editor": "ref_themes/candy_shop/editor.png",
+      "tile": "ref_themes/_tiles/candy_shop.png",
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "party_time": {
+      "name": "Party Time",
+      "status": "ok",
+      "editor": "ref_themes/party_time/editor.png",
+      "tile": "ref_themes/_tiles/party_time.png",
+      "carousel_swipes": 21,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "little_moments": {
+      "name": "Little Moments",
+      "status": "ok",
+      "editor": "ref_themes/little_moments/editor.png",
+      "tile": "ref_themes/_tiles/little_moments.png",
+      "carousel_swipes": 23,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "party_ticket": {
+      "name": "Party Ticket",
+      "status": "ok",
+      "editor": "ref_themes/party_ticket/editor.png",
+      "tile": null,
+      "carousel_swipes": 8,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    }
+  },
+  "unmatched": {
+    "santaclaus": 7,
+    "merrychristmas": 1,
+    "uglysweater": 1,
+    "dearsanta": 2,
+    "nicelist": 1,
+    "gingerbreadhouse": 1,
+    "letitsnow": 1,
+    "deckthehalls": 2,
+    "wrappedup": 2,
+    "cookiesforsanta": 1,
+    "underthemistletoe": 1,
+    "sleighride": 1,
+    "holidaymovienight": 1,
+    "firstfrost": 1,
+    "trickortreat": 1,
+    "boo": 1,
+    "happyhalloween": 1,
+    "spookynight": 2,
+    "sweetspooky": 1,
+    "halloweenparty": 1,
+    "ghostsquad": 1,
+    "witchyvibes": 2,
+    "happythanksgiving": 2,
+    "givethanks": 1,
+    "gathertogether": 1,
+    "harvesttime": 2,
+    "grateful": 2,
+    "turkeyday": 1,
+    "friendsgiving": 1,
+    "gobblegobble": 1,
+    "thankfulfull": 2,
+    "friendsfeasts": 1,
+    "passthepie": 1,
+    "cozycrew": 1,
+    "happynewyear": 2,
+    "cheers": 1,
+    "countdown": 1,
+    "disconight": 1,
+    "resolutions": 1
+  },
+  "project": null
+}
