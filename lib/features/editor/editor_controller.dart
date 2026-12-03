@@ -276,39 +276,56 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// "Latar" palette app original selain chip pertama, dibaca per-chip dari
+  /// capture panel Bingkai (`ref_colour_panel/README.md`). Chip pertama =
+  /// warna skin aktif ([bgFirst]).
   static const bgPalette = [
-    Color(0xFFF6C453),
-    Color(0xFFF5A623),
-    Color(0xFFF49AC1),
-    Color(0xFFE53888),
-    Color(0xFF9B7EDE),
-    Color(0xFF7FB2E5),
-    Color(0xFF7FD8B6),
+    Color(0xFFFFD666),
+    Color(0xFFFF9F43),
+    Color(0xFFFF8FB8),
+    Color(0xFFE63E7A),
+    Color(0xFFB794F6),
+    Color(0xFF7FB4F0),
+    Color(0xFF7ED9C4),
+    Color(0xFF9BE15D),
+    Color(0xFFC8102E),
+    Color(0xFF6E3C1E),
+    Color(0xFF1F6B52),
+    Color(0xFF1E3AA0),
+    Color(0xFF3B1F6E),
+    Color(0xFF1E1433),
+    Color(0xFF2A2526),
+    Color(0xFF0E0C0D),
+    Color(0xFFFFFFFF),
+    Color(0xFFFDFBF9),
+    Color(0xFFF4EBDD),
+    Color(0xFFF6E8EC),
+    Color(0xFFE7F0F4),
+    Color(0xFFDCEFE8),
+    Color(0xFFF2ECD9),
   ];
 
+  /// "Warna tanggal" palette selain chip pertama (skin accent).
   static const datePalette = [
-    Colors.black,
-    Colors.white,
-    Color(0xFFC62828),
-    Color(0xFFD81B60),
-    Color(0xFFF5A623),
-    Color(0xFF2E7D5B),
-    Color(0xFF3568D4),
+    Color(0xFF1A1718),
+    Color(0xFFF2ECEA),
+    Color(0xFFB3232F),
+    Color(0xFFC2415C),
+    Color(0xFFD98324),
+    Color(0xFF256B57),
+    Color(0xFF2F5D8C),
+    Color(0xFF6B4A8F),
+    Color(0xFFF0D68A),
   ];
 
-  /// First swatch mirrors the template default: the skin background
-  /// (only when colored, like the original).
-  Color? get _bgFirst {
-    final bg = _skin.background;
-    return bg.computeLuminance() < 0.85 && !bgPalette.contains(bg) ? bg : null;
-  }
+  /// Swatch pertama = warna skin aktif. Original menampilkannya untuk semua
+  /// skin (dots `#FFF3E2`, `ugly_sweater` `#B3202C`).
+  Color get bgFirst => _skin.background;
 
-  List<Color> get bgOptions {
-    final f = _bgFirst;
-    return f == null ? bgPalette : [f, ...bgPalette];
-  }
+  List<Color> get bgOptions =>
+      [bgFirst, ...bgPalette.where((c) => c != bgFirst)];
 
-  Color? get bgSelected => _bgOverride ?? _bgFirst;
+  Color? get bgSelected => _bgOverride ?? bgFirst;
 
   void toggleBackground(Color c) {
     final sb = _skin.background;
@@ -318,15 +335,14 @@ class EditorController extends ChangeNotifier {
 
   Color? get dateDefault {
     final cap = _layout.caption;
-    return cap == null ? null : (cap.useAccent ? _skin.accent : Colors.black87);
+    return cap == null
+        ? null
+        : (cap.useAccent ? _skin.accent : const Color(0xFF1A1718));
   }
 
-  List<Color> get dateOptions {
-    final d = dateDefault;
-    return d != null && !datePalette.contains(d)
-        ? [d, ...datePalette]
-        : datePalette;
-  }
+  /// Chip pertama baris tanggal = accent skin aktif (capture original).
+  List<Color> get dateOptions =>
+      [_skin.accent, ...datePalette.where((c) => c != _skin.accent)];
 
   void toggleCaptionColor(Color c) {
     final d = dateDefault;
