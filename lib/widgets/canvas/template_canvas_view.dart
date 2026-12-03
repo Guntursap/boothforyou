@@ -146,6 +146,7 @@ class TemplateCanvasView extends StatelessWidget {
       geometry: geometry,
       scale: scale,
       selected: selected,
+      slotIndex: i,
       backgroundOverride: backgroundOverride,
       thumbnail: thumbnail,
     );
