@@ -127,17 +127,6 @@ class SlotStyle {
   final double rimWidth;
   final Color rimColor;
 
-  /// `window.colors` when the skin authors more than one, i.e. the band is
-  /// a gradient across its thickness (outer stop first). Null on the
-  /// single-colour skins, where [frameColor] paints the whole band.
-  ///
-  /// 5 of the 77 themed skins ship 3 stops (`trick_or_treat`, `boo`,
-  /// `friendsgiving`, `rainbow_days`, `party_time`). Interpolating across
-  /// the band thickness is unverified against the original app: every
-  /// reference capture is a single-colour skin, so the rule is data-driven
-  /// and pinned by `test/skin_dressing_test.dart`.
-  final List<Color>? frameStops;
-
   /// `window.shape` of a themed skin: rect, round, wavy, scallop or cloud.
   /// Null for plain/legacy skins (drawn as a rounded rectangle).
   final String? shape;
@@ -159,7 +148,6 @@ class SlotStyle {
     this.shadow = 0,
     this.rimWidth = 0,
     this.rimColor = slotFrameCream,
-    this.frameStops,
     this.shape,
   });
 
@@ -169,6 +157,9 @@ class SlotStyle {
     required SlotGeometry geometry,
     required double scale,
     required bool selected,
+    /// Index slot di layout. `window.colors` berisi satu warna per slot, jadi
+    /// skin bertiga warna menggambar band slot 0/1/2 dengan warna berbeda.
+    int slotIndex = 0,
     Color? backgroundOverride,
     /// Panel mini: empty slots get the original tile tint (white 16% over the
     /// body; plain is #DEDEDE) instead of the canvas 7%.
@@ -214,30 +205,26 @@ class SlotStyle {
     var shadow = 0.0;
     var rimWidth = 0.0;
     var rimColor = slotFrameCream;
-    List<Color>? frameStops;
     // Fractions of the design; multiplied by the slot's own short side
     // where the band is drawn.
     final winW = (win?['width'] as num?)?.toDouble() ?? 0;
     final rimW = (win?['rimWidth'] as num?)?.toDouble() ?? 0;
     if (themed) {
-      final winColors = win?['colors'] as List?;
-      final stops = <Color>[
-        if (winColors != null)
-          for (final c in winColors)
-            if (c is String) parseHex(c, slotFrameCream),
-      ];
-      frameColor = parseHex(
-        (winColors != null && winColors.isNotEmpty
-                ? winColors.first as String?
-                : null) ??
-            win?['color'] as String?,
-        slotFrameCream,
-      );
-      if (stops.length > 1) {
-        frameStops = [
-          for (final c in stops) c.withValues(alpha: 1.0),
-        ];
+      // `window.colors` = satu warna per slot (bukan gradasi tebal band):
+      // capture `trick_or_treat` di app asli memberi slot 0/1/2 =
+      // orange/kuning/orange, `friendsgiving` hijau/biru/kuning, dan
+      // `rainbow_days` (5 warna) memutar palet untuk slot ke-4..5.
+      final rawColors = win?['colors'];
+      final palette = <String>[];
+      if (rawColors is List) {
+        for (final c in rawColors) {
+          if (c is String) palette.add(c);
+        }
       }
+      final picked = palette.isEmpty
+          ? (win?['color'] as String?)
+          : palette[slotIndex % palette.length];
+      frameColor = parseHex(picked, slotFrameCream);
       // The band follows the *slot*, not the canvas: a canvas-short-side
       // fraction drew 12.2 design on every layout, so grids came out
       // 2.4x too heavy. The original's band is `(window.width +
@@ -256,14 +243,17 @@ class SlotStyle {
       // band (thankful, film_roll, little_moments) renders under half a
       // pixel and vanishes; 8 design ≈ 0.9 px keeps the frame readable.
       if (thumbnail) frameBand = math.max(frameBand, 8.0);
-      // Original: empty themed slot = body +7% white on the canvas
-      // (`#B3202C`→`#B8303B`), +16% in the panel minis (`#B3202C`→`#BF444E`,
-      // `#3B1F6E`→`#5A4385`) — `ref_colour_panel/README.md`.
-      fillColor = Color.alphaBlend(
-        Color(thumbnail ? 0x29FFFFFF : 0x12FFFFFF),
-        bg,
-      );
-      plusColor = const Color(0xFFFFFFFF);
+      // Empty themed slot, terukur di app asli: body gelap +7% putih
+      // (`#B3202C`→`#B8303B`, `#3B1F6E`→`#5A4385`), body terang -5% hitam
+      // (`#FFF8EE`→`#F2ECE2`, `#FFFFFF`→`#F2F2F2`). Glyph plus mengikuti
+      // arah yang sama: putih di body gelap, hitam 26% di body terang.
+      final fillShade = thumbnail
+          ? const Color(0x29FFFFFF)
+          : (light ? kLegacyFillShade : const Color(0x12FFFFFF));
+      fillColor = Color.alphaBlend(fillShade, bg);
+      plusColor = light
+          ? Color.alphaBlend(kLegacyPlusShade, bg)
+          : const Color(0xFFFFFFFF);
       // `rimWidth` is the outer part of that band and paints in `rimColor`;
       // the frame colour only covers the part `window.width` asks for.
       if (rimW > 0 && winW + rimW > 0) {
@@ -352,7 +342,6 @@ class SlotStyle {
       shadow: shadow,
       rimWidth: rimWidth,
       rimColor: rimColor,
-      frameStops: frameStops,
       shape: shape,
     );
   }

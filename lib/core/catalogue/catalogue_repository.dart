@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'models.dart';
 
-/// Bundled catalogue only — no remote overlay. 104 template, 90 skin,
+/// Bundled catalogue only — no remote overlay. 104 template, 93 skin,
 /// 20 filter, 4 event, all read from `assets/templates/`.
 ///
 /// [skins] order matches Play: themes.json first, then skins.json-only
@@ -117,7 +117,9 @@ Catalogue _parseBundled({
       .map((e) => LayoutTemplate.fromJson(e as Map<String, dynamic>))
       .toList();
   // Play order: themes.json first, then skins.json-only ids.
-  // Shared ids (kawung, mega_mendung, cherry_picnic) keep themes position+body.
+  // Shared ids: legacy yang bertabrakan dengan tema memakai sufiks
+  // `_legacy` (kawung_legacy, ...), jadi filter di bawah tidak membuang
+  // body legacy apa pun. Id baru yang bertabrakan wajib disufiks juga.
   final themeSkins = ((themesJson['skins'] as List?) ?? const [])
       .map((e) => SkinDef.fromJson(e as Map<String, dynamic>))
       .toList();
