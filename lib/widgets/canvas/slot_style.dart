@@ -118,6 +118,10 @@ class SlotStyle {
   /// and pinned by `test/skin_dressing_test.dart`.
   final List<Color>? frameStops;
 
+  /// `window.shape` of a themed skin: rect, round, wavy, scallop or cloud.
+  /// Null for plain/legacy skins (drawn as a rounded rectangle).
+  final String? shape;
+
   const SlotStyle({
     required this.radius,
     required this.border,
@@ -135,6 +139,7 @@ class SlotStyle {
     this.rimWidth = 0,
     this.rimColor = slotFrameCream,
     this.frameStops,
+    this.shape,
   });
 
   factory SlotStyle.resolve({
@@ -150,6 +155,7 @@ class SlotStyle {
   }) {
     final chrome = skin.raw['slot'] is Map ? skin.raw['slot'] as Map : null;
     final win = skin.raw['window'] as Map?;
+    final shape = win?['shape'] as String?;
     final themed = skin.raw['bands'] is Map;
     /// The plain skin ships neither a window nor slot chrome: no frame,
     /// grey fill, grey cross — measured on the original app.
@@ -160,10 +166,18 @@ class SlotStyle {
     // `cornerRadius: 0` in a layout JSON means "not authored", not
     // "square corners": the original app rounds every slot, 96 design
     // units on polaroid_1's 912-unit slot, for the plain skin too.
+    // `round` and `cloud` windows are rounder than the measured default:
+    // Spooky Night (round) reads ~0.14 of the slot's short side and the
+    // Thanksgiving/cloud window ~0.10, against 0.066 on the rect skins.
+    final shapeRadius = switch (shape) {
+      'round' => 0.14,
+      'cloud' => 0.10,
+      _ => kSlotRadiusFactor,
+    };
     final radius = geometry.cornerRadius > 0
         ? BorderRadius.all(geometry.toSlotRect().displayRadius(scale))
         : BorderRadius.circular(
-            shortPx * (plain ? kPlainRadiusFactor : kSlotRadiusFactor));
+            shortPx * (plain ? kPlainRadiusFactor : shapeRadius));
     final border = (swPx * 0.012).clamp(2.0, 5.0);
     final bg = backgroundOverride ?? skin.background;
     final light = bg.computeLuminance() > 0.6;
@@ -300,6 +314,7 @@ class SlotStyle {
       rimWidth: rimWidth,
       rimColor: rimColor,
       frameStops: frameStops,
+      shape: shape,
     );
   }
 }

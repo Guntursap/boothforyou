@@ -59,7 +59,7 @@ class StickerScene extends StatelessWidget {
       child: Stack(
         children: [
           for (final m in decor)
-            if (m is Map) _decor(m, bands, band, s),
+            if (m is Map) ..._decorTiles(m, bands, band, s),
           for (final p in placed)
             if (p.asset == null)
               Positioned(
@@ -90,32 +90,34 @@ class StickerScene extends StatelessWidget {
     );
   }
 
-  /// Satu item decor: gambar asset (opsional dengan halo die-cut) atau
-  /// shape prosedural. Item tanpa payload, atau aset yang belum termuat,
-  /// tidak menggambar apa pun.
-  Widget _decor(Map m, Map? bands, BandScale band, double scale) {
-    final place = placeDecor(
+  /// Satu item decor (boleh berupa beberapa tile bila `repeat`): gambar
+  /// asset (opsional dengan halo die-cut) atau shape prosedural. Item tanpa
+  /// payload, atau aset yang belum termuat, tidak menggambar apa pun.
+  Iterable<Widget> _decorTiles(
+      Map m, Map? bands, BandScale band, double scale) sync* {
+    final places = placeDecorTiles(
       m,
       band: band,
       layout: layout,
       scale: scale,
       bands: bands,
     );
-    if (place == null) return const SizedBox.shrink();
-    final img = place.asset != null ? assets[place.asset] : null;
-    if (place.shape == null && img == null) return const SizedBox.shrink();
-    Widget art = place.shape != null
-        ? ShapeSticker(shape: place.shape, color: place.color)
-        : ImageSticker(image: img!);
-    if (place.dieCut && img != null) {
-      art = DieCutSticker(image: img, child: art);
+    for (final place in places) {
+      final img = place.asset != null ? assets[place.asset] : null;
+      if (place.shape == null && img == null) continue;
+      Widget art = place.shape != null
+          ? ShapeSticker(shape: place.shape, color: place.color)
+          : ImageSticker(image: img!);
+      if (place.dieCut && img != null) {
+        art = DieCutSticker(image: img, child: art);
+      }
+      yield Positioned(
+        left: place.rect.left,
+        top: place.rect.top,
+        width: place.rect.width,
+        height: place.rect.height,
+        child: art,
+      );
     }
-    return Positioned(
-      left: place.rect.left,
-      top: place.rect.top,
-      width: place.rect.width,
-      height: place.rect.height,
-      child: art,
-    );
   }
 }
