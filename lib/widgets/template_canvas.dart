@@ -36,6 +36,11 @@ class TemplateCanvas extends StatefulWidget {
   /// or fill — empty slots show the skin background, like the original.
   final bool hideChrome;
 
+  /// Panel mini render (Bingkai carousel): keeps the slot frame/fill, drops
+  /// the empty-slot plus, and tints empty slots like the original tiles
+  /// (`ref_colour_panel/README.md`).
+  final bool thumbnail;
+
   /// "Latar" background override (Bingkai panel). Null = skin background.
   final Color? backgroundOverride;
 
@@ -60,6 +65,7 @@ class TemplateCanvas extends StatefulWidget {
     this.onSlotTap,
     this.displayWidth = 300,
     this.hideChrome = false,
+    this.thumbnail = false,
     this.backgroundOverride,
     this.captionColor,
     this.catalogBase = '',
@@ -123,6 +129,7 @@ class TemplateCanvasState extends State<TemplateCanvas> {
       onSlotTap: widget.onSlotTap,
       displayWidth: widget.displayWidth,
       hideChrome: widget.hideChrome,
+      thumbnail: widget.thumbnail,
       backgroundOverride: widget.backgroundOverride,
       captionColor: widget.captionColor,
       catalogBase: widget.catalogBase,

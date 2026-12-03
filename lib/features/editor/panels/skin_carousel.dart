@@ -8,8 +8,6 @@ class SkinCarousel extends StatelessWidget {
   final List<SkinDef> skins;
   final String activeSkinId;
   final LayoutTemplate layout;
-  final String captionPreview;
-  final Color? captionPreviewColor;
   final String catalogBase;
   final void Function(SkinDef) onPickSkin;
 
@@ -18,8 +16,6 @@ class SkinCarousel extends StatelessWidget {
     required this.skins,
     required this.activeSkinId,
     required this.layout,
-    required this.captionPreview,
-    required this.captionPreviewColor,
     required this.onPickSkin,
     this.catalogBase = '',
   });
@@ -27,10 +23,10 @@ class SkinCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 144,
+      height: 140,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
         itemCount: skins.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
@@ -44,8 +40,6 @@ class SkinCarousel extends StatelessWidget {
               layout: layout,
               skin: s,
               active: active,
-              captionPreview: captionPreview,
-              captionPreviewColor: captionPreviewColor,
               catalogBase: catalogBase,
               onTap: () => onPickSkin(s),
             ),
