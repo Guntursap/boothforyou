@@ -71,7 +71,9 @@ class SlotTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: style.fillColor,
               borderRadius: radius,
-              border: style.showEmptyBorder && !style.themed
+              border: style.showEmptyBorder &&
+                      style.strokeEmptyBorder &&
+                      !style.themed
                   ? Border.all(
                       color: selected ? slotSelectionOrange : style.frameColor,
                       width: selected ? style.frameWidth + 1 : style.frameWidth,

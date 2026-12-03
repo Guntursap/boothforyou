@@ -31,6 +31,13 @@ class SkinPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shortSide = min(layout.canvasW, layout.canvasH) * scale;
     final raw = skin.raw;
+    // Skin legacy (`skins.json`: tanpa `bands`/`decor`) tidak menggambar
+    // `plate` dan tidak menggambar bingkai film. Capture JemBooth: margin
+    // kanvas 12 skin legacy hanya berisi background/pola/stiker (warna plate
+    // muncul semata di pill tanggal), dan `film` tidak punya satu piksel
+    // warna lubang (#E8E2D5). Skin tema (`bands`/`decor`) tetap memakai
+    // keduanya.
+    final legacy = raw['bands'] == null && raw['decor'] == null;
     // Hard clip: pattern strokes (rotated stripes) must never bleed
     // outside the canvas box (Play parity: viewport stays clean).
     canvas.save();
@@ -74,7 +81,7 @@ class SkinPainter extends CustomPainter {
       _paintPattern(canvas, size, shortSide, pattern);
     }
     final plate = raw['plate'] as Map?;
-    if (plate != null) {
+    if (plate != null && !legacy) {
       final pad = ((plate['padding'] as num?)?.toDouble() ?? 0) * shortSide;
       // Zero padding means no plate (full-bleed would hide the skin).
       if (pad >= 1.0) {
@@ -111,7 +118,7 @@ class SkinPainter extends CustomPainter {
     // NOTE: no canvas-level window/rim stroke (Play parity): the original
     // draws no rim at the canvas edge; window styling lives on the
     // per-slot frames. Plate + film paths above are kept.
-    if ((raw['frame'] as String?) == 'film') {
+    if (!legacy && (raw['frame'] as String?) == 'film') {
       _paintFilmFrame(canvas, size);
     }
     canvas.restore();

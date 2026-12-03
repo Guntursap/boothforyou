@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/catalogue/models.dart';
+import '../../../core/image/image_loader.dart';
 import '../../../widgets/template_canvas.dart';
 
 /// Preview proyek: canvas template tanpa foto, memakai tanggal caption
@@ -10,11 +11,15 @@ class ProjectPreview extends StatelessWidget {
   final SkinDef skin;
   final FilterDef filter;
 
+  /// Image loader override (golden/capture tests pre-load assets).
+  final AssetImageLoader? loader;
+
   const ProjectPreview({
     super.key,
     required this.template,
     required this.skin,
     required this.filter,
+    this.loader,
   });
 
   @override
@@ -32,6 +37,7 @@ class ProjectPreview extends StatelessWidget {
             ) ??
             '',
         displayWidth: template.canvasW,
+        loader: loader,
       ),
     );
   }

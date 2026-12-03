@@ -50,6 +50,11 @@ class StickerScene extends StatelessWidget {
             w: w,
             h: h,
             shortSide: shortSide,
+            slotRects: [
+              for (final slot in layout.slots)
+                Rect.fromLTWH(
+                    slot.x * s, slot.y * s, slot.w * s, slot.h * s),
+            ],
           );
     final bands = skin.raw['bands'] as Map?;
     final band = BandScale.fromSkin(skin, layout);

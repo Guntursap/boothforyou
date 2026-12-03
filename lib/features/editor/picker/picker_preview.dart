@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/catalogue/models.dart';
+import '../../../core/image/image_loader.dart';
 import '../../../widgets/strip_thumb.dart';
 import '../../../widgets/template_canvas.dart';
 
@@ -12,6 +13,9 @@ class PickerPreview extends StatelessWidget {
   final FilterDef filter;
   final double width;
 
+  /// Image loader override (golden/capture tests pre-load assets).
+  final AssetImageLoader? loader;
+
   const PickerPreview({
     super.key,
     required this.template,
@@ -19,6 +23,7 @@ class PickerPreview extends StatelessWidget {
     required this.dressed,
     required this.filter,
     required this.width,
+    this.loader,
   });
 
   @override
@@ -40,6 +45,7 @@ class PickerPreview extends StatelessWidget {
                       ) ??
                       '',
                   displayWidth: width,
+                  loader: loader,
                 ),
               ),
             ),
