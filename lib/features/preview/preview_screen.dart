@@ -23,6 +23,11 @@ const kPreviewLayoutId = String.fromEnvironment(
 /// 4 = bottom-right; <= 0 = off.
 const kPreviewZoom = int.fromEnvironment('PREVIEW_ZOOM', defaultValue: -1);
 
+/// `1` renders the canvas at scale 1.0 (600 px wide, font asli) dan
+/// menggulir ke band tanggal. Render test memakai font Ahem, jadi metrik
+/// glyph caption (`cx`, `h`) hanya bisa dinilai di sini.
+const kPreviewFull = String.fromEnvironment('PREVIEW_FULL', defaultValue: '');
+
 /// `1` starts the canvas at full width (vertical scroll only).
 const kPreviewChrome = String.fromEnvironment(
   'PREVIEW_CHROME',
@@ -39,10 +44,7 @@ const kPreviewSkinId = String.fromEnvironment(
 
 /// `1` cycles every layout (sorted by id, 3 s apart) and logs
 /// `[preview-all] <id>` so a batch capture can key screenshots by layout.
-const kPreviewAll = String.fromEnvironment(
-  'PREVIEW_ALL',
-  defaultValue: '',
-);
+const kPreviewAll = String.fromEnvironment('PREVIEW_ALL', defaultValue: '');
 
 /// Dev-only canvas preview pinned to one layout and one skin, with no
 /// editor chrome, so a capture is just the canvas.
@@ -64,12 +66,14 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   bool _disposed = false;
   int? _sel = 0;
   late bool _chrome = kPreviewChrome == '1';
+  ScrollController? _fullScroll;
   final GlobalKey _boundary = GlobalKey();
 
   void _release() {
     if (_disposed) return;
     _disposed = true;
     _allTimer?.cancel();
+    _fullScroll?.dispose();
     _c?.dispose();
   }
 
@@ -142,6 +146,22 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
   Widget _viewport(EditorController c, LayoutTemplate t, BoxConstraints box) {
     // Same breathing room as the editor viewport (20 px each side,
     // 26 px top and bottom).
+    if (kPreviewFull == '1') {
+      // Kanvas 1:1 melebihi layar; scroll awal menaruh band tanggal di
+      // layar supaya glyph-nya bisa dibandingkan dengan capture app asli.
+      final ctl = _fullScroll ??= ScrollController(
+        initialScrollOffset: math.max(0.0, t.canvasH - 520),
+      );
+      return SingleChildScrollView(
+        controller: ctl,
+        child: Center(
+          child: RepaintBoundary(
+            key: _boundary,
+            child: _canvas(c, t, t.canvasW),
+          ),
+        ),
+      );
+    }
     final vpw = box.maxWidth - 40;
     final vph = box.maxHeight.isFinite ? box.maxHeight - 52 : double.infinity;
     var s = math.min(vpw / t.canvasW, vph / t.canvasH).clamp(0.05, 4.0);
