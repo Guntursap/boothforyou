@@ -77,7 +77,6 @@ void main() {
             skin: skins[skinId]!,
             photos: [for (var i = 0; i < layout.slots.length; i++) null],
             hideChrome: false,
-            catalogBase: '',
             captionText: '2 DES 2026',
             filters: const [],
             displayWidth: displayWidth,

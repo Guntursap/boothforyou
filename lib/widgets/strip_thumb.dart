@@ -21,7 +21,6 @@ class StripThumb extends StatelessWidget {
   final LayoutTemplate template;
   final double width;
   final StripThumbMode mode;
-  final String catalogBase;
   final AssetImageLoader? loader;
 
   const StripThumb({
@@ -29,7 +28,6 @@ class StripThumb extends StatelessWidget {
     required this.template,
     required this.width,
     this.mode = StripThumbMode.schematic,
-    this.catalogBase = '',
     this.loader,
   });
 
@@ -58,7 +56,6 @@ class StripThumb extends StatelessWidget {
                 layout: template,
                 sx: width / template.canvasW,
                 sy: h / template.canvasH,
-                catalogBase: catalogBase,
                 loader: loader,
               ),
             ],

@@ -28,7 +28,6 @@ void main() {
       ProviderScope(
         overrides: [
           envProvider.overrideWithValue(const AppEnv(
-            catalogUrl: '',
             sentryDsn: '',
             sentryTracesRate: 0,
             debugOverlay: false,

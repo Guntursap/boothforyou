@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/image/photo_source.dart';
 import '../../core/render/photo_adjust.dart';
+import '../../core/image/image_loader.dart';
 import '../../core/render/skin_painter.dart';
 import '../../core/render/sticker_layer.dart';
 import '../template_layers.dart';
@@ -32,7 +33,9 @@ class TemplateCanvasView extends StatelessWidget {
   final bool thumbnail;
   final Color? backgroundOverride;
   final Color? captionColor;
-  final String catalogBase;
+
+  /// Image loader override (golden tests pre-load assets); null = bundled.
+  final AssetImageLoader? loader;
 
   /// Per-slot crop state (owned by the controller).
   final SlotGestureStore store;
@@ -57,7 +60,7 @@ class TemplateCanvasView extends StatelessWidget {
     this.thumbnail = false,
     this.backgroundOverride,
     this.captionColor,
-    this.catalogBase = '',
+    this.loader,
     required this.store,
     this.onScaleStart,
     this.onScaleUpdate,
@@ -84,6 +87,7 @@ class TemplateCanvasView extends StatelessWidget {
                 skin: skin,
                 scale: scale,
                 backgroundOverride: backgroundOverride,
+                loader: loader,
               ),
             ),
           ),
@@ -95,7 +99,7 @@ class TemplateCanvasView extends StatelessWidget {
                 layout: layout,
                 sx: scale,
                 sy: scale,
-                catalogBase: catalogBase,
+                loader: loader,
               ),
             ),
           ),
@@ -109,7 +113,7 @@ class TemplateCanvasView extends StatelessWidget {
                 layout: layout,
                 skin: skin,
                 scale: scale,
-                catalogBase: catalogBase,
+                loader: loader,
               ),
             ),
           ),
