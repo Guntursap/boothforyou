@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/models.dart';
+import 'package:boothforyou/core/render/sticker/sticker_layout.dart';
+import 'package:boothforyou/widgets/canvas/slot_style.dart';
 import 'package:boothforyou/widgets/template_canvas.dart';
 
 /// Dressing fields that used to be ignored: `gradient`, `window.shadow` and
@@ -276,5 +278,110 @@ void main() {
     final band = shot.rgb(((s.x + s.w / 2) * k).round(), (s.y * k).round());
     final win = skins['ugly_sweater']!.raw['window'] as Map;
     expectColour(band, parseHex((win['colors'] as List).first as String), tol: 6);
+  });
+
+  // Legacy (`skins.json`) empty slots, measured on the 12 JemBooth captures:
+  // the fill is the background shaded 5% black, corners are square even
+  // though the layout authors no `cornerRadius`, the window band is the only
+  // edge (no cream ring), and `frame: film` draws no sprocket holes.
+  testWidgets('legacy empty slot: shaded fill, square corner, band only',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['soft_dots']!;
+    // 600 px = 1 px per design unit: the 7 design band straddles the slot
+    // edge, and probing a half-pixel scale would only read antialias.
+    final shot = await render(tester, 'strip_classic_3', 'soft_dots',
+        displayWidth: 600);
+    final k = shot.w / layout.canvasW;
+    final s = layout.slots[0];
+    final bg = parseHex(skin.raw['background'] as String);
+    final wantFill = Color.alphaBlend(const Color(0x0D000000), bg);
+    // Interior strip clear of the centred plus.
+    final fill = modal(shot, k, s.x + s.w * 0.1, s.y + s.h * 0.1,
+        s.x + s.w * 0.4, s.y + s.h * 0.35);
+    expectColour(fill, wantFill);
+    // 12 design inside the top-left corner (past the 7-unit window band,
+    // which straddles the edge): a rounded corner would show the background.
+    final corner =
+        shot.rgb(((s.x + 12) * k).round(), ((s.y + 12) * k).round());
+    expectColour(corner, wantFill);
+    // The only edge an empty legacy slot paints is the white window band:
+    // scanning across the left edge must find it and must not find the cream
+    // themed ring.
+    final win = skin.raw['window'] as Map;
+    final wantBand = channels(parseHex(win['color'] as String?));
+    final wantCream = channels(slotFrameCream);
+    var band = 0, cream = 0;
+    final y = ((s.y + s.h / 2) * k).round();
+    for (var dx = -8.0; dx <= 8.0; dx += 0.5) {
+      final c = shot.rgb(((s.x + dx) * k).round(), y);
+      if (List.generate(3, (i) => (c[i] - wantBand[i]).abs())
+          .every((d) => d <= 6)) {
+        band++;
+      }
+      if (List.generate(3, (i) => (c[i] - wantCream[i]).abs())
+          .every((d) => d <= 4)) {
+        cream++;
+      }
+    }
+    expect(band, greaterThan(0), reason: 'band jendela tidak tergambar');
+    expect(cream, 0, reason: 'cincin cream skin tema bocor ke skin legacy');
+  });
+
+  testWidgets('legacy film skin draws no sprocket holes', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final shot = await render(tester, 'strip_classic_3', 'film',
+        displayWidth: 300);
+    final hole = channels(const Color(0xFFE8E2D5));
+    // Top 10% of the canvas: where a film band would paint its holes. The
+    // caption pill at the bottom is close to the same cream.
+    final rows = (shot.w * 1800 / 600 * 0.1).round();
+    var hits = 0;
+    for (var i = 0; i < rows * shot.w * 4; i += 4) {
+      if ((shot.rgba[i] - hole[0]).abs() <= 12 &&
+          (shot.rgba[i + 1] - hole[1]).abs() <= 12 &&
+          (shot.rgba[i + 2] - hole[2]).abs() <= 12) {
+        hits++;
+      }
+    }
+    expect(hits, 0, reason: 'capture `film` JemBooth tidak punya lubang film');
+  });
+
+  test('sticker centers stay outside the slots, sizes stay in data range', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    final stickers = skin.raw['stickers'] as Map;
+    const short = 600.0;
+    final slots = [
+      for (final s in layout.slots)
+        Rect.fromLTWH(s.x, s.y, s.w, s.h),
+    ];
+    final placed = placeStickers(
+      items: stickers['items'] as List,
+      stickers: stickers,
+      seed: skin.id.hashCode ^ layout.id.hashCode,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: short,
+      slotRects: slots,
+    );
+    final max = stickers['max'] as int;
+    final lo = (stickers['minSize'] as num) * short;
+    final hi = (stickers['maxSize'] as num) * short;
+    expect(placed, isNotEmpty);
+    expect(placed.length, lessThanOrEqualTo(max));
+    for (final p in placed) {
+      expect(p.rect.width, closeTo(p.rect.height, 0.01));
+      expect(p.rect.width, inInclusiveRange(lo, hi));
+      for (final slot in slots) {
+        expect(slot.contains(p.rect.center), isFalse,
+            reason: 'sticker ${p.shape ?? p.asset} jatuh di dalam slot');
+      }
+    }
   });
 }

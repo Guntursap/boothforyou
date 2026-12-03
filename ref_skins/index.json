@@ -1,0 +1,199 @@
+{
+  "device": "192.168.240.112:5555",
+  "screen": [
+    480,
+    1080
+  ],
+  "captured_at": "2026-12-03T08:32:05+00:00",
+  "layout_id": "strip_classic_3",
+  "layout_label": "Classic Strip",
+  "skins": {
+    "soft_dots": {
+      "name": "Soft Dots",
+      "status": "ok",
+      "editor": "ref_skins/soft_dots/editor.png",
+      "home": null,
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "notebook": {
+      "name": "Notebook",
+      "status": "ok",
+      "editor": "ref_skins/notebook/editor.png",
+      "home": null,
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "seoul_pastel": {
+      "name": "Seoul Pastel",
+      "status": "ok",
+      "editor": "ref_skins/seoul_pastel/editor.png",
+      "home": null,
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "film": {
+      "name": "Film",
+      "status": "ok",
+      "editor": "ref_skins/film/editor.png",
+      "home": null,
+      "carousel_swipes": 18,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "y2k_sparkle": {
+      "name": "Y2K Sparkle",
+      "status": "ok",
+      "editor": "ref_skins/y2k_sparkle/editor.png",
+      "home": null,
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "midnight_stars": {
+      "name": "Midnight Stars",
+      "status": "ok",
+      "editor": "ref_skins/midnight_stars/editor.png",
+      "home": null,
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "candy_stripe": {
+      "name": "Candy Stripe",
+      "status": "ok",
+      "editor": "ref_skins/candy_stripe/editor.png",
+      "home": null,
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "confetti_party": {
+      "name": "Confetti Party",
+      "status": "ok",
+      "editor": "ref_skins/confetti_party/editor.png",
+      "home": null,
+      "carousel_swipes": 19,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "cream_paper": {
+      "name": "Cream Paper",
+      "status": "ok",
+      "editor": "ref_skins/cream_paper/editor.png",
+      "home": null,
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "mint_garden": {
+      "name": "Mint Garden",
+      "status": "ok",
+      "editor": "ref_skins/mint_garden/editor.png",
+      "home": null,
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "halloween": {
+      "name": "Haunted",
+      "status": "ok",
+      "editor": "ref_skins/halloween/editor.png",
+      "home": null,
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    },
+    "jack_o_lantern": {
+      "name": "Jack-o'-Lantern",
+      "status": "ok",
+      "editor": "ref_skins/jack_o_lantern/editor.png",
+      "home": null,
+      "carousel_swipes": 20,
+      "canvas_rect": [
+        167,
+        143,
+        313,
+        580
+      ]
+    }
+  },
+  "panels": [
+    "panel_1.png",
+    "panel_2.png",
+    "panel_3.png",
+    "panel_4.png",
+    "panel_5.png",
+    "panel_6.png",
+    "panel_7.png",
+    "panel_8.png",
+    "panel_9.png",
+    "panel_10.png",
+    "panel_11.png",
+    "panel_12.png",
+    "panel_13.png",
+    "panel_14.png",
+    "panel_15.png",
+    "panel_16.png",
+    "panel_17.png",
+    "panel_18.png",
+    "panel_19.png",
+    "panel_20.png",
+    "panel_21.png"
+  ],
+  "project": "Tanpa judul 29/11/2026",
+  "home_note": "Thumbnail Home app asli tetap memakai dressing Thanksgiving setelah skin diganti di editor (proyek 'Tanpa judul 29/11/2026'), jadi capture Home per skin tidak sah dan dihapus.",
+  "ours_emulator": [
+    "ref_skins/ours_emulator/home_notebook.png",
+    "ref_skins/ours_emulator/editor_notebook.png",
+    "ref_skins/ours_emulator/panel_bingkai.png",
+    "ref_skins/ours_emulator/picker_new.png"
+  ]
+}

@@ -56,6 +56,20 @@ const kPlainPlusColor = Color(0xFFBDBDBD);
 /// 78 px arm in `ref_thanksgiving/polaroid_1.png`.
 const kThemedPlusBar = 0.078;
 
+/// Bar thickness of a legacy skin's cross, as a fraction of its arm.
+/// `ref_skins/halloween` measures a 16.3 design bar on a 138.8 arm.
+const kLegacyPlusBar = 0.117;
+
+/// Empty-slot fill and cross of a legacy skin, as alpha blends over the
+/// skin background. Measured on the 12 ref captures: light backgrounds get
+/// black 5% (`#FDEEF2` -> `#F0E2E6`) and dark ones white 6%
+/// (`#14100F` -> `#242120`); the cross follows the same rule at black 26%
+/// (`#FDEEF2` -> `#BBB2B4`) and white 35% (`#14100F` -> `#666463`).
+const kLegacyFillShade = Color(0x0D000000);
+const kLegacyFillTint = Color(0x10FFFFFF);
+const kLegacyPlusShade = Color(0x42000000);
+const kLegacyPlusTint = Color(0x59FFFFFF);
+
 /// How one slot should be framed and filled.
 ///
 /// Pure value object: [SlotStyle.resolve] reads the skin's chrome
@@ -90,6 +104,12 @@ class SlotStyle {
 
   /// Light backgrounds hide the empty-slot border on legacy skins.
   final bool showEmptyBorder;
+
+  /// Paint the hairline border around an empty slot. Only skins that ship
+  /// `slot` chrome draw one: legacy skins show the window band alone (the
+  /// ref captures have no cream ring), so a zero-width `window` (`film`,
+  /// `confetti_party`) leaves an unframed slot.
+  final bool strokeEmptyBorder;
 
   /// Themed skins (`bands`) carry the skin window frame and decor.
   final bool themed;
@@ -133,6 +153,7 @@ class SlotStyle {
     required this.plusSizePx,
     required this.plusBar,
     required this.showEmptyBorder,
+    this.strokeEmptyBorder = false,
     required this.themed,
     required this.plain,
     this.shadow = 0,
@@ -174,7 +195,7 @@ class SlotStyle {
       'cloud' => 0.10,
       _ => kSlotRadiusFactor,
     };
-    final radius = geometry.cornerRadius > 0
+    var radius = geometry.cornerRadius > 0
         ? BorderRadius.all(geometry.toSlotRect().displayRadius(scale))
         : BorderRadius.circular(
             shortPx * (plain ? kPlainRadiusFactor : shapeRadius));
@@ -189,6 +210,7 @@ class SlotStyle {
     var plusColor = light ? const Color(0xFFBDBDBD) : slotFrameCream;
     var plusBar = kThemedPlusBar;
     var showWindowBorder = false;
+    var strokeEmptyBorder = false;
     var shadow = 0.0;
     var rimWidth = 0.0;
     var rimColor = slotFrameCream;
@@ -275,6 +297,17 @@ class SlotStyle {
         // `showEmptyBorder` asks for it.
         showWindowBorder = true;
       }
+      // Legacy slots are square when the layout authors no `cornerRadius`:
+      // the 12 ref captures show a square corner on every slot (the 0.066
+      // default is the *themed* window's radius).
+      if (geometry.cornerRadius <= 0) radius = BorderRadius.zero;
+      // Empty legacy slots are the skin background nudged away from itself,
+      // and the cross follows the same rule — not a grey fill.
+      fillColor = Color.alphaBlend(light ? kLegacyFillShade : kLegacyFillTint, bg);
+      plusColor = Color.alphaBlend(
+          light ? kLegacyPlusShade : kLegacyPlusTint, bg);
+      plusSizePx = kPlainPlusFactor * shortPx;
+      plusBar = kLegacyPlusBar;
       // `window.shadow` (notebook, cream_paper) is a soft shadow behind
       // the window, sized like every other skins.json length: a fraction
       // of the canvas short side.
@@ -282,6 +315,7 @@ class SlotStyle {
       if (shadowFrac > 0) shadow = shadowFrac * canvasShort * scale;
     }
     if (chrome != null) {
+      strokeEmptyBorder = true;
       // Skin chrome: opaque fill (pattern must not show through), full
       // alpha border and plus. Themed skins keep the window width — the
       // chrome's 1.2px borderWidth would clobber it into a hairline.
@@ -312,6 +346,7 @@ class SlotStyle {
       plusBar: plusBar,
       showEmptyBorder:
           !plain && (showWindowBorder || !(light && !selected && !themed)),
+      strokeEmptyBorder: strokeEmptyBorder,
       themed: themed,
       plain: plain,
       shadow: shadow,
