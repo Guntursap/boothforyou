@@ -103,10 +103,9 @@ class TemplateCanvasView extends StatelessWidget {
               ),
             ),
           ),
-          // A theme skin's date pill belongs *below* the footer turkey:
-          // the original app draws the turkey on top of it. Old skins
-          // without decor keep the pill on top of everything.
-          if (caption != null && _captionBehindDecor) _pill(caption, scale),
+          // The original app paints the date pill last: on `beach_day` the
+          // white pill sits on the footer sand and on `happy_thanksgiving`
+          // on the turkey, so decor never covers it.
           Positioned.fill(
             child: IgnorePointer(
               child: StickerLayer(
@@ -117,23 +116,20 @@ class TemplateCanvasView extends StatelessWidget {
               ),
             ),
           ),
-          if (caption != null && !_captionBehindDecor) _pill(caption, scale),
+          if (caption != null) _pill(caption, scale),
         ],
       ),
     );
   }
 
-  /// Theme skins carry a `caption` and a `decor` list, and the original
-  /// app paints the date pill before the decor, so the turkey covers it.
-  bool get _captionBehindDecor =>
-      skin.raw['caption'] is Map && skin.raw['decor'] is List;
-
   Widget _pill(CaptionDef caption, double scale) => CaptionPill(
     caption: caption,
     // Pill tanggal hanya ada bila skin punya plate (`candy_stripe` putih,
-    // `jack_o_lantern` #241733) atau skin tema ber-band. Tanpa plate app
-    // asli menulis tanggal langsung di kanvas (`seoul_pastel`, `notebook`).
-    themed: skin.raw['bands'] is Map || _captionPlate() != null,
+    // `jack_o_lantern` #241733, `beach_day` putih). Tanpa plate app asli
+    // menulis tanggal langsung di atas kanvas: skin legacy `seoul_pastel`/
+    // `notebook` dan skin tema `film_roll`/`starry_night`/`boo` (77 capture
+    // `ref_themes`) tidak punya pill, walau skin tema selalu ber-`bands`.
+    themed: _captionPlate() != null,
     text: captionText,
     scale: scale,
     accent: skin.accent,

@@ -41,7 +41,8 @@ from capture_ref_themes import (  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "assets", "templates", "templates.json")
 SKINS_JSON = os.path.join(ROOT, "assets", "templates", "skins.json")
-MAX_SWIPES = 80
+THEMES_JSON = os.path.join(ROOT, "assets", "templates", "skins", "themes.json")
+MAX_SWIPES = 160
 
 
 def now_iso():
@@ -63,6 +64,13 @@ def load_designs():
 
 def load_skin_names():
     data = load_json(SKINS_JSON)
+    skins = data["skins"] if isinstance(data, dict) else data
+    return {s["id"]: s.get("name", s["id"]) for s in skins}
+
+
+def load_theme_names():
+    """id+name skin tema; capturer dipakai juga untuk skin tema."""
+    data = load_json(THEMES_JSON)
     skins = data["skins"] if isinstance(data, dict) else data
     return {s["id"]: s.get("name", s["id"]) for s in skins}
 
@@ -89,6 +97,11 @@ def canvas_viewport(nodes, width, design):
 def layout_tiles(nodes):
     """Tile pilihan layout: content-desc `<nama>, <n> foto`."""
     return [n for n in nodes if re.match(r"^[^,\n]+, \d+ foto$", n["desc"])]
+
+
+def sheet_tiles(nodes):
+    """Tile sheet `Semua tata letak`: `<nama>[\nPRO]\n<nama>\n<n> foto`."""
+    return [n for n in nodes if re.search(r"\n\d+ foto$", n["desc"])]
 
 
 class Capture:
@@ -159,6 +172,44 @@ class Capture:
             time.sleep(0.8)
         return True
 
+    CHIPS = ("Semua", "Grid", "Strip", "Tunggal", "Polaroid", "Kolase")
+
+    def set_layout_sheet(self, label):
+        """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
+        node = None
+        for _ in range(40):
+            node = find(self.dev.nodes(), "Semua tata letak")
+            if node is not None:
+                break
+            rows = layout_tiles(self.dev.nodes())
+            if not rows:
+                time.sleep(1)
+                continue
+            y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
+                    / len(rows))
+            self.dev.swipe_left(y)
+            time.sleep(0.9)
+        if node is None:
+            return False
+        self.dev.tap(*center(node))
+        time.sleep(2)
+        for chip in self.CHIPS:
+            rows = sheet_tiles(self.dev.nodes())
+            target = next(
+                (n for n in rows
+                 if n["desc"].split("\n")[0].strip() == label),
+                None,
+            )
+            if target is not None:
+                self.dev.tap(*center(target))
+                time.sleep(3)
+                return True
+            chip_node = find(self.dev.nodes(), chip)
+            if chip_node is not None:
+                self.dev.tap(*center(chip_node))
+                time.sleep(1.5)
+        return False
+
     def set_layout(self, label, design):
         """Tab Layout -> tile `<label>, <n> foto`, sampai kanvas sesuai design."""
         tab = find(self.dev.nodes(), "Layout")
@@ -191,9 +242,12 @@ class Capture:
                     / len(rows))
             self.dev.swipe_left(y)
             time.sleep(0.8)
+        if self.set_layout_sheet(label):
+            return canvas_viewport(self.dev.nodes(), self.width, design)
         return None
 
-    def sweep_skins(self, design, by_label, done, index, layout_id, out):
+    def sweep_skins(self, design, by_label, done, index, layout_id, out,
+                    reset=None):
         """Satu tile per dump; tile aktif menggulir carousel setelah tap."""
         tab = find(self.dev.nodes(), "Bingkai")
         if tab is None:
@@ -201,6 +255,13 @@ class Capture:
         self.dev.tap(*center(tab))
         time.sleep(2)
         self.rewind()
+        if reset:
+            # Tile skin yang sudah aktif di proyek tidak muncul di carousel
+            # tab lain; tap tab kategori mengembalikan posisi awal.
+            node = find(self.dev.nodes(), reset)
+            if node is not None:
+                self.dev.tap(*center(node))
+                time.sleep(2)
         for _ in range(MAX_SWIPES):
             if len(done) >= len(by_label):
                 break
@@ -260,11 +321,18 @@ def main():
     args = ap.parse_args()
 
     designs = load_designs()
-    names = load_skin_names()
+    legacy = load_skin_names()
+    themes = load_theme_names()
+    names = {**legacy, **themes}
     only = [s for s in args.skins.split(",") if s]
     unknown = [s for s in only if s not in names]
     if unknown:
-        sys.exit(f"id tidak ada di skins.json: {unknown}")
+        sys.exit(f"id tidak ada di skins.json/themes.json: {unknown}")
+    in_theme = [s for s in only if s in themes]
+    in_legacy = [s for s in only if s in legacy]
+    if in_theme and in_legacy:
+        sys.exit("satu run hanya untuk legacy atau tema")
+    skintype = "theme" if in_theme else "legacy"
     by_label = {norm(names[sid]): sid for sid in only}
     layouts = []
     for spec in args.layouts.split(","):
@@ -313,7 +381,9 @@ def main():
             if e.get("status") == "ok" and sid in by_label.values()
         }
         if len(done) < len(only):
-            cap.sweep_skins(design, by_label, done, index, layout_id, args.out)
+            cap.sweep_skins(
+                design, by_label, done, index, layout_id, args.out,
+                reset="Plastik" if skintype == "theme" else None)
         for sid in only:
             index[layout_id]["skins"].setdefault(sid, {
                 "path": None, "status": "belum tercapai", "canvas_rect": None})
