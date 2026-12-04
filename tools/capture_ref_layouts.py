@@ -99,6 +99,11 @@ def layout_tiles(nodes):
     return [n for n in nodes if re.match(r"^[^,\n]+, \d+ foto$", n["desc"])]
 
 
+def sheet_tiles(nodes):
+    """Tile sheet `Semua tata letak`: `<nama>[\nPRO]\n<nama>\n<n> foto`."""
+    return [n for n in nodes if re.search(r"\n\d+ foto$", n["desc"])]
+
+
 class Capture:
     def __init__(self, dev, out, project_label):
         self.dev = dev
@@ -167,6 +172,44 @@ class Capture:
             time.sleep(0.8)
         return True
 
+    CHIPS = ("Semua", "Grid", "Strip", "Tunggal", "Polaroid", "Kolase")
+
+    def set_layout_sheet(self, label):
+        """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
+        node = None
+        for _ in range(40):
+            node = find(self.dev.nodes(), "Semua tata letak")
+            if node is not None:
+                break
+            rows = layout_tiles(self.dev.nodes())
+            if not rows:
+                time.sleep(1)
+                continue
+            y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
+                    / len(rows))
+            self.dev.swipe_left(y)
+            time.sleep(0.9)
+        if node is None:
+            return False
+        self.dev.tap(*center(node))
+        time.sleep(2)
+        for chip in self.CHIPS:
+            rows = sheet_tiles(self.dev.nodes())
+            target = next(
+                (n for n in rows
+                 if n["desc"].split("\n")[0].strip() == label),
+                None,
+            )
+            if target is not None:
+                self.dev.tap(*center(target))
+                time.sleep(3)
+                return True
+            chip_node = find(self.dev.nodes(), chip)
+            if chip_node is not None:
+                self.dev.tap(*center(chip_node))
+                time.sleep(1.5)
+        return False
+
     def set_layout(self, label, design):
         """Tab Layout -> tile `<label>, <n> foto`, sampai kanvas sesuai design."""
         tab = find(self.dev.nodes(), "Layout")
@@ -199,6 +242,8 @@ class Capture:
                     / len(rows))
             self.dev.swipe_left(y)
             time.sleep(0.8)
+        if self.set_layout_sheet(label):
+            return canvas_viewport(self.dev.nodes(), self.width, design)
         return None
 
     def sweep_skins(self, design, by_label, done, index, layout_id, out,
