@@ -130,6 +130,10 @@ class TemplateCanvasView extends StatelessWidget {
 
   Widget _pill(CaptionDef caption, double scale) => CaptionPill(
     caption: caption,
+    // Pill tanggal hanya ada bila skin punya plate (`candy_stripe` putih,
+    // `jack_o_lantern` #241733) atau skin tema ber-band. Tanpa plate app
+    // asli menulis tanggal langsung di kanvas (`seoul_pastel`, `notebook`).
+    themed: skin.raw['bands'] is Map || _captionPlate() != null,
     text: captionText,
     scale: scale,
     accent: skin.accent,

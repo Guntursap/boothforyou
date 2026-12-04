@@ -31,6 +31,9 @@ while :; do
   if [ -n "${PREVIEW_ALL:-}" ]; then
     defs+=(--dart-define=PREVIEW_ALL="$PREVIEW_ALL")
   fi
+  if [ -n "${PREVIEW_FULL:-}" ]; then
+    defs+=(--dart-define=PREVIEW_FULL="$PREVIEW_FULL")
+  fi
   tail -f "$RUN_IN" | flutter run -d "$SERIAL" \
     --dart-define=PREVIEW=true --dart-define=PREVIEW_LAYOUT="$layout" \
     "${defs[@]}"
