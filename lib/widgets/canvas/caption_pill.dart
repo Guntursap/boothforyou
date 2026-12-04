@@ -20,9 +20,10 @@ class CaptionPill extends StatelessWidget {
   /// Skin accent, used when the caption asks for `useAccent`.
   final Color accent;
 
-  /// Skin tema berpola/ber-band menggambar tanggal di dalam pill plate;
-  /// skin legacy (tanpa `bands`) menulis teksnya langsung di atas kanvas —
-  /// capture app asli `strip_classic_3`/`strip_duo_2` tidak punya pill.
+  /// Skin ber-`plate` menggambar tanggal di dalam pill plate; skin tanpa
+  /// plate (legacy `seoul_pastel`, tema `film_roll`/`starry_night`) menulis
+  /// teksnya langsung di atas kanvas — capture app asli tidak punya pill
+  /// untuk mereka, termasuk skin tema yang selalu ber-`bands`.
   final bool themed;
 
   const CaptionPill({
