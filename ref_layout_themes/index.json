@@ -1,0 +1,366 @@
+{
+  "strip_classic_3": {
+    "tile": "Classic Strip",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_classic_3/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "thankful": {
+        "path": "ref_layout_themes/strip_classic_3/thankful.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "pass_the_pie": {
+        "path": "ref_layout_themes/strip_classic_3/pass_the_pie.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/strip_classic_3/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "beach_day": {
+        "path": "ref_layout_themes/strip_classic_3/beach_day.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_classic_3/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "starry_night": {
+        "path": "ref_layout_themes/strip_classic_3/starry_night.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_classic_3/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "strip_duo_2": {
+    "tile": "Duo",
+    "canvas_rect": [
+      131,
+      143,
+      349,
+      580
+    ],
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_duo_2/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "thankful": {
+        "path": "ref_layout_themes/strip_duo_2/thankful.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "pass_the_pie": {
+        "path": "ref_layout_themes/strip_duo_2/pass_the_pie.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "beach_day": {
+        "path": "ref_layout_themes/strip_duo_2/beach_day.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_duo_2/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "starry_night": {
+        "path": "ref_layout_themes/strip_duo_2/starry_night.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/strip_duo_2/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_duo_2/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      }
+    }
+  },
+  "strip_portrait_3": {
+    "tile": "Tall Trio",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_portrait_3/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_portrait_3/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "thankful": {
+        "path": "ref_layout_themes/strip_portrait_3/thankful.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "pass_the_pie": {
+        "path": "ref_layout_themes/strip_portrait_3/pass_the_pie.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/strip_portrait_3/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "beach_day": {
+        "path": "ref_layout_themes/strip_portrait_3/beach_day.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_portrait_3/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "starry_night": {
+        "path": "ref_layout_themes/strip_portrait_3/starry_night.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "polaroid_1": {
+    "tile": "Polaroid",
+    "canvas_rect": [
+      57,
+      143,
+      423,
+      580
+    ],
+    "skins": {
+      "film_roll": {
+        "path": "ref_layout_themes/polaroid_1/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "beach_day": {
+        "path": "ref_layout_themes/polaroid_1/beach_day.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "pass_the_pie": {
+        "path": "ref_layout_themes/polaroid_1/pass_the_pie.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "starry_night": {
+        "path": "ref_layout_themes/polaroid_1/starry_night.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "thankful": {
+        "path": "ref_layout_themes/polaroid_1/thankful.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/polaroid_1/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/polaroid_1/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": "ref_layout_themes/polaroid_1/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      }
+    }
+  }
+}
