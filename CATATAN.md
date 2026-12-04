@@ -520,3 +520,198 @@ baris baru adalah artefak probe itu, bukan pergeseran warna/geometri band.
    menggambar stiker di atas garis (zoom `jack_o_lantern`).
 4. `kawung_legacy`, `mega_mendung_legacy`: tetap tanpa capture referensi
    (`referensi tidak ada`), sama seperti sesi sebelumnya.
+
+## 12. Sesi skin-tema-stiker-caption
+
+Ruang lingkup: **posisi stiker** dan **caption tanggal** skin tema ber-band
+(`assets/templates/skins/themes.json`, 77 skin) di empat tempat skin tampil
+(thumbnail Home, kartu picker `/new`, kanvas editor, tile panel Bingkai).
+Frame, warna, pattern, decor, dan glow `film_roll` (CATATAN §10–§11) tidak
+disentuh; skin legacy tidak dikerjakan ulang. Basis: `main` `6fe41e9` (merge
+PR #10), branch `skin-tema-stiker-caption`.
+
+Skin tema tidak punya data `stickers` (bundel maupun salinan APK), jadi app
+asli juga tidak menggambar stiker; yang diverifikasi adalah tidak ada objek
+asing dan geometri caption.
+
+### Alat
+
+- `tools/capture_ref_layouts.py` — menerima id `themes.json` juga
+  (`load_theme_names()`), `MAX_SWIPES` 160, `reset` (tap tab kategori) di
+  `sweep_skins`, dan `set_layout_sheet()`: layout di luar baris tab (Polaroid)
+  dipilih lewat sheet `Semua tata letak` + chip kategori. Label tab tema
+  "Plastik" tidak ada di build ini (`find()` → `None`, `reset` tidak men-tap
+  apa pun, tidak gagal).
+- `tools/theme_layout_audit.py` (baru) — memakai ulang
+  `legacy_layout_audit.py` (`canvas_box`, `crop_canvas`, `_design_rect`,
+  `load_index`; berkas itu tidak diedit) dan menambah: rect slot tema dari
+  `slots` (bukan `themeSlots`), strip header/footer dari slot terluar,
+  `resolved_caption()` setara `caption_geometry.dart`, metrik pill, dan
+  metrik `caption.cy`.
+- Kalibrasi metrik (ditulis apa adanya, bukan ambang yang dinaikkan diam-diam):
+  - `sticker.foreign` absolut di app asli 0,016–0,858 (strip dipenuhi
+    artwork/pola/glow), jadi verdict memakai **selisih searah** `render − ref
+    ≤ 0,15`.
+  - `caption.pill` = **kehadiran** (bbox pill ≥ 60% lebar rect), bukan fill
+    fraction: render test memakai Ahem sehingga pill kita nyaris tertutup
+    glyph. Teks diukur **di dalam bbox pill**; tanpa pill, piksel bukan warna
+    terbanyak seperti audit legacy.
+  - `caption.pill_w/h`, `caption.cx/h/color` informasi.
+
+### Capture referensi (`ref_layout_themes/`, 32/32 ok)
+
+`strip_classic_3` `[167,143,313,580]` (146 px), `strip_duo_2`
+`[131,143,349,580]`, `strip_portrait_3` `[167,143,313,580]`, `polaroid_1`
+`[23,179,458,699]` (435 px, design 1080x1290). Sapuan pertama mencapai 24/32
+(`trick_or_treat` di classic, empat skin di duo, seluruh polaroid); sapuan
+kedua mengisi classic/duo, polaroid baru berhasil setelah
+`set_layout_sheet()`. Skin uji: `film_roll`, `beach_day`, `pass_the_pie`,
+`starry_night`, `thankful`, `happy_thanksgiving`, `ball_drop`,
+`trick_or_treat`.
+
+### Pengukuran sebelum perbaikan (`strip_classic_3`)
+
+| skin | caption.pill ref/render | caption.cy ref/render | verdict |
+|---|---|---|---|
+| `beach_day` | 0,283 / 0,201 | 1715,8 / 1712,0 | pill (tertutup pasir) |
+| `pass_the_pie` | 0,144 / 0,038 | 1724,5 / 1722,2 | pill |
+| `happy_thanksgiving` | 0,153 / 0,057 | 1745,5 / 1741,0 | pill |
+| `ball_drop` | 0,104 / 0,056 | 1728,1 / 1743,6 | cy |
+| `thankful` | 0,807 / 0,814 | 1724,9 / 1717,8 | cy |
+| `starry_night` | 0 / 0 | – / 1726,6 | foreign header (+0,21) |
+| `film_roll` | 0 / 0 | 1728,2 / 1726,6 | sesuai (pill tak terukur) |
+
+### Pola & akar
+
+1. **Pill hanya bila skin punya `plate`.** Capture `ref_themes` (77 skin,
+   `strip_classic_3`): 70 skin ber-plate punya pill (`beach_day` putih,
+   `pass_the_pie` `#D9472B`, `ball_drop` `#F7C531`, `happy_thanksgiving`
+   `#FFF1DC`), 7 skin tanpa plate menulis tanggal langsung di kanvas (`boo`,
+   `spooky_night`, `witchy_vibes`, `dear_diary`, `film_roll`, `starry_night`,
+   `little_moments`; kartu cream `dear_diary` adalah decor, bukan pill).
+   Kode memakai `themed: bands is Map || plate != null`, jadi ketujuh skin itu
+   salah mendapat pill accent.
+2. **Pill digambar terakhir.** App asli menaruh pill di atas artwork band:
+   `beach_day` (putih di atas pasir `footer_4`), `happy_thanksgiving` (di atas
+   kalkun `footer_1`), `pass_the_pie`. `_captionBehindDecor` menaruh caption di
+   bawah `StickerLayer`, jadi pill tertutup (0,201 vs 0,283).
+3. **Stiker skin tema: tidak ada.** Tidak ada key `stickers` di 77 skin, dan
+   `_decorTiles` sudah melewati item tanpa `asset`/`shape`; `sticker.foreign`
+   tidak menemukan objek asing di 6/7 pasangan classic. Satu-satunya selisih
+   positif (`starry_night`) adalah `gradient` `#0B1433→#1D2E66` yang kita
+   gambar penuh di header sementara app asli hampir tidak (di luar cakupan).
+4. **`caption.cy` tidak konsisten arah.** Selisih > 10 design muncul di
+   `happy_thanksgiving` (+11,6 classic/portrait, +7,4 polaroid),
+   `trick_or_treat` (10,3), `pass_the_pie` duo (9,9), `film_roll` polaroid
+   (19,5), `starry_night` polaroid (10,7) — sebagian render lebih tinggi,
+   sebagian lebih rendah. Penyebab terukur: tinggi pill app asli 37–45 design
+   vs pill Ahem kita 28,8–37, dan pada skin tanpa pill piksel artwork band
+   ikut terhitung "teks" (film_roll polaroid). Karena arahnya campur, aturan
+   `captionV` (5d) **tidak** diterapkan — default 0,0 tetap perilaku sekarang.
+
+### Perbaikan
+
+| berkas | perubahan |
+|---|---|
+| `lib/widgets/canvas/template_canvas_view.dart` | `_pill()`: `themed: _captionPlate() != null` (klausa `bands is Map` dibuang); `_captionBehindDecor` dihapus, caption digambar setelah `StickerLayer` |
+| `lib/widgets/canvas/caption_pill.dart` | doc-comment `themed` mengikuti aturan plate (perilaku tidak berubah) |
+| `tools/capture_ref_layouts.py` | dukung skin tema + `reset` + `set_layout_sheet()` |
+| `tools/theme_layout_audit.py` | baru (metrik di atas) |
+
+Tidak ada `if (skin.id == …)`; kedua perbaikan render satu aturan bersama
+untuk legacy dan tema (skin legacy tanpa `bands` sudah ber-perilaku sama).
+
+### Hasil sesudah perbaikan (skin × layout)
+
+32 pasangan, 21 `sesuai`, 11 sisa. Semua pill sekarang sesuai kehadirannya:
+`film_roll`/`starry_night` tanpa pill (ref juga tanpa), enam skin ber-plate
+dengan pill. `strip_classic_3` + `polaroid_1` dari render `MATRIX_EDITOR_W=146`
+(polaroid diukur ulang di `MATRIX_EDITOR_W=262` agar 1 px ≈ skala ref).
+
+| layout | skin | foreign header | foreign footer | pill | pill w | pill h | caption.cy | verdict |
+|---|---|---|---|---|---|---|---|---|
+| `strip_classic_3` | `ball_drop` | 0.114 / 0.158 | 0.579 / 0.471 | ya / ya | 213.7 / 209.6 | 32.9 / 28.8 | – / 1748.6 | sesuai |
+| `strip_classic_3` | `beach_day` | 0.599 / 0.562 | 0.719 / 0.737 | ya / ya | 221.9 / 201.4 | 45.2 / 37.0 | 1748.0 / 1750.1 | sesuai |
+| `strip_classic_3` | `film_roll` | 0.439 / 0.503 | 0.438 / 0.427 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1698.5 / 1696.0 | sesuai |
+| `strip_classic_3` | `happy_thanksgiving` | 0.134 / 0.019 | 0.046 / 0.000 | ya / ya | 230.1 / 230.1 | 37.0 / 28.8 | 1752.0 / 1740.4 | sisa: caption.cy |
+| `strip_classic_3` | `pass_the_pie` | 0.471 / 0.408 | 0.198 / 0.155 | ya / ya | 213.7 / 205.5 | 28.8 / 28.8 | – / 1734.4 | sesuai |
+| `strip_classic_3` | `starry_night` | 0.016 / 0.226 | 0.859 / 0.212 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | – / 1747.7 | sisa: sticker.foreign_header |
+| `strip_classic_3` | `thankful` | 0.479 / 0.411 | 0.189 / 0.151 | ya / ya | 226.0 / 226.0 | 41.1 / 41.1 | 1740.1 / 1736.6 | sesuai |
+| `strip_classic_3` | `trick_or_treat` | 0.166 / 0.056 | 0.955 / 0.943 | ya / ya | 221.9 / 230.1 | 37.0 / 32.9 | 1615.1 / 1604.8 | sisa: caption.cy |
+| `strip_duo_2` | `ball_drop` | 0.103 / 0.158 | 0.458 / 0.357 | ya / ya | 202.7 / 197.3 | 38.4 / 28.8 | 1169.0 / 1165.1 | sesuai |
+| `strip_duo_2` | `beach_day` | 0.552 / 0.534 | 0.694 / 0.710 | ya / ya | 202.7 / 221.9 | 35.6 / 28.8 | 1169.3 / 1169.1 | sesuai |
+| `strip_duo_2` | `film_roll` | 0.447 / 0.503 | 0.399 / 0.385 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1129.6 / 1129.7 | sesuai |
+| `strip_duo_2` | `happy_thanksgiving` | 0.099 / 0.018 | 0.005 / 0.000 | ya / ya | 213.7 / 226.0 | 43.8 / 28.8 | 1158.5 / 1156.9 | sesuai |
+| `strip_duo_2` | `pass_the_pie` | 0.431 / 0.408 | 0.141 / 0.133 | ya / ya | 202.7 / 221.9 | 35.6 / 41.1 | 1153.0 / 1162.9 | sisa: caption.cy |
+| `strip_duo_2` | `starry_night` | 0.018 / 0.226 | 0.808 / 0.210 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1164.8 / 1165.8 | sisa: sticker.foreign_header |
+| `strip_duo_2` | `thankful` | 0.464 / 0.411 | 0.178 / 0.164 | ya / ya | 224.7 / 226.0 | 43.8 / 45.2 | 1157.1 / 1157.9 | sesuai |
+| `strip_duo_2` | `trick_or_treat` | 0.130 / 0.056 | 1.000 / 1.000 | ya / ya | 197.3 / 230.1 | 11.0 / 41.1 | – / 1061.3 | sesuai |
+| `strip_portrait_3` | `ball_drop` | 0.105 / 0.144 | 0.616 / 0.514 | ya / ya | 213.7 / 209.6 | 32.9 / 28.8 | – / 1748.6 | sesuai |
+| `strip_portrait_3` | `beach_day` | 0.616 / 0.595 | 0.718 / 0.736 | ya / ya | 221.9 / 201.4 | 45.2 / 37.0 | 1748.0 / 1750.1 | sesuai |
+| `strip_portrait_3` | `film_roll` | 0.450 / 0.500 | 0.446 / 0.439 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1698.5 / 1696.0 | sesuai |
+| `strip_portrait_3` | `happy_thanksgiving` | 0.128 / 0.038 | 0.047 / 0.006 | ya / ya | 230.1 / 230.1 | 37.0 / 28.8 | 1752.0 / 1740.4 | sisa: caption.cy |
+| `strip_portrait_3` | `pass_the_pie` | 0.377 / 0.327 | 0.194 / 0.154 | ya / ya | 213.7 / 205.5 | 28.8 / 28.8 | – / 1734.4 | sesuai |
+| `strip_portrait_3` | `starry_night` | 0.018 / 0.230 | 0.871 / 0.214 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | – / 1747.7 | sisa: sticker.foreign_header |
+| `strip_portrait_3` | `thankful` | 0.384 / 0.344 | 0.178 / 0.143 | ya / ya | 226.0 / 226.0 | 41.1 / 41.1 | 1740.1 / 1736.6 | sesuai |
+| `strip_portrait_3` | `trick_or_treat` | 0.175 / 0.092 | 0.892 / 0.883 | ya / ya | 221.9 / 230.1 | 37.0 / 32.9 | 1615.1 / 1604.8 | sisa: caption.cy |
+| `polaroid_1` | `ball_drop` | 0.075 / 0.082 | 0.436 / 0.406 | ya / ya | 217.8 / 214.4 | 41.2 / 41.2 | 1256.0 / 1251.0 | sesuai |
+| `polaroid_1` | `beach_day` | 0.632 / 0.649 | 0.629 / 0.665 | ya / ya | 217.8 / 214.4 | 38.3 / 41.2 | 1256.2 / 1255.1 | sesuai |
+| `polaroid_1` | `film_roll` | 0.364 / 0.288 | 0.256 / 0.212 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1198.1 / 1217.6 | sisa: caption.cy |
+| `polaroid_1` | `happy_thanksgiving` | 0.107 / 0.072 | 0.118 / 0.113 | ya / ya | 229.5 / 230.8 | 47.1 / 41.2 | 1240.4 / 1247.8 | sisa: caption.cy |
+| `polaroid_1` | `pass_the_pie` | 0.218 / 0.188 | 0.078 / 0.089 | ya / ya | 223.7 / 222.6 | 50.0 / 49.5 | 1253.2 / 1248.2 | sesuai |
+| `polaroid_1` | `starry_night` | 0.032 / 0.242 | 0.858 / 0.221 | tidak / tidak | 0.0 / 0.0 | 0.0 / 0.0 | 1245.5 / 1255.6 | sisa: sticker.foreign_header, caption.cy |
+| `polaroid_1` | `thankful` | 0.320 / 0.274 | 0.087 / 0.085 | ya / ya | 223.7 / 226.7 | 50.0 / 53.6 | 1240.2 / 1244.2 | sesuai |
+| `polaroid_1` | `trick_or_treat` | 0.401 / 0.411 | 0.544 / 0.519 | ya / ya | 206.0 / 230.8 | 5.9 / 41.2 | – / 1147.8 | sesuai |
+
+Catatan pengukuran: `–` berarti teks/pill tidak terdeteksi di sisi itu
+(`pass_the_pie`, `ball_drop`, `starry_night` bertanggal rendah kontras).
+`polaroid_1` pada render 146 px (1 px = 7,4 design) melaporkan
+`trick_or_treat: pill tidak` — artefak skala: pada 262 px (1 px = 4,1 design)
+pill-nya terdeteksi `ya / ya` dan pasangan itu `sesuai`.
+
+### Empat tempat tampil
+
+Diperiksa `/tmp/skinplaces/places/strip_classic_3/<skin>/{home,picker,editor,panel}.png`:
+`film_roll` tanpa pill di thumbnail Home, kartu picker, kanvas editor, dan
+tile panel; `beach_day` pill putih di keempatnya. Panel memakai
+`SkinThumbMini` (`thumbnail: true`) sehingga jalur render sama.
+
+### Verifikasi
+
+- `flutter analyze lib test` → `No issues found!`
+- `flutter test` 11 berkas rencana (catalogue_merge, offline_skin_network,
+  skin_matrix, skin_dressing, slot_style, decor_tiles, skin_picker_preview,
+  home_screen, slot_shape, caption, caption_resolve) → `All tests passed!`
+  (38 tes).
+- `MATRIX_OUT=/tmp/skinplaces MATRIX_MODE=places MATRIX_EDITOR_W=146
+  MATRIX_LAYOUTS=strip_classic_3,polaroid_1 flutter test
+  test/skin_capture_test.dart` → 930 PNG, tanpa exception.
+- `theme_skin_audit.py --ref ref_themes --ours …/strip_classic_3` →
+  **77 `sesuai`** (tanpa regresi).
+- `theme_layout_audit.py --ref ref_layout_themes --ours …` → tabel di atas.
+
+### Sisa
+
+1. `starry_night`: `sticker.foreign_header` +0,21/+0,22/+0,21/+0,21 di empat
+   layout — `gradient` kanvas (header kita terisi gradasi, app asli hampir
+   `background`). Di luar cakupan rencana (warna/glow), tidak diubah.
+2. `caption.cy` `happy_thanksgiving` 11,6/–/11,6/7,4 dan `trick_or_treat`
+   10,3/–/10,3/–: pill app asli 37–40 design, pill Ahem kita 28,8 (font
+   `resolvedFont × 1,05` + padding 0,16 font). Teks konsentris di pill pada
+   kedua sisi, jadi yang berbeda tinggi pill, bukan posisinya.
+3. `polaroid_1/film_roll` `caption.cy` 19,5: skin tanpa pill, piksel artwork
+   band ("develop your industries") masuk rect dan menggeser pusat teks ref.
+4. `strip_duo_2/pass_the_pie` `caption.cy` 9,9 dan `starry_night` polaroid
+   10,7: di bawah derau kombinasi font Ahem vs font asli.
+5. `theme_layout_audit` pertama kali dipakai; ambangnya dikalibrasi dari
+   gambar ref (lihat "Alat").
+
+### Ukur 1:1 (Langkah 6)
+
+`PREVIEW_DEVICE=192.168.240.112:5555 PREVIEW_SKIN=happy_thanksgiving
+PREVIEW_FULL=1 PREVIEW_LAYOUT=strip_classic_3 tools/preview.sh run
+strip_classic_3` + `capture`: pill font asli 36 design (ref 37) dan pusat teks
+= pusat pill (selisih 0,0 px; ref 1,2 design). Jadi sisa `caption.cy` no. 2
+adalah artefak Ahem (pill 28,8 vs 36 design), bukan posisi teks yang salah —
+sesuai `caption_geometry.dart` yang menaruh teks konsentris. `preview.sh stop`
+dijalankan setelahnya.
