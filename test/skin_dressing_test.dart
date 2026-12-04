@@ -339,15 +339,14 @@ void main() {
     expect(hits, 0, reason: 'capture `film` JemBooth tidak punya lubang film');
   });
 
-  test('sticker centers stay outside the slots, sizes stay in data range', () {
+  test('sticker centers stay on the canvas and clear of the caption', () {
     final layout = layouts['strip_classic_3']!;
     final skin = skins['halloween']!;
     final stickers = skin.raw['stickers'] as Map;
     const short = 600.0;
-    final slots = [
-      for (final s in layout.slots)
-        Rect.fromLTWH(s.x, s.y, s.w, s.h),
-    ];
+    final cap = layout.caption!;
+    final keepClear = Rect.fromLTWH(cap.x, cap.y, cap.w, cap.h)
+        .inflate(0.4 * short);
     final placed = placeStickers(
       items: stickers['items'] as List,
       stickers: stickers,
@@ -355,7 +354,7 @@ void main() {
       w: layout.canvasW,
       h: layout.canvasH,
       shortSide: short,
-      slotRects: slots,
+      keepClear: keepClear,
     );
     final max = stickers['max'] as int;
     final lo = (stickers['minSize'] as num) * short;
@@ -365,10 +364,13 @@ void main() {
     for (final p in placed) {
       expect(p.rect.width, closeTo(p.rect.height, 0.01));
       expect(p.rect.width, inInclusiveRange(lo, hi));
-      for (final slot in slots) {
-        expect(slot.contains(p.rect.center), isFalse,
-            reason: 'sticker ${p.shape ?? p.asset} jatuh di dalam slot');
-      }
+      // App asli menaruh stiker di margin kanvas (pusat 10..66 dari 600
+      // design) dan membiarkannya menimpa garis frame slot; yang dijaga
+      // hanya area caption.
+      expect(keepClear.contains(p.rect.center), isFalse,
+          reason: 'sticker ${p.shape ?? p.asset} jatuh di area caption');
+      expect(p.rect.center.dx, inInclusiveRange(0.0, layout.canvasW));
+      expect(p.rect.center.dy, inInclusiveRange(0.0, layout.canvasH));
     }
   });
 }

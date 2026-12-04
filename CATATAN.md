@@ -394,3 +394,129 @@ Cacat yang tersisa (dicatat, tidak disembunyikan):
   sudut menyerempet tepi slot), bukan regresi.
 - Tiga id baru `*_legacy` tidak punya capture referensi (dulu tidak pernah
   bisa dipilih), sehingga dilaporkan `referensi tidak ada` — bukan cacat.
+
+## 11. Sesi `skin-beach-day`
+
+Branch `skin-beach-day` dari `main` `908bcfc` (merge PR #9). Cakupan: `beach_day`,
+`film_roll`, stiker + caption skin legacy. Skin `plain` tidak disentuh, tidak ada
+login, tidak ada permintaan ke server katalog, "Santa Claus" tidak ditambahkan.
+
+### `beach_day` — metrik audit, bukan render
+
+Teal `#3CC1C9` dan campuran pola putih 90,2% `[236,249,250]` sama-sama ada di app
+asli dan di render dengan jumlah piksel mirip; `bg` lama (`base.modal_bg`, warna
+terbanyak di luar slot) hanya bergantung pada pemenang tipis itu:
+
+| | teal | putih 90% | `bg` lama |
+|---|---|---|---|
+| ref `ref_themes/beach_day/editor.png` | 8698 px | 8256 px | `[60,193,201]` |
+| render `places/strip_classic_3/beach_day` | 7241 px | 9459 px | `[236,249,250]` |
+
+Akarnya metrik: warna terbanyak bergeser karena selisih ±10% piksel, bukan karena
+opasitas/lebar/perioda pola berbeda. `tools/theme_skin_audit.py` `body_color()`:
+kalau `pattern.color` ada, `opacity >= 0.7`, dan warna terbanyak sama dengan
+campuran pola (`color*opacity + background*(1-opacity)`), warna body diambil dari
+warna terbanyak yang berjarak <= 24/kanal dari `background` skin; skin lain tetap
+`modal_bg`. Verifikasi: `--json` sebelum/sesudah → **hanya baris `bg` `beach_day`
+yang berubah** (`[236,249,250]` → `[60,193,201]`, delta 176 → 0), 77 `sesuai`.
+Cek empat tempat (`home/picker/editor/panel` vs `ref_themes/beach_day/editor.png`
+dan `_tiles/beach_day.png`, 3x): pola teal–putih, pita header `BEACH DAY`, dan
+artwork payung/kepiting sama di keempatnya.
+
+### `film_roll` — header bukan tint, glow beda geometri
+
+`header_1.webp` (583x87) dan `header_2.webp` (305x31) sudah **berwarna accent**:
+mean RGB piksel `alpha > 128` = `[241.4,163.1,58.9]` dan `[241.1,163.2,59.6]`,
+sedangkan `accent` skin `#F2A33A` = `(242,163,58)`. Aset glow justru beda:
+dominan `[254,119,28]` / `[254,118,30]`, alpha maksimum 120/100 (tidak ada piksel
+opak), `alpha>128` = 0 px. Jadi aturan tint aset≡glow **tidak berlaku** dan
+`image_sticker.dart` tidak diubah.
+
+Sisa yang terlihat: glow header app asli mencapai tepi kanan (600 design), punya
+kita berhenti di tepi rect decor. Fit alpha pada `ref_themes/film_roll/editor.png`
+(baris bebas glyph, mask konsisten glow) memberi rect design x ≈ 247..575
+(w ≈ 329), y 0..181; rect kita `x 390.5-419 = -28.5 .. 390.5`, y 0..182.5. Rumus
+`ThemeFit.decorRect` yang dipakai sesi lalu karena itu belum menjelaskan glow app
+asli; geometri **tidak** diubah (di luar cakupan rencana) dan dicatat sebagai sisa.
+
+### Referensi layout legacy
+
+`tools/capture_ref_layouts.py` (baru) menyapu carousel frame: Classic Strip, Duo,
+Tall Trio × 6 skin (`seoul_pastel`, `notebook`, `soft_dots`, `cream_paper`,
+`candy_stripe`, `jack_o_lantern`) → `ref_layouts/` **18/18 `ok`**. Rect kanvas
+diambil dari node a11y saat tab Bingkai aktif (tab Layout menangkap wrapper editor
+198x593); rect per skin disimpan di `index.json`.
+
+### Stiker — akar: `_outOfSlots`, bukan jumlah/ukuran
+
+Capture `ref_layouts` (design unit, kanvas 600): pusat stiker app asli di
+`cx 10..66` dan `533..588`, `cy` tersebar di tepi atas/bawah/tengah — menempel
+margin kanvas dan **menimpa garis frame slot** (zoom `jack_o_lantern` classic:
+pumpkin menutup garis putih, garis lanjut di atas/bawahnya). `_outOfSlots` lama
+menolak setiap pusat yang jatuh di slot; slot legacy hampir seluruh kanvas,
+sehingga semua 10 stiker terdorong ke satu baris bawah. Terukur sebelum
+perbaikan: mask stiker render hanya menempati `y 418..436` dari 438 px.
+
+Perbaikan di akar bersama `sticker_layout.dart`/`sticker_scene.dart`:
+
+- `placeStickers(keepClear:)` menggantikan `slotRects`; pusat di-clamp ke kanvas
+  (boleh separuh keluar, seperti app) dan hanya rect caption yang dijaga.
+- `keepClear` = `TemplateCaption.rect()` + `0.4 * min(canvasW, canvasH)`
+  (`StickerLayout::keepClear`).
+- jarak pusat antar stiker `>= 0.9 * minSize * shortSide` (`StickerLayout::_fits`).
+
+Audit `tools/legacy_layout_audit.py` (baru): IoU posisi tepat **tidak dipakai
+sebagai verdict** — app asli mengacak stiker per proyek, jadi dua capture app
+pun tidak akan ber-IoU tinggi (terukur 0,005-0,248). Verdict memakai sebaran:
+`sticker.margin` = fraksi piksel mask di band tepi 15% (tol 0,15) dan
+`caption.cy` (tol 5); `sticker.n`, `sticker.size`, `caption.cx/h/color` informasi
+(`cx/h` ikut metrik font, render test memakai Ahem; `color` ikut setelan
+"Warna tanggal" proyek, bukan `accent` skin).
+
+### Caption — pill ikut `plate`, satu baris
+
+Capture app asli membantah hipotesis dua baris: tanggal selalu **satu baris**
+`4 DES 2026`. Pill ada hanya bila skin punya `plate`: `candy_stripe` putih,
+`jack_o_lantern` `#241733` (band gelap membulat), sementara `seoul_pastel`/
+`notebook`/`cream_paper` menulis tanggal langsung di kanvas. Perbaikan:
+`CaptionPill.themed` = `bands is Map || plate != null` (dipanggil
+`template_canvas_view.dart`), dan tanpa pill teks digambar tanpa `Container`.
+`editor_controller.captionText()` tidak diubah (tetap satu baris).
+
+Verifikasi font asli: define dev baru `PREVIEW_FULL=1` (kanvas `scale = 1.0`,
+`ScrollController(initialScrollOffset: canvasH - 520)`) diteruskan
+`preview_supervisor.sh`. Deploy `candy_stripe`/`strip_portrait_3` di WayDroid
+`192.168.240.112:5555`: pill 249x43 px, pusat teks `y 895` = pusat pill `y 895`
+(konsentris), glyph asli, bukan kotak Ahem.
+
+### Tabel hasil (skin × layout)
+
+| layout | skin | sticker.margin | caption.cy | verdict |
+|---|---|---|---|---|
+| `strip_classic_3` | 6 skin | 0,000-0,000 | 0,6-4,1 | 6 sesuai |
+| `strip_duo_2` | 6 skin | 0,000 | 0,6-4,8 | 6 sesuai |
+| `strip_portrait_3` | `jack_o_lantern`, `seoul_pastel`, `soft_dots`, `notebook`, `cream_paper` | 0,000-0,067 | 0,7-4,4 | 5 sesuai |
+| `strip_portrait_3` | `candy_stripe` | tidak ada stiker | 6,7 | sisa (lihat bawah) |
+
+`legacy_skin_audit.py` (satu layout): **10 `sesuai`**; `candy_stripe: bg`
+(`[255,246,249]` vs ref `[255,201,218]`) sudah ada sebelum sesi ini dan render
+`candy_stripe` identik dengan `main`; `seoul_pastel: band.max` 10,1 vs 4,3 baru
+muncul karena stiker putih (`sparkle`/`cloud`) kini menempel garis frame putih —
+`band_sides` membaca sambungan putih itu sebagai band lebih tebal. Baseline
+(`git checkout cd5f273^ -- lib`, render ulang) `seoul_pastel` `sesuai`,
+`candy_stripe: bg` tetap `cacat`, `jack_o_lantern` `sesuai` — jadi satu-satunya
+baris baru adalah artefak probe itu, bukan pergeseran warna/geometri band.
+
+### Sisa
+
+1. `strip_portrait_3/candy_stripe` `caption.cy` 6,7 design (≈1,4 px capture ref):
+   app menaruh teks ~5 design di atas pusat rect, pill+teks kita konsentris di
+   pusat rect (terukur di preview 1:1). Di bawah derau capture (1 px ref = 4,1
+   design).
+2. `film_roll` glow header: rect app ≈ x 247..575 vs kita -28..390 (design);
+   keluar dari cakupan rencana, tidak diubah.
+3. `seoul_pastel: band.max` = artefak `band_sides` pada stiker putih di garis
+   frame (lihat atas); opsi "gambar frame di atas stiker" ditolak karena app asli
+   menggambar stiker di atas garis (zoom `jack_o_lantern`).
+4. `kawung_legacy`, `mega_mendung_legacy`: tetap tanpa capture referensi
+   (`referensi tidak ada`), sama seperti sesi sebelumnya.

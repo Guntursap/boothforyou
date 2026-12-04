@@ -1,0 +1,215 @@
+{
+  "strip_classic_3": {
+    "tile": "Classic Strip",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "soft_dots": {
+        "path": "ref_layouts/strip_classic_3/soft_dots.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "notebook": {
+        "path": "ref_layouts/strip_classic_3/notebook.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_classic_3/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "candy_stripe": {
+        "path": "ref_layouts/strip_classic_3/candy_stripe.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "cream_paper": {
+        "path": "ref_layouts/strip_classic_3/cream_paper.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_classic_3/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "strip_duo_2": {
+    "tile": "Duo",
+    "canvas_rect": [
+      131,
+      143,
+      349,
+      580
+    ],
+    "skins": {
+      "soft_dots": {
+        "path": "ref_layouts/strip_duo_2/soft_dots.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "notebook": {
+        "path": "ref_layouts/strip_duo_2/notebook.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_duo_2/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "candy_stripe": {
+        "path": "ref_layouts/strip_duo_2/candy_stripe.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "cream_paper": {
+        "path": "ref_layouts/strip_duo_2/cream_paper.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_duo_2/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      }
+    }
+  },
+  "strip_portrait_3": {
+    "tile": "Tall Trio",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "soft_dots": {
+        "path": "ref_layouts/strip_portrait_3/soft_dots.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "notebook": {
+        "path": "ref_layouts/strip_portrait_3/notebook.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_portrait_3/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "candy_stripe": {
+        "path": "ref_layouts/strip_portrait_3/candy_stripe.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "cream_paper": {
+        "path": "ref_layouts/strip_portrait_3/cream_paper.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_portrait_3/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  }
+}

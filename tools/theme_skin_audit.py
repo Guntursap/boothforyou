@@ -54,6 +54,12 @@ TOL_PATTERN = 8.6
 # Artwork dianggap ada bila >= 5% lebar baris bukan warna body (background /
 # pola). Baris pudar di tepi webp jatuh di bawah ini.
 DECOR_TOL = 12
+# `body_color` membuang piksel yang persis warna background/pola/campurannya;
+# 24/kanal menampung derau webp dan resample, bukan gradasi pola.
+BODY_TOL = 24
+# Di bawah ini pola hanya menutup sebagian kecil body, jadi warna terbanyak
+# masih warna body; `modal_bg` sudah benar.
+BODY_OPACITY = 0.7
 DECOR_SHARE = 0.05
 
 
@@ -239,6 +245,67 @@ def pattern_metrics_body(im, box, k, design, skin, slots, caption, kind):
     }
 
 
+def _outside_pixels(im, box, slots, k, caption):
+    """Piksel di luar slot dan caption: sampel warna body (mask `modal_bg`)."""
+    x0, y0, x1, y1 = box
+    crop = im[y0:y1 + 1, x0:x1 + 1]
+    if crop.size == 0:
+        return None
+    h, w = crop.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    mask = np.ones((h, w), dtype=bool)
+    for s in slots or []:
+        sx0 = int(round(s["x"] / k)) - 1
+        sy0 = int(round(s["y"] / k)) - 1
+        sx1 = int(round((s["x"] + s["width"]) / k)) + 1
+        sy1 = int(round((s["y"] + s["height"]) / k)) + 1
+        mask &= ~((xx >= sx0) & (xx <= sx1) & (yy >= sy0) & (yy <= sy1))
+    if caption:
+        cx0 = int(round(caption["x"] / k)) - 1
+        cy0 = int(round(caption["y"] / k)) - 1
+        cx1 = int(round((caption["x"] + caption["width"]) / k)) + 1
+        cy1 = int(round((caption["y"] + caption["height"]) / k)) + 1
+        mask &= ~((xx >= cx0) & (xx <= cx1) & (yy >= cy0) & (yy <= cy1))
+    if mask.sum() < 200:
+        return None
+    return crop[mask].astype(np.int16)
+
+
+def body_color(im, box, slots, k, caption, skin):
+    """Warna body skin, termasuk skin berpola opak (beach_day).
+
+    `base.modal_bg` mengambil warna terbanyak di luar slot. Untuk pola
+    beropacity tinggi (`beach_day` 0.902) campuran pola (putih 90% di atas
+    teal) menang tipis atas warna body, padahal app asli memakai keduanya;
+    pemenangnya lalu bergeser karena selisih ±10% piksel. Kalau pola opak
+    (`opacity >= BODY_OPACITY`) dan warna terbanyak sama dengan campuran
+    pola, warna body diambil dari warna terbanyak yang dekat `background`
+    skin — bukan warna pola, bukan campurannya. Skin lain tetap memakai
+    `modal_bg`.
+    """
+    mode = base.modal_bg(im, box, slots, k, caption)
+    pattern = skin.get("pattern") or {}
+    if mode is None or not pattern or not pattern.get("color"):
+        return mode
+    opacity = float(pattern.get("opacity") or 0.0)
+    # Pola tipis tidak menutup body: warna terbanyak tetap warna body.
+    if opacity < BODY_OPACITY:
+        return mode
+    background = np.array(base.hex_rgb(skin.get("background"), (255, 255, 255)))
+    color = np.array(base.hex_rgb(pattern.get("color"), (255, 255, 255)))
+    blend = color * opacity + background * (1.0 - opacity)
+    if np.abs(mode - blend).max() > BODY_TOL:
+        return mode
+    pixels = _outside_pixels(im, box, slots, k, caption)
+    if pixels is None:
+        return mode
+    uniq, counts = np.unique(pixels, axis=0, return_counts=True)
+    near = np.abs(uniq - background).max(axis=1) <= BODY_TOL
+    if not near.any():
+        return mode
+    return uniq[int(np.argmax(np.where(near, counts, 0)))].astype(float)
+
+
 def _scan_row_at(im, box, k, frac):
     """Run non-background pada satu baris kanvas di posisi `frac` (0..1)."""
     x0, y0, x1, y1 = box
@@ -286,7 +353,7 @@ def measure(path, design, skin, slots, is_ref, box_override=None, caption=None):
     out = {"file": path, "k": round(k, 3)}
     # Warna body: warna terbanyak di luar slot & caption. Rata-rata pojok
     # jatuh di artwork header/footer skin tema, jadi bukan background.
-    bg = base.modal_bg(im, box, slots, k, caption)
+    bg = body_color(im, box, slots, k, caption, skin)
     out["bg"] = [round(float(v), 1) for v in bg] if bg is not None else None
     pattern = skin.get("pattern") or {}
     out["pattern"] = (

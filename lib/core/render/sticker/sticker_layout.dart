@@ -7,6 +7,11 @@ import 'sticker_model.dart';
 
 /// Penempatan stiker deterministik per skin+template (seeded PRNG): zona
 /// sudut dengan jitter, dibatasi `max`, ukuran dalam fraksi min/max.
+///
+/// Pusat stiker menempel di margin kanvas seperti app asli: ia boleh menimpa
+/// garis frame slot, dan hanya [keepClear] (rect caption) yang dijaga —
+/// terukur pada capture app asli, pusat stiker berada di 10..66 dari 600
+/// unit design, yaitu di tepi kanvas.
 List<PlacedSticker> placeStickers({
   required List items,
   required Map stickers,
@@ -14,9 +19,7 @@ List<PlacedSticker> placeStickers({
   required double w,
   required double h,
   required double shortSide,
-  /// Slot rects (px). Sticker centers are kept out of them: the original
-  /// scatters them on the canvas margin, never over a photo window.
-  List<Rect> slotRects = const [],
+  Rect? keepClear,
 }) {
   final rnd = Random(seed);
   final max = ((stickers['max'] as num?)?.toInt() ?? 8);
@@ -40,46 +43,44 @@ List<PlacedSticker> placeStickers({
   final out = <PlacedSticker>[];
   for (var i = 0; i < count; i++) {
     final item = items[rnd.nextInt(items.length)] as Map;
-    final size =
-        (minSize + rnd.nextDouble() * (maxSize - minSize)) * shortSide;
+    final size = (minSize + rnd.nextDouble() * (maxSize - minSize)) * shortSide;
     final zone = zones[i % zones.length];
-    var cx = (zone[0] + (rnd.nextDouble() - 0.5) * 0.1) * w;
-    var cy = (zone[1] + (rnd.nextDouble() - 0.5) * 0.1) * h;
-    if (slotRects.isNotEmpty) {
-      // Half the sticker stays inside the canvas at the edge, like the
-      // original: stickers hug the border, they are not cut in half.
-      final p = _outOfSlots(Offset(cx, cy), slotRects, w, h, size / 2);
-      cx = p.dx;
-      cy = p.dy;
-    }
-    out.add(PlacedSticker(
-      rect: Rect.fromCenter(
-          center: Offset(cx, cy), width: size, height: size),
-      rotation: (rnd.nextDouble() * 2 - 1) * rotMax,
-      shape: item['shape'] as String?,
-      asset: item['asset'] as String?,
-      color: parseHex(item['color'] as String?, Colors.white),
-    ));
+    final cx = (zone[0] + (rnd.nextDouble() - 0.5) * 0.1) * w;
+    final cy = (zone[1] + (rnd.nextDouble() - 0.5) * 0.1) * h;
+    final p = _keepClear(
+      Offset(cx.clamp(0.0, w), cy.clamp(0.0, h)),
+      keepClear,
+      w,
+      h,
+    );
+    out.add(
+      PlacedSticker(
+        rect: Rect.fromCenter(center: p, width: size, height: size),
+        rotation: (rnd.nextDouble() * 2 - 1) * rotMax,
+        shape: item['shape'] as String?,
+        asset: item['asset'] as String?,
+        color: parseHex(item['color'] as String?, Colors.white),
+      ),
+    );
   }
   return out;
 }
 
-/// Center moved to the nearest canvas-edge anchor when it lands on a slot.
+/// Center moved to the nearest canvas-edge anchor when it lands on the
+/// caption.
 ///
-/// The anchors are the four corners and the four edge midpoints, inset by the
-/// sticker's own half size so a sticker hugs the border without being cut.
+/// The anchors are the four corners and the four edge midpoints.
 /// Bounded and deterministic: at most 8 candidates, no iteration.
-Offset _outOfSlots(
-    Offset c, List<Rect> slots, double w, double h, double inset) {
-  final p = Offset(c.dx.clamp(inset, w - inset), c.dy.clamp(inset, h - inset));
-  if (!slots.any((s) => s.contains(p))) return p;
+Offset _keepClear(Offset c, Rect? keepClear, double w, double h) {
+  if (keepClear == null || !keepClear.contains(c)) return c;
   final anchors = [
-    for (final ax in [inset, w / 2, w - inset])
-      for (final ay in [inset, h / 2, h - inset])
+    for (final ax in [0.0, w / 2, w])
+      for (final ay in [0.0, h / 2, h])
         if (!(ax == w / 2 && ay == h / 2)) Offset(ax, ay),
-  ].where((a) => !slots.any((s) => s.contains(a))).toList();
-  if (anchors.isEmpty) return p;
-  anchors.sort((a, b) => (a - p).distanceSquared.compareTo(
-      (b - p).distanceSquared));
+  ].where((a) => !keepClear.contains(a)).toList();
+  if (anchors.isEmpty) return c;
+  anchors.sort(
+    (a, b) => (a - c).distanceSquared.compareTo((b - c).distanceSquared),
+  );
   return anchors.first;
 }
