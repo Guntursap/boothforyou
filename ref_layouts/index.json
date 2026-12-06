@@ -67,6 +67,86 @@
           313,
           580
         ]
+      },
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_classic_3/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_classic_3/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_classic_3/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_classic_3/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_classic_3/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_classic_3/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_classic_3/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_classic_3/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
       }
     }
   },
@@ -138,6 +218,86 @@
           349,
           580
         ]
+      },
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_duo_2/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_duo_2/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_duo_2/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_duo_2/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_duo_2/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_duo_2/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_duo_2/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_duo_2/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
       }
     }
   },
@@ -202,6 +362,86 @@
       },
       "jack_o_lantern": {
         "path": "ref_layouts/strip_portrait_3/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_portrait_3/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_portrait_3/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_portrait_3/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_portrait_3/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_portrait_3/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_portrait_3/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_portrait_3/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_portrait_3/mega_mendung_legacy.png",
         "status": "ok",
         "canvas_rect": [
           167,
