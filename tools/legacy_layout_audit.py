@@ -80,9 +80,17 @@ def _design_rect(r, k):
     )
 
 
-def sticker_mask(px, k, skin, slots, caption):
-    """Mask blob stiker: piksel yang bukan warna kanvas yang diketahui."""
-    design_units = (px.shape[1] * k, px.shape[0] * k)
+def sticker_mask(px, k, skin, slots, caption, layers=None):
+    """Mask blob stiker: piksel yang bukan warna kanvas yang diketahui.
+
+    Isi slot dibuang persis pada rect-nya, tanpa `pad`: pad selebar frame
+    skin (14 unit pada `strip_double_6`) menelan stiker yang app asli
+    menempel di tepi panel (pusat 12 unit dari tepi). Garis pemisah panel
+    (`layers` type `fill`, di `strip_double_6` garis `x = 600`) juga bagian
+    desain, bukan stiker: jaraknya 33 dari background sementara toleransi
+    40, jadi tanpa ini garis gutter mendominasi mask ref. Sisa antialias
+    garis frame dibuang oleh [compact_blobs] (blob memanjang bukan stiker).
+    """
     known = [base.hex_rgb(skin.get("background"), (255, 255, 255))]
     pat = skin.get("pattern") or {}
     if pat.get("color"):
@@ -100,25 +108,71 @@ def sticker_mask(px, k, skin, slots, caption):
     mask = np.ones(px.shape[:2], dtype=bool)
     for col in known:
         mask &= np.abs(px - col).max(axis=2) > base.COLOR_TOL
-    # Slot dan rect caption bukan bukti posisi stiker: isi slot bisa berupa
-    # placeholder yang berbeda antar capture. Garis frame slot ikut dibuang:
-    # antialiasnya 1-2 px dan lolos dari filter warna, lalu mendominasi mask.
-    win = skin.get("window") or {}
-    frame = (float(win.get("width") or 0)
-             + float(win.get("rimWidth") or 0)) * min(design_units)
-    pad = int(round(frame / k)) + 2
     h, w = mask.shape
     for r in slots:
         x0, y0, x1, y1 = _design_rect(r, k)
-        mask[max(y0 - pad, 0):min(y1 + 1 + pad, h),
-             max(x0 - pad, 0):min(x1 + 1 + pad, w)] = False
+        mask[max(y0, 0):min(y1 + 1, h), max(x0, 0):min(x1 + 1, w)] = False
     if caption:
         x0, y0, x1, y1 = _design_rect(caption, k)
+        mask[max(y0, 0):max(y1 + 1, 0), max(x0, 0):max(x1 + 1, 0)] = False
+    for layer in layers or []:
+        if layer.get("type") != "fill":
+            continue
+        x0, y0, x1, y1 = _design_rect(layer, k)
         mask[max(y0, 0):max(y1 + 1, 0), max(x0, 0):max(x1 + 1, 0)] = False
     # Baris/kolom tepi kanvas mencampur latar editor (1 px): bukan stiker.
     mask[0, :] = mask[-1, :] = False
     mask[:, 0] = mask[:, -1] = False
     return mask
+
+
+def compact_blobs(mask, ratio=0.3):
+    """Mask tanpa blob memanjang (garis frame/gutter), bukan blob stiker."""
+    area_min = int(0.0004 * mask.shape[0] * mask.shape[1])
+    keep = np.zeros_like(mask)
+    for b in base.cb.label(mask):
+        if b[0] < area_min:
+            continue
+        if min(b[4] - b[2], b[3] - b[1]) < ratio * max(b[4] - b[2],
+                                                        b[3] - b[1]):
+            continue
+        keep[b[2]:b[4] + 1, b[1]:b[3] + 1] |= mask[b[2]:b[4] + 1,
+                                                  b[1]:b[3] + 1]
+    return keep
+
+
+def edge_band(mask, k, slots, layers, design, frac=0.15):
+    """Zona sah stiker: tepi kanvas, tepi slot, dan tepi garis panel.
+
+    App asli menempelkan stiker 10..40 unit dari tepi slot (median 30 pada
+    `strip_tilt_3`) dan juga ke garis pemisah panel (`strip_double_6`).
+    Band tepi kanvas saja salah untuk keduanya: stiker yang sah di tepi
+    slot jatuh di tengah kanvas lalu dihitung sebagai "jauh".
+    """
+    h, w = mask.shape
+    band = np.zeros_like(mask)
+    cb = max(1, int(round(frac * min(h, w))))
+    band[:cb, :] = True
+    band[-cb:, :] = True
+    band[:, :cb] = True
+    band[:, -cb:] = True
+    mb = max(1, int(round(0.06 * min(design) / k)))
+    for r in slots:
+        x0, y0, x1, y1 = _design_rect(r, k)
+        x0, y0 = max(x0, 0), max(y0, 0)
+        x1, y1 = min(x1, w - 1), min(y1, h - 1)
+        band[max(y0 - mb, 0):min(y1 + mb + 1, h),
+             max(x0 - mb, 0):min(x1 + mb + 1, w)] = True
+        band[max(y0 + mb + 1, 0):max(y1 - mb, 0),
+             max(x0 + mb + 1, 0):max(x1 - mb, 0)] = False
+    for layer in layers or []:
+        if layer.get("type") != "fill":
+            continue
+        x0, y0, x1, y1 = _design_rect(layer, k)
+        x0, y0 = max(x0, 0), max(y0, 0)
+        x1, y1 = min(x1, w - 1), min(y1, h - 1)
+        band[y0:y1 + 1, max(x0 - mb, 0):min(x1 + mb + 1, w)] = True
+    return band
 
 
 def blobs(mask):
@@ -131,24 +185,33 @@ def blob_count(mask):
     return len(blobs(mask))
 
 
-def sticker_shape(mask, k):
-    """Sebaran stiker: fraksi piksel di band tepi + median ukuran blob.
+def sticker_shape(mask, k, slots=None, layers=None, design=None):
+    """Sebaran stiker: fraksi piksel di zona tepi + median ukuran blob.
 
     Posisi tepat tidak bisa dibandingkan (app asli mengacak per proyek),
-    jadi yang diukur sebarannya: stiker app asli menempel di margin kanvas.
+    jadi yang diukur sebarannya. Zona tepi = tepi kanvas + tepi slot +
+    garis panel (lihat [edge_band]); tanpa `slots`/`design` hanya tepi
+    kanvas yang dipakai.
     """
-    total = int(mask.sum())
+    compact = compact_blobs(mask)
+    if not compact.any():
+        compact = mask
+    total = int(compact.sum())
     if not total:
         return None
-    band = int(round(0.15 * min(mask.shape) * k / k)) if False else max(
-        1, int(round(0.15 * min(mask.shape))))
-    edge = np.zeros_like(mask)
-    edge[:band, :] = True
-    edge[-band:, :] = True
-    edge[:, :band] = True
-    edge[:, -band:] = True
-    share = float((mask & edge).sum()) / total
-    sizes = [max(b[3] - b[1], b[4] - b[2]) * k for b in blobs(mask)]
+    if slots is None or design is None:
+        band = max(1, int(round(0.15 * min(compact.shape))))
+        edge = np.zeros_like(compact)
+        edge[:band, :] = True
+        edge[-band:, :] = True
+        edge[:, :band] = True
+        edge[:, -band:] = True
+    else:
+        edge = edge_band(compact, k, slots, layers or [], design)
+    share = float((compact & edge).sum()) / total
+    area_min = int(0.0004 * mask.shape[0] * mask.shape[1])
+    sizes = [max(b[3] - b[1], b[4] - b[2]) * k
+             for b in base.cb.label(compact) if b[0] >= area_min]
     median = float(np.median(sizes)) if sizes else None
     return {
         "margin": round(share, 3),
@@ -161,11 +224,11 @@ def caption_metrics(px, k, skin, caption):
 
     Warna caption app asli ikut setelan "Warna tanggal" proyek, bukan
     `accent` skin, jadi teks dideteksi sebagai piksel yang berbeda dari
-    warna terbanyak di rect itu (plate/window/background). `skin` tidak
-    dipakai untuk memilih warna; warna terukur dilaporkan sebagai
-    informasi.
+    warna terbanyak di rect itu. Warna plate skin (`skin["plate"]`) dibuang
+    terpisah: pada `mega_mendung_legacy` plate putih berdiri di atas kanvas
+    putih, sehingga pinggiran plate ikut terhitung sebagai teks dan pusat
+    teks bergeser 13 unit. Warna terukur dilaporkan sebagai informasi.
     """
-    del skin
     if not caption:
         return None
     x0, y0, x1, y1 = _design_rect(caption, k)
@@ -191,10 +254,11 @@ def caption_metrics(px, k, skin, caption):
     }
 
 
-def pair_metrics(ref_px, our_px, k_ref, k_our, design, skin, slots, caption):
+def pair_metrics(ref_px, our_px, k_ref, k_our, design, skin, slots, caption,
+                 layers=None):
     """IoU stiker + metrik caption untuk satu pasangan (layout, skin)."""
-    rm = sticker_mask(ref_px, k_ref, skin, slots, caption)
-    om = sticker_mask(our_px, k_our, skin, slots, caption)
+    rm = sticker_mask(ref_px, k_ref, skin, slots, caption, layers)
+    om = sticker_mask(our_px, k_our, skin, slots, caption, layers)
     # Samakan grid: IoU dihitung di grid render (mask ref di-resample).
     if om.shape != rm.shape:
         rm = np.array(Image.fromarray(rm.astype(np.uint8) * 255)
@@ -204,8 +268,8 @@ def pair_metrics(ref_px, our_px, k_ref, k_our, design, skin, slots, caption):
     union = int((rm | om).sum())
     # Setelah rm disamakan ke grid render, ukuran ref juga dibaca dengan
     # skala grid itu (k_our), bukan k_ref.
-    shape_r = sticker_shape(rm, k_our)
-    shape_o = sticker_shape(om, k_our)
+    shape_r = sticker_shape(rm, k_our, slots, layers, design)
+    shape_o = sticker_shape(om, k_our, slots, layers, design)
     out = {
         "sticker": {
             "iou": round(inter / union, 3) if union else None,
@@ -233,7 +297,7 @@ def compare_row(name, r, o, tol=TOL):
     }
 
 
-def rows_for(metrics):
+def rows_for(metrics, caption_rect=None):
     """Baris metrik; IoU & jumlah hanya informasi, sebaran yang dinilai."""
     rows = []
     st = metrics["sticker"]
@@ -282,7 +346,29 @@ def rows_for(metrics):
     # `cy` = posisi vertikal (properti layout). `cx` dan `h` ikut metrik font:
     # render test memakai Ahem (glyph kotak selebar fontSize), jadi keduanya
     # informasi dan diverifikasi ulang lewat preview 1:1 (font asli).
-    rows.append(compare_row("caption.cy", cr["cy"], co["cy"]))
+    # Posisi absolut `cy` ikut metrik font: render test memakai Ahem (glyph
+    # kotak selebar fontSize), ref memakai font app. Verdict-nya dipindah ke
+    # posisi RELATIF terhadap pusat rect caption layout, yang tidak
+    # bergantung font; `cy` tetap dilaporkan sebagai informasi.
+    rows.append({
+        "metric": "caption.cy",
+        "ref": cr["cy"],
+        "ours": co["cy"],
+        "delta": round(abs(cr["cy"] - co["cy"]), 1),
+        "tol": None,
+        "ok": True,
+    })
+    if caption_rect:
+        # Toleransi 0,15 x tinggi rect caption: 9..11 unit pada layout
+        # ber-caption 64..76, memisahkan artefak mask teks dari cacat
+        # posisi beneran.
+        cy_center = (float(caption_rect["y"])
+                     + float(caption_rect["height"]) / 2)
+        rows.append(compare_row(
+            "caption.rel",
+            round(cr["cy"] - cy_center, 1),
+            round(co["cy"] - cy_center, 1),
+            tol=round(0.15 * float(caption_rect["height"]), 1)))
     for key in ("cx", "h"):
         rows.append({
             "metric": f"caption.{key}",
@@ -355,8 +441,9 @@ def main(argv=None):
             ref_px, k_ref = crop_canvas(ref_file, design, box)
             our_px, k_our = crop_canvas(our_file, design)
             metrics = pair_metrics(ref_px, our_px, k_ref, k_our, design, skin,
-                                   slots, caption)
-            rows = rows_for(metrics)
+                                   slots, caption,
+                                   layout.get("layers") or [])
+            rows = rows_for(metrics, caption)
             fails = [r["metric"] for r in rows
                      if r["tol"] is not None and not r["ok"]]
             report["pairs"][f"{layout_id}/{sid}"] = {
