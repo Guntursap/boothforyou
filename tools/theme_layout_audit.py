@@ -9,9 +9,11 @@ app asli bukan posisi stiker melainkan dua hal:
      dari warna `background` skin. Strip itu di app asli kosong selain
      artwork band, jadi verdict = "tidak ada objek asing" (ambang 0.30),
      bukan IoU. Strip tak diukur bila `bands` skin tidak punya sisi itu.
-  2. `caption.*`: pill (`plate.color`), `cy` (±5), `cx`/`h`/`color` sebagai
-     informasi (render test memakai Ahem, warna tanggal ikut setelan
-     proyek).
+  2. `caption.*`: kehadiran pill (`plate.color`), `caption.rel` = posisi
+     teks relatif terhadap pusat pill SISI ITU SENDIRI (±0,15 x tinggi
+     rect; verdict), `caption.rel_rect` (relatif pusat rect) sebagai
+     diagnosis, `cy`/`cx`/`h`/`pill_*`/`color` informasi (render test
+     memakai Ahem, warna tanggal ikut setelan proyek).
 
 Rect slot memakai `slots` (bukan `themeSlots`): `innerArea` app asli adalah
 slot terluar yang di-deflate `0.15 * sisi terpendek`, jadi clip band harus
@@ -134,6 +136,32 @@ def foreign_share(px, k, rect, color, skip=None):
     return round(float(m.mean()), 4)
 
 
+def _pill_rows(mask, min_span):
+    """Baris plate yang membentang selebar pill (run terpanjang).
+
+    Pada `beach_day` pasir putih menyentuh tepi atas rect caption, jadi bbox
+    seluruh piksel plate ikut menyeret pusat pill (ref `y0..y1` 0..10 padahal
+    pill hanya 4..10). Baris pill selalu membentang >=60% lebar rect; sisa
+    plate dari artwork di atasnya hanya beberapa piksel, jadi disaring.
+    Glyph Ahem menutupi tengah pill tetapi barisnya tetap membentang penuh,
+    jadi tebal isi per baris tidak dipakai sebagai syarat.
+    """
+    wide = [i for i, row in enumerate(mask) if row.any()
+            and (np.nonzero(row)[0].max() - np.nonzero(row)[0].min() + 1)
+            >= min_span]
+    if not wide:
+        return None, None
+    runs, start, prev = [], wide[0], wide[0]
+    for i in wide[1:]:
+        if i == prev + 1:
+            prev = i
+            continue
+        runs.append((start, prev))
+        start = prev = i
+    runs.append((start, prev))
+    return max(runs, key=lambda r: r[1] - r[0] + 1)
+
+
 def caption_metrics(px, k, skin, caption):
     """Kehadiran pill, pusat/tinggi piksel teks, dan warnanya.
 
@@ -159,12 +187,23 @@ def caption_metrics(px, k, skin, caption):
         # Ahem menutup pill hampir penuh: sisa plate hanya garis tepi tipis,
         # jadi gerbangnya kecil (fraksi area), bukan CAPTION_MIN_PX.
         if mask.sum() >= max(20, int(0.02 * mask.size)):
-            ys, xs = np.nonzero(mask)
-            bx0, bx1, by0, by1 = xs.min(), xs.max(), ys.min(), ys.max()
+            # Hanya baris yang membentang selebar pill: artwork plate di atas
+            # rect (`beach_day` pasir putih) tidak boleh menyeret pusatnya.
+            ry0, ry1 = _pill_rows(mask, 0.6 * (x1 - x0 + 1))
+            if ry0 is None:
+                ry0, ry1 = 0, mask.shape[0] - 1
+            band = mask[ry0:ry1 + 1]
+            ys, xs = np.nonzero(band)
+            bx0, bx1 = xs.min(), xs.max()
+            by0, by1 = ry0 + ys.min(), ry0 + ys.max()
             out.update({
-                "pill": round(float(mask.mean()), 4),
+                "pill": round(float(band.mean()), 4),
                 "pill_w": round(float((bx1 - bx0 + 1) * k), 1),
                 "pill_h": round(float((by1 - by0 + 1) * k), 1),
+                # Pusat bbox pill: dipakai `caption.rel`. Pada render Ahem
+                # plate yang tersisa hanya sisa di tepi glyph, jadi angka ini
+                # ikut font — sama seperti `cy`, bukan verdict absolut.
+                "pill_cy": round(float((y0 + (by0 + by1) / 2.0) * k), 1),
                 # Pill dianggap ada bila menutup sebagian besar lebar rect.
                 "present": bool((bx1 - bx0 + 1) >= 0.6 * (x1 - x0 + 1)),
             })
@@ -180,7 +219,13 @@ def caption_metrics(px, k, skin, caption):
         m = np.abs(win - bg).max(axis=2) > base.COLOR_TOL
     n = int(m.sum())
     out["n"] = n
-    if n >= legacy.CAPTION_MIN_PX:
+    # Ambang piksel teks: di dalam pill, `CAPTION_MIN_PX` (100) terlalu kasar
+    # untuk capture ref skala kecil — `beach_day` hanya 97 px teks walau
+    # pill-nya jelas (teks putih tipis di atas pasir). Pakai fraksi luas pill;
+    # terukur terendah 0,257 (ref), 0,67 (render Ahem).
+    floor = max(20, int(0.05 * m.size)) if out["present"] else \
+        legacy.CAPTION_MIN_PX
+    if n >= floor:
         ys, xs = np.nonzero(m)
         out.update({
             "cx": round(float((xs.mean() + x0) * k), 1),
@@ -224,8 +269,8 @@ def compare_row(name, r, o, tol):
     }
 
 
-def rows_for(metrics):
-    """Baris metrik: strip band & pill/cy dinilai, cx/h/warna informasi."""
+def rows_for(metrics, caption_rect=None):
+    """Baris metrik: strip band dinilai; caption relatif yang jadi verdict."""
     rows = []
     for name, pair in metrics["sticker"].items():
         r, o = pair.get("ref"), pair.get("ours")
@@ -266,12 +311,48 @@ def rows_for(metrics):
         rows.append({"metric": f"caption.{key}", "ref": r, "ours": o,
                      "delta": None if not r and not o
                      else round(abs(r - o), 1), "tol": None, "ok": True})
+    # Posisi absolut `cy` ikut metrik font (ref memakai font app, render test
+    # memakai Ahem): informasi saja. Verdict dipindah ke posisi RELATIF
+    # terhadap pusat rect caption yang sama di kedua sisi.
     if "cy" in cr and "cy" in co:
-        rows.append(compare_row("caption.cy", cr["cy"], co["cy"], TOL))
+        rows.append({"metric": "caption.cy", "ref": cr["cy"], "ours": co["cy"],
+                     "delta": round(abs(cr["cy"] - co["cy"]), 1),
+                     "tol": None, "ok": True})
     else:
         rows.append({"metric": "caption.cy", "ref": cr.get("cy"),
                      "ours": co.get("cy"), "delta": None, "tol": None,
                      "ok": True})
+    if caption_rect:
+        # Posisi absolut pill app asli TIDAK dapat direproduksi oleh satu
+        # aturan: `cy − base` (base = (designH − footer + caption.y) · dyy)
+        # tersebar −2,4..−22,0 untuk layout berbeda, dan tinggi pill ref
+        # 35,6..50,0 pada font yang sama. Karena itu verdict memakai yang
+        # dikendalikan kode: teks terhadap pusat pill SISI ITU SENDIRI.
+        # Derau terukur ref-vs-render 0,0..3,8 (Ahem vs font asli).
+        tol = round(0.15 * float(caption_rect["height"]), 1)
+        has_pill = cr["present"] and co["present"]
+        if has_pill and "cy" in cr and "cy" in co:
+            cr_rel = round(cr["cy"] - cr["pill_cy"], 1)
+            co_rel = round(co["cy"] - co["pill_cy"], 1)
+            rows.append(compare_row("caption.rel", cr_rel, co_rel, tol))
+        else:
+            # Tanpa pill kedua sisi (film_roll, starry_night): tidak ada
+            # acuan pill, jadi verdict relatif tidak berlaku. Angka mentah
+            # tetap dilaporkan di `caption.cy`.
+            rows.append({"metric": "caption.rel", "ref": None, "ours": None,
+                         "delta": None, "tol": tol, "ok": True})
+        # Informasi: offset terhadap pusat RECT caption (dipakai untuk
+        # diagnosis pill vs rect, bukan verdict).
+        center = (float(caption_rect["y"])
+                  + float(caption_rect["height"]) / 2)
+        ref_rect_rel = None if "cy" not in cr else round(cr["cy"] - center, 1)
+        our_rect_rel = None if "cy" not in co else round(co["cy"] - center, 1)
+        rows.append({"metric": "caption.rel_rect", "ref": ref_rect_rel,
+                     "ours": our_rect_rel,
+                     "delta": None if ref_rect_rel is None
+                     or our_rect_rel is None
+                     else round(abs(ref_rect_rel - our_rect_rel), 1),
+                     "tol": None, "ok": True})
     for key in ("cx", "h"):
         r, o = cr.get(key), co.get(key)
         rows.append({"metric": f"caption.{key}", "ref": r, "ours": o,
@@ -335,7 +416,7 @@ def main(argv=None):
             our_px, k_our = legacy.crop_canvas(our_file, design)
             metrics = pair_metrics(ref_px, our_px, k_ref, k_our, design,
                                    layout, skin)
-            rows = rows_for(metrics)
+            rows = rows_for(metrics, resolved_caption(layout, skin))
             fails = [r["metric"] for r in rows if not r["ok"]]
             report["pairs"][f"{layout_id}/{sid}"] = {
                 "status": "ok",

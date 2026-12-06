@@ -54,15 +54,22 @@ class SkinPainter extends CustomPainter {
     if (backgroundOverride != null) {
       bg.color = backgroundOverride!;
     } else if (stops != null && stops.length > 1) {
-      // Angle in degrees, clockwise from "top to bottom".
+      // Angle in degrees, clockwise from "top to bottom": direction is
+      // (cos, sin) and the line is centred, half-length the projection of
+      // the box on that direction — `_gradientShader` in the original app:
+      //   cos/sin(angle) → begin = centre − u·d/2, end = centre + u·d/2,
+      //   d = |cos|·w + |sin|·h
+      // sin/cos swapped put angle 90 (20 skins) left→right; the captures
+      // prove it vertical (top dark, bottom light on `starry_night`).
       final angle = ((gradient?['angle'] as num?)?.toDouble() ?? 0) * pi / 180;
-      final dx = sin(angle) * 0.5;
-      final dy = cos(angle) * 0.5;
+      final ux = cos(angle);
+      final uy = sin(angle);
+      final half = (ux.abs() * size.width + uy.abs() * size.height) / 2;
       // `Gradient.linear` needs one stop per colour once there are more
       // than two; `y2k_baby` ships 5 colours with no `stops` key.
       bg.shader = ui.Gradient.linear(
-        Offset(size.width * (0.5 - dx), size.height * (0.5 - dy)),
-        Offset(size.width * (0.5 + dx), size.height * (0.5 + dy)),
+        Offset(size.width / 2 - ux * half, size.height / 2 - uy * half),
+        Offset(size.width / 2 + ux * half, size.height / 2 + uy * half),
         stops,
         stops.length == 2
             ? null

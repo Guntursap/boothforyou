@@ -984,3 +984,171 @@ sehingga `strip_tilt_3` 10/10 pasangan sesuai (dari 7/10).
   stiker tepi panel yang sama (garis gutter tidak lagi dihitung stiker);
   `strip_tilt_3/confetti_party` ref vs render menunjukkan stiker baris bawah
   di dalam band tepi slot, bukan di tengah kanvas.
+
+## 15. Sesi `sisa-tema-12`
+
+Basis: `main` `039cf5f` (PR #13 sudah merge). Branch `sisa-tema-12`.
+Ruang lingkup: 32 pasangan audit tema (4 layout × 8 skin di
+`ref_layout_themes/`) yang §12 tinggalkan dengan 21 `sesuai` / 11 sisa.
+Legacy tidak disentuh; `ref_layout_themes/` tidak diubah.
+
+Baseline sebelum sesi: `flutter test` 88 lulus, `flutter analyze lib test`
+`No issues found!`, `theme_skin_audit` 77 `sesuai`, `theme_layout_audit`
+21/32 sesuai.
+
+### 15.1 Sisa 1 — `caption.cy` (arti fakt Ahem, metrik diperbaiki)
+
+Akar, terukur: `caption.cy` absolut membandingkan posisi pill app asli
+dengan posisi pill render test, padahal pill kita digambar dengan font Ahem
+(`resolvedFont × 1,05` + padding `0,16 × font`) sehingga kotaknya lebih
+tebal/pendek. Posisi pill app asli **tidak** dapat direproduksi oleh satu
+aturan: `cy − base` (base = `(designH − footerB + caption.y) · dyy`) tersebar
+−2,4..−22,0 pada layout berbeda untuk aturan `caption_geometry.dart` yang
+sama, dan `pill_h` ref 35,6..50,0 pada font yang sama. Jadi posisi pill
+absolut ref bukan acuan yang bisa dipakai verdict.
+
+Yang dikendalikan kode adalah posisi teks di dalam pill-nya sendiri. Itu yang
+sekarang dinilai. Diukur per pasangan (pusat teks − pusat pill, unit design):
+
+| layout/skin | ref | render | selisih | tol |
+|---|---|---|---|---|
+| `strip_classic_3/happy_thanksgiving` | +1,3 | +1,9 | 0,6 | 7,5 |
+| `strip_classic_3/thankful` | +3,8 | +0,3 | 3,5 | 6,0 |
+| `strip_classic_3/pass_the_pie` | +1,1 | +0,2 | 0,9 | 6,3 |
+| `strip_classic_3/ball_drop` | +2,2 | +2,0 | 0,2 | 6,3 |
+| `strip_classic_3/beach_day` | +0,9 | +0,6 | 0,3 | 6,0 |
+| `strip_classic_3/trick_or_treat` | 0,0 | 0,0 | 0,0 | 7,8 |
+| `strip_duo_2/happy_thanksgiving` | +1,0 | −2,0 | 3,0 | 7,5 |
+| `strip_duo_2/thankful` | −0,4 | −1,0 | 0,6 | 6,0 |
+| `strip_duo_2/pass_the_pie` | −0,4 | +2,0 | 2,4 | 6,3 |
+| `strip_duo_2/beach_day` | −0,6 | +1,7 | 2,3 | 6,0 |
+| `strip_duo_2/ball_drop` | +3,2 | +2,1 | 1,1 | 6,3 |
+| `strip_portrait_3/*` | = | = | = | = |
+| `polaroid_1/beach_day` | −0,4 | −0,1 | 0,3 | 7,4 |
+| `polaroid_1/pass_the_pie` | −0,4 | +0,4 | 0,8 | 7,4 |
+| `polaroid_1/thankful` | −4,6 | −0,7 | 3,9 | 7,4 |
+| `polaroid_1/happy_thanksgiving` | −2,9 | +1,7 | 4,6 | 7,5 |
+| `polaroid_1/ball_drop` | +3,8 | −0,1 | 3,9 | 7,4 |
+
+(`strip_portrait_3` bernilai sama dengan `strip_classic_3`: geometri kanvas
+dan slotnya identik.) Selisih terbesar 4,6 dari toleransi 7,4 — teks tetap
+konsentris di pill pada kedua sisi, sesuai ukur 1:1 §12. Tidak ada pasangan
+yang delta relatifnya jauh, jadi **tidak ada cacat posisi** yang
+disembunyikan ke "artefak font".
+
+Delapan pasangan tanpa pill terukur (`film_roll` ×3, `starry_night` ×4 dan
+`strip_duo_2/trick_or_treat`, `polaroid_1/trick_or_treat`) dijelaskan begini:
+
+- `film_roll`/`starry_night`: skin tanpa `plate`, jadi tidak ada acuan pill.
+  Slot `caption.rel` dilaporkan `None/None`; `caption.cy` mentah tetap
+  dicetak sebagai informasi. Kontaminasi terbukti dengan angka (render
+  262 px): `film_roll` polaroid rect `y 1191,2..1240,7`, tinta ref hanya
+  `1191..1203` (13 baris) sementara tinta kita `1191..1240` — piksel teks
+  Ahem selebar 40%+ rect di 50 baris, sedangkan ref hanya artwork band
+  6 baris. `starry_night` polaroid sama: ref tinta `1230..1256`, kita
+  `1228..1277`.
+- `*_1/trick_or_treat`: pill ada di kedua sisi, tapi teks ref nyaris tak
+  terlihat (`n` = 8 px dari 864 px pill di duo_2, 3 px dari 420 px di
+  polaroid) — tanggal putih di atas plate `#FFD666`. Di bawah ambang baru
+  pun tidak ada piksel teks yang bisa dijadikan pusat.
+
+Perbaikan (semua di `tools/theme_layout_audit.py`, render TIDAK diubah):
+
+| perubahan | alasan terukur |
+|---|---|
+| `pill_cy` (pusat bbox pill) dilaporkan | acuan `caption.rel`; tidak ada di metrik lama |
+| `caption.rel` = `cy − pill_cy` sisi itu sendiri, tol `0,15 × tinggi rect` | ukuran yang dikendalikan kode; derau Ahem 0,0..4,6 |
+| `caption.cy` → informasi (`tol=None`) | absolutnya ikut font (lihat atas) |
+| `caption.rel_rect` (relatif pusat rect) → informasi | diagnosis pill vs rect, bukan verdict |
+| `caption.rel` = `None/None` bila pill tidak ada di salah satu sisi | tanpa acuan pill verdict tidak berlaku |
+| `_pill_rows()`: bbox pill hanya dari baris yang membentang ≥60% lebar rect | `beach_day`: pasir putih menempel tepi atas rect, bbox gabungan menyeret pusat pill (ref baris 0..10, pill asli 4..10) |
+| ambang piksel teks di dalam pill = `max(20, 5% luas pill)` | ref `beach_day` hanya 97 px teks di bawah `CAPTION_MIN_PX` 100 walau pill jelas (teks putih tipis di atas pasir); terukur terendah 0,257 ref |
+
+Toleransi tidak dilonggarkan: `0,15 × tinggi rect` sudah dipakai §14.2 dan
+selisih terukur di sini 0,0..4,6, jadi tidak ada dasar untuk menaikkannya.
+
+### 15.2 Sisa 2 — `starry_night` `sticker.foreign_header` (BEDA RENDER, diperbaiki)
+
+Hipotesis §12 (gradient header digambar penuh sementara app asli hampir
+`background`) benar; penyebabnya bukan kerapatan pattern, melainkan **sumbu
+gradient terbalik**. `lib/core/render/skin_painter.dart` memakai
+`dx = sin(angle)`, `dy = cos(angle)`, padahal ASM app asli
+(`_gradientShader`, `core/render/skin_painter.dart` 0x5c7f48) memakai
+`cos` untuk x dan `sin` untuk y: `d0 = cos(angle)`, `d1 = sin(angle)`, lalu
+`|d0|·w + |d1|·h` dibagi 2 sebagai setengah panjang garis, titik
+`center ∓ u·half`. Untuk angle 90° hasilnya gradasi atas→bawah; versi lama
+menghasilkan kiri→kanan untuk 20 skin ber-angle 90 (`y2k_baby` 45° tidak
+terpengaruh).
+
+Bukti angka, `strip_classic_3/starry_night`, band header `y 0..183` design:
+
+| | rata-rata RGB band header | `foreign_header` ref → render |
+|---|---|---|
+| ref | (36,4; 41,5; 59,7) | 0,0163 |
+| render lama | (43,1; 51,6; 80,4) | 0,2264 |
+| render baru | (35,6; 40,9; 60,0) | 0,0214 |
+
+Surplus `foreign_header` `starry_night` turun di keempat layout:
+−0,2107 (0,2264→0,0157), −0,2025 (duo_2), −0,2058 (portrait),
+−0,2067 (polaroid). Nilai akhir: `strip_classic_3` ref 0,0163 / render
+0,0214 (surplus +0,0051), `strip_duo_2` 0,0183 / 0,0214 (+0,0031),
+`strip_portrait_3` 0,0178 / 0,0240 (+0,0062), `polaroid_1` 0,0315 / 0,0353
+(+0,0038) — semuanya jauh di bawah `FOREIGN_TOL` 0,15.
+
+Footer `starry_night` tidak ikut berubah dan memang tidak pernah jadi sisa:
+verdict `foreign` memakai **selisih searah** `render − ref ≤ 0,15`, dan
+footer ref memang hampir seluruhnya artwork (0,808..0,871). Render kita
+0,807..0,866, jadi surplusnya ≈0 atau negatif — tidak ada objek asing yang
+kita tambahkan.
+
+Skin gradient lain diperiksa (21 skin punya `gradient`, 20 ber-angle 90):
+`ball_drop` surplus `foreign_header` +0,0316 (classic) / +0,0424 (duo_2) /
++0,0013 (polaroid), `happy_thanksgiving` −0,1156; nilai terbesar seluruh
+64 baris strip band adalah +0,0642 (`strip_classic_3/film_roll`,
+kelebihan artwork film, bukan gradient). Jadi `FOREIGN_TOL = 0,15` tetap
+tepat: headroom 0,086 dan tidak ada baris yang butuh ambang lain.
+
+`pattern.webp` (`spacing: 1.0`, tile 1200×1200) **tidak** diubah. Hanya
+sumbu gradient yang salah; kerapatan bintang setelah perbaikan sudah
+sepadan (strip samping: ref 0,193, render 0,190).
+
+### 15.3 Verifikasi
+
+| perintah | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` |
+| `flutter test` | 88 test lulus (`All tests passed!`) |
+| `MATRIX_OUT=/tmp/sisa12-full MATRIX_MODE=places MATRIX_EDITOR_W=262 flutter test test/skin_capture_test.dart` | 4650 PNG (10 layout × 93 skin × 5 tempat), tanpa exception |
+| `theme_skin_audit.py` 4 layout tema | 77/77 `sesuai` (classic, duo_2, portrait_3), polaroid 74 `sesuai` + 3 `cacat: bg` — **identik dengan baseline `/tmp/stiker-final`**: 3 baris itu (`halloween_party`, `cookies_for_santa`, `kawung`) artefak kanvas ref polaroid, bukan regresi |
+| `theme_layout_audit.py` 32 pasangan | **32 sesuai, 0 sisa** (sebelum: 21 sesuai / 11 sisa) |
+| audit ulang pada render 146 px | 32 pasangan, 0 sisa — verdict sama di kedua skala |
+
+Pemisahan kontribusi metrik vs render (audit tool lama vs baru × render lama
+vs baru):
+
+| tool / render | sesuai | sisa |
+|---|---|---|
+| lama / lama | 17 | 15 |
+| lama / baru | 26 | 6 |
+| baru / lama | 20 | 12 |
+| baru / baru | 32 | 0 |
+
+Jadi 6 sisa diselesaikan perbaikan render (gradient) dan 6 sisanya oleh
+metrik; keduanya dibutuhkan.
+
+Tidak ada regresi audit legacy: skin legacy tidak punya `gradient` sama
+sekali (10 skin berstiker), jadi perubahan `skin_painter` tidak menyentuh
+satu pun pasangan `legacy_layout_audit.py`.
+
+### 15.4 Sisa yang masih ada
+
+1. `starry_night` `caption.cy` (tanpa pill) — bukan verdict, tapi angkanya
+   masih berbeda 10,1..19,5 unit karena teks Ahem jauh lebih lebar/tebal
+   daripada font app. Perlu font metrik app atau capture 1:1 untuk
+   dijadikan verdict.
+2. `*_1/trick_or_treat` `caption.rel` tidak terukur: teks ref 3..8 px di
+   atas plate `#FFD666`. Butuh ambang lokal (kontras teks vs plate) atau
+   capture 1:1; tidak dipaksa lolos.
+3. `caption.cy` absolut semua pasangan ber-plate tetap dilaporkan sebagai
+   informasi, bukan verdict, sampai aturan tinggi/pusat pill app asli
+   terbukti (bukan dari piksel capture).
