@@ -19,6 +19,8 @@ class Shot {
   final int w;
   Shot(this.rgba, this.w);
 
+  int get h => rgba.length ~/ (4 * w);
+
   int _i(int x, int y) => (y * w + x) * 4;
 
   String hex(int v) => v.toRadixString(16).padLeft(2, '0');
@@ -103,10 +105,10 @@ void main() {
     for (final id in ['falling_leaves', 'snow_globe']) {
       final g = skins[id]!.raw['gradient'] as Map;
       expect(((g['angle'] as num).toDouble() % 180), 90,
-          reason: '$id gradient is horizontal');
+          reason: '$id gradient is vertical (top to bottom)');
       final shot = await render(tester, 'strip_duo_2', id);
-      expect(shot.at(3, shot.w ~/ 2), isNot(shot.at(shot.w - 4, shot.w ~/ 2)),
-          reason: '$id gradient must vary left to right');
+      expect(shot.at(shot.w ~/ 2, 3), isNot(shot.at(shot.w ~/ 2, shot.h - 4)),
+          reason: '$id gradient must vary top to bottom');
     }
   });
 
