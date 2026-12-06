@@ -5,13 +5,10 @@ import 'package:flutter/material.dart';
 import '../../catalogue/models.dart';
 import 'sticker_model.dart';
 
-/// Penempatan stiker deterministik per skin+template (seeded PRNG): zona
-/// sudut dengan jitter, dibatasi `max`, ukuran dalam fraksi min/max.
-///
-/// Pusat stiker menempel di margin kanvas seperti app asli: ia boleh menimpa
-/// garis frame slot, dan hanya [keepClear] (rect caption) yang dijaga —
-/// terukur pada capture app asli, pusat stiker berada di 10..66 dari 600
-/// unit design, yaitu di tepi kanvas.
+/// Pusat stiker menempel di margin kanvas absolut seperti app asli: medan
+/// ukur `ref_layouts` (10 layout) menaruh pusat blob pada 10..18 unit design
+/// dari tepi untuk kanvas 600 (`margin/shortSide` = 0,02). Stiker boleh
+/// menimpa garis frame slot; hanya [keepClear] (rect caption) yang dijaga.
 List<PlacedSticker> placeStickers({
   required List items,
   required Map stickers,
@@ -29,29 +26,35 @@ List<PlacedSticker> placeStickers({
   final rotMax =
       (((stickers['rotation'] as num?)?.toDouble() ?? 14) * pi / 180);
   final count = min(max, 4 + (density * 3).round());
-  // Corner-biased anchor zones keep the strip center readable.
-  const zones = [
-    [0.06, 0.04],
-    [0.86, 0.04],
-    [0.06, 0.88],
-    [0.86, 0.88],
-    [0.46, 0.02],
-    [0.46, 0.93],
-    [0.02, 0.46],
-    [0.9, 0.46],
+  // 8 anchor: 4 sudut + 4 tengah tepi, urutan tetap per stiker (`i % 8`).
+  const dirs = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [0.5, 0],
+    [0.5, 1],
+    [0, 0.5],
+    [1, 0.5],
   ];
+  final m = 0.02 * shortSide;
   final out = <PlacedSticker>[];
   for (var i = 0; i < count; i++) {
     final item = items[rnd.nextInt(items.length)] as Map;
     final size = (minSize + rnd.nextDouble() * (maxSize - minSize)) * shortSide;
-    final zone = zones[i % zones.length];
-    final cx = (zone[0] + (rnd.nextDouble() - 0.5) * 0.1) * w;
-    final cy = (zone[1] + (rnd.nextDouble() - 0.5) * 0.1) * h;
+    final dir = dirs[i % dirs.length];
+    final cx = [m, w / 2, w - m][(dir[0] * 2).round()];
+    final cy = [m, h / 2, h - m][(dir[1] * 2).round()];
+    final halfExtent = size * 0.5 * (sin(rotMax).abs() + cos(rotMax).abs());
     final p = _keepClear(
-      Offset(cx.clamp(0.0, w), cy.clamp(0.0, h)),
+      Offset(
+        (cx + (rnd.nextDouble() - 0.5) * m).clamp(0.0, w),
+        (cy + (rnd.nextDouble() - 0.5) * m).clamp(0.0, h),
+      ),
       keepClear,
       w,
       h,
+      halfExtent,
     );
     out.add(
       PlacedSticker(
@@ -69,18 +72,34 @@ List<PlacedSticker> placeStickers({
 /// Center moved to the nearest canvas-edge anchor when it lands on the
 /// caption.
 ///
-/// The anchors are the four corners and the four edge midpoints.
-/// Bounded and deterministic: at most 8 candidates, no iteration.
-Offset _keepClear(Offset c, Rect? keepClear, double w, double h) {
+/// The anchors are the four corners and the four edge midpoints, inset by
+/// [halfExtent] so a moved sticker stays fully on the canvas (a big sticker
+/// at the bare corner used to hang half outside). Bounded and deterministic:
+/// at most 8 candidates, no iteration.
+Offset _keepClear(
+  Offset c,
+  Rect? keepClear,
+  double w,
+  double h,
+  double halfExtent,
+) {
   if (keepClear == null || !keepClear.contains(c)) return c;
+  final xs = [halfExtent, w / 2, w - halfExtent];
+  final ys = [halfExtent, h / 2, h - halfExtent];
   final anchors = [
-    for (final ax in [0.0, w / 2, w])
-      for (final ay in [0.0, h / 2, h])
+    for (final ax in xs)
+      for (final ay in ys)
         if (!(ax == w / 2 && ay == h / 2)) Offset(ax, ay),
   ].where((a) => !keepClear.contains(a)).toList();
-  if (anchors.isEmpty) return c;
+  if (anchors.isEmpty) return _clampToCanvas(c, w, h, halfExtent);
   anchors.sort(
     (a, b) => (a - c).distanceSquared.compareTo((b - c).distanceSquared),
   );
-  return anchors.first;
+  return _clampToCanvas(anchors.first, w, h, halfExtent);
+}
+
+Offset _clampToCanvas(Offset p, double w, double h, double halfExtent) {
+  final hx = w < 2 * halfExtent ? w / 2 : halfExtent;
+  final hy = h < 2 * halfExtent ? h / 2 : halfExtent;
+  return Offset(p.dx.clamp(hx, w - hx), p.dy.clamp(hy, h - hy));
 }
