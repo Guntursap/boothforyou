@@ -198,28 +198,35 @@ class Capture:
 
     def set_layout_sheet(self, label):
         """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
-        node = None
-        for _ in range(40):
-            node = find(self.nodes(), "Semua tata letak")
-            if node is not None:
-                break
-            rows = layout_tiles(self.nodes())
-            if not rows:
-                time.sleep(1)
-                continue
-            y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
-                    / len(rows))
-            self.dev.swipe_left(y)
-            time.sleep(0.9)
-        if node is None:
+        node = find(self.nodes(), "Semua tata letak")
+        if node is None and find(self.nodes(), "Pilih layout") is None:
+            for _ in range(40):
+                node = find(self.nodes(), "Semua tata letak")
+                if node is not None:
+                    break
+                rows = layout_tiles(self.nodes())
+                if not rows:
+                    time.sleep(1)
+                    continue
+                y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
+                        / len(rows))
+                self.dev.swipe_left(y)
+                time.sleep(0.9)
+        if node is None and find(self.nodes(), "Pilih layout") is None:
             return False
-        self.dev.tap(*center(node))
-        time.sleep(2)
+        if node is not None:
+            self.dev.tap(*center(node))
+            time.sleep(2)
         for chip in self.CHIPS:
             chip_node = find(self.nodes(), chip)
             if chip_node is not None:
                 self.dev.tap(*center(chip_node))
                 time.sleep(1.5)
+            # Grid bisa terbuka di posisi gulir mana pun: ke atas dulu.
+            for _ in range(6):
+                self.dev.shell("input", "swipe", "240", "300", "240", "800",
+                               "300")
+                time.sleep(0.5)
             # Grid hanya memuat 8 tile per layar: gulir sampai label ketemu.
             for _ in range(14):
                 rows = sheet_tiles(self.nodes())
