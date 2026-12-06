@@ -105,6 +105,16 @@ def sheet_tiles(nodes):
 
 
 class Capture:
+    def nodes(self):
+        """Dump a11y dengan retry: uiautomator sesekali balik kosong."""
+        last = []
+        for _ in range(4):
+            last = self.dev.nodes()
+            if last:
+                return last
+            time.sleep(0.6)
+        return last
+
     def __init__(self, dev, out, project_label):
         self.dev = dev
         self.out = out
@@ -131,8 +141,8 @@ class Capture:
 
     def open_project(self):
         """Home -> editor, tab Bingkai aktif."""
-        if find(self.dev.nodes(), "Bingkai") is None:
-            nodes = self.dev.nodes()
+        if find(self.nodes(), "Bingkai") is None:
+            nodes = self.nodes()
             proj = self.project_tile(nodes)
             if proj is None:
                 return False
@@ -140,7 +150,7 @@ class Capture:
                 self.project_title = proj["desc"].split("\n")[0]
             self.dev.tap(*center(proj))
             time.sleep(3)
-        tab = find(self.dev.nodes(), "Bingkai")
+        tab = find(self.nodes(), "Bingkai")
         if tab is None:
             return False
         self.dev.tap(*center(tab))
@@ -160,7 +170,7 @@ class Capture:
         """Geser carousel balik ke tile pertama (label kiri berhenti berubah)."""
         last = None
         for _ in range(40):
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             tiles_now = tiles(nodes)
             if not tiles_now:
                 return False
@@ -178,10 +188,10 @@ class Capture:
         """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
         node = None
         for _ in range(40):
-            node = find(self.dev.nodes(), "Semua tata letak")
+            node = find(self.nodes(), "Semua tata letak")
             if node is not None:
                 break
-            rows = layout_tiles(self.dev.nodes())
+            rows = layout_tiles(self.nodes())
             if not rows:
                 time.sleep(1)
                 continue
@@ -194,31 +204,39 @@ class Capture:
         self.dev.tap(*center(node))
         time.sleep(2)
         for chip in self.CHIPS:
-            rows = sheet_tiles(self.dev.nodes())
-            target = next(
-                (n for n in rows
-                 if n["desc"].split("\n")[0].strip() == label),
-                None,
-            )
-            if target is not None:
-                self.dev.tap(*center(target))
-                time.sleep(3)
-                return True
-            chip_node = find(self.dev.nodes(), chip)
+            chip_node = find(self.nodes(), chip)
             if chip_node is not None:
                 self.dev.tap(*center(chip_node))
                 time.sleep(1.5)
+            # Grid hanya memuat 8 tile per layar: gulir sampai label ketemu.
+            for _ in range(14):
+                rows = sheet_tiles(self.nodes())
+                target = next(
+                    (n for n in rows
+                     if n["desc"].split("\n")[0].strip() == label
+                     and n["box"][3] <= self.dev.size()[1] - 20),
+                    None,
+                )
+                if target is not None:
+                    self.dev.tap(*center(target))
+                    time.sleep(3)
+                    return True
+                if not rows:
+                    break
+                self.dev.shell("input", "swipe", "240", "800", "240", "300",
+                               "400")
+                time.sleep(0.7)
         return False
 
     def set_layout(self, label, design, min_frac=0.3):
         """Tab Layout -> tile `<label>, <n> foto`, sampai kanvas sesuai design."""
-        tab = find(self.dev.nodes(), "Layout")
+        tab = find(self.nodes(), "Layout")
         if tab is None:
             return None
         self.dev.tap(*center(tab))
         time.sleep(2)
         for _ in range(30):
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             viewport = canvas_viewport(nodes, self.width, design)
             rows = layout_tiles(nodes)
             target = next(
@@ -236,19 +254,19 @@ class Capture:
                 # Kanvas bisa di luar viewport (story/grid tinggi): gulir
                 # editor ke bawah lalu ke atas, ukur ulang setiap kali.
                 spot = canvas_viewport(
-                    self.dev.nodes(), self.width, design, min_frac=min_frac)
+                    self.nodes(), self.width, design, min_frac=min_frac)
                 if spot is None or spot["box"][3] - spot["box"][1] < 150:
                     for _ in range(5):
                         self.dev.swipe_left(500)
                         time.sleep(0.6)
                     spot = canvas_viewport(
-                        self.dev.nodes(), self.width, design, min_frac=min_frac)
+                        self.nodes(), self.width, design, min_frac=min_frac)
                 if spot is None:
                     for _ in range(5):
                         self.dev.swipe_right(500)
                         time.sleep(0.6)
                     spot = canvas_viewport(
-                        self.dev.nodes(), self.width, design, min_frac=min_frac)
+                        self.nodes(), self.width, design, min_frac=min_frac)
                 return spot
             if not rows:
                 time.sleep(1)
@@ -259,13 +277,13 @@ class Capture:
             time.sleep(0.8)
         if self.set_layout_sheet(label):
             return canvas_viewport(
-                self.dev.nodes(), self.width, design, min_frac=min_frac)
+                self.nodes(), self.width, design, min_frac=min_frac)
         return None
 
     def sweep_skins(self, design, by_label, done, index, layout_id, out,
-                    reset=None):
+                    reset=None, min_frac=0.3):
         """Satu tile per dump; tile aktif menggulir carousel setelah tap."""
-        tab = find(self.dev.nodes(), "Bingkai")
+        tab = find(self.nodes(), "Bingkai")
         if tab is None:
             return
         self.dev.tap(*center(tab))
@@ -274,7 +292,7 @@ class Capture:
         if reset:
             # Tile skin yang sudah aktif di proyek tidak muncul di carousel
             # tab lain; tap tab kategori mengembalikan posisi awal.
-            node = find(self.dev.nodes(), reset)
+            node = find(self.nodes(), reset)
             if node is not None:
                 self.dev.tap(*center(node))
                 time.sleep(2)
@@ -285,7 +303,7 @@ class Capture:
                 if not self.relaunch():
                     break
                 continue
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             tiles_now = tiles(nodes)
             if not tiles_now:
                 time.sleep(1)
@@ -305,7 +323,8 @@ class Capture:
             tile, sid = target
             self.dev.tap(*center(tile))
             time.sleep(2)
-            spot = canvas_viewport(self.dev.nodes(), self.width, design)
+            spot = canvas_viewport(
+                self.nodes(), self.width, design, min_frac=min_frac)
             path = os.path.join(out, layout_id, f"{sid}.png")
             ok = spot is not None and self.dev.focused() and self.shot(path)
             index[layout_id]["skins"][sid] = {
@@ -409,7 +428,8 @@ def main():
         if len(done) < len(only):
             cap.sweep_skins(
                 design, by_label, done, index, layout_id, args.out,
-                reset="Plastik" if skintype == "theme" else None)
+                reset="Plastik" if skintype == "theme" else None,
+                min_frac=min_frac)
         for sid in only:
             index[layout_id]["skins"].setdefault(sid, {
                 "path": None, "status": "belum tercapai", "canvas_rect": None})
