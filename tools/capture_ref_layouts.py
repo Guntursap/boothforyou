@@ -104,6 +104,18 @@ def sheet_tiles(nodes):
     return [n for n in nodes if re.search(r"\n\d+ foto$", n["desc"])]
 
 
+def match_skin(label, by_label):
+    """norm(tile) -> id; fallback sufiks/terkandung bila hasilnya tunggal."""
+    keys = norm(label)
+    if keys in by_label:
+        return by_label[keys]
+    hits = [sid for key, sid in by_label.items() if keys.endswith(key)]
+    if len(hits) == 1:
+        return hits[0]
+    hits = [sid for key, sid in by_label.items() if key in keys]
+    return hits[0] if len(hits) == 1 else None
+
+
 class Capture:
     def nodes(self):
         """Dump a11y dengan retry: uiautomator sesekali balik kosong."""
@@ -312,7 +324,7 @@ class Capture:
             for t in sorted(tiles_now, key=lambda t: t["box"][0]):
                 if t["box"][0] < 8 or t["box"][2] > self.width - 8:
                     continue
-                sid = by_label.get(norm(t["desc"].split("\n")[0]))
+                sid = match_skin(t["desc"].split("\n")[0], by_label)
                 if sid and sid not in done:
                     target = (t, sid)
                     break
