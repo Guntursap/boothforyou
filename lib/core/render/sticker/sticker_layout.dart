@@ -83,7 +83,9 @@ Offset _keepClear(
   double h,
   double halfExtent,
 ) {
-  if (keepClear == null || !keepClear.contains(c)) return c;
+  if (keepClear == null || !keepClear.contains(c)) {
+    return _clampToCanvas(c, w, h, halfExtent);
+  }
   final xs = [halfExtent, w / 2, w - halfExtent];
   final ys = [halfExtent, h / 2, h - halfExtent];
   final anchors = [
