@@ -842,3 +842,145 @@ proyek.
 - Zoom visual `ref_layouts/polaroid_1/seoul_pastel.png` vs
   `places/polaroid_1/seoul_pastel/editor.png`: stiker seoul_pastel utuh di
   dalam kanvas (sebelumnya bintang menimpa bingkai dan hati terpotong tepi).
+
+## 14. Sesi `sisa-13`
+
+Basis: `main` `0982d1d` (PR #12 sudah merge). Branch `sisa-13`.
+Metrik audit diperbaiki di tool audit, bukan render; render hanya berubah
+bila pengukuran membuktikan aturan bersama (dan di sesi ini tidak berubah).
+
+Baseline sebelum sesi: `sticker.margin` 91/100 lolos, gabungan 73/100
+sesuai, `caption.cy` 19 pasangan gagal, `sticker.margin` 9 pasangan gagal
+(6 `strip_double_6` + 3 `strip_tilt_3`).
+
+### 14.1 Sisa 1 — `strip_double_6` (terbukti artefak mask, metrik diperbaiki)
+
+Akar, terukur: `sticker_mask()` memberi `pad = round(frame/k)+2` pada setiap
+rect slot dengan `frame = (window.width + rimWidth) * min(design)`. Untuk
+`seoul_pastel` (`window.width 0.012`, design 1200x1800) pad = 14 unit; slot 0
+berakhir `x = 568,0`, slot 1 mulai `x = 632,0`, jadi area ter-mask menutup
+`553,6..646,4` (gutter penuh) dan `16,4..583,6` / `617,6..1183,6` (tepi
+panel). Stiker asli yang menempel tepi panel (pusat 12 unit) ikut terhapus.
+Yang tersisa hanya garis `layers[0]` `(599, 32, 2, 1640, #E0DAD8)`: jaraknya
+33 dari background sementara `COLOR_TOL` 40, jadi garis gutter lolos filter
+warna dan mendominasi mask; `sticker_shape()` menghitung share piksel di
+band 15% sehingga margin ref bias turun ke 0,06..0,72.
+
+Perbaikan (semua di `tools/legacy_layout_audit.py`, render TIDAK diubah):
+
+- `sticker_mask(..., layers=None)`: isi slot dibuang persis pada rect-nya
+  **tanpa pad**, dan rect `layers` bertipe `fill` dibuang dari mask.
+- `compact_blobs(mask, ratio=0.3)`: blob dengan `min(w,h) < 0.3 * max(w,h)`
+  (garis frame/gutter) tidak dianggap stiker.
+- `edge_band(mask, k, slots, layers, design)`: zona sah = tepi kanvas 15% +
+  tepi setiap slot (lebar 0,06 x sisi pendek design = 36 unit) + garis panel;
+  inner slot dikosongkan supaya isi slot tidak dihitung.
+- `sticker_shape(mask, k, slots, layers, design)`: margin = share piksel
+  `compact_blobs` di `edge_band`; `None` fallback ke mask mentah.
+
+Hasil: `strip_double_6` 10/10 pasangan sesuai (dari 4/10). Angka pasangan:
+`seoul_pastel` margin ref 1,0 vs render 1,0; `y2k_sparkle` 1,0 vs 1,0;
+`mega_mendung_legacy` tetap lolos (1,0 vs 1,0).
+
+### 14.2 Sisa 2 — `caption.cy` (terbukti artefak font, metrik diganti relatif)
+
+Ukur per pasangan: delta `cy` absolut 5,1..13,5 unit (median 6,3) dan BUKAN
+konstanta per layout (per layout: classic -13,5..+6,0; portrait -12,1..+5,1;
+polaroid +5,8..+6,9; duo -4,3..+5,6). Penyebab utamanya mask teks: warna
+terbanyak di rect caption berbeda antar capture, jadi piksel artwork plate
+ikut terhitung.
+
+Bukti posisi benar (diukur langsung, bukan diasumsikan): pada
+`strip_classic_3/mega_mendung_legacy` bbox warna plate putih ref menutupi
+`y 1689..1767`, pusat 1728,1, sedangkan pusat rect caption layout 1728,0;
+render kita 1728,6 — selisih 0,6 unit. Pada `strip_portrait_3` ref 1730,6
+(plate) vs rect 1732,0, render 1730,6.
+
+Perbaikan metrik: `caption.cy` tetap dilaporkan tapi `tol=None` (informasi).
+Verdict baru `caption.rel` = `cy - (caption.y + caption.height/2)` dengan
+toleransi `0,15 x tinggi rect caption` (9,6..11,4 unit pada caption 64..76),
+karena toleransi tetap 5 unit terlalu ketat untuk artefak mask yang masih
+tersisa 5..6 unit.
+
+Hasil: 19 pasangan `caption.cy` tidak lagi verdict-fail. Sisa 2 pasangan
+`mega_mendung_legacy` (`strip_classic_3` delta rel 13,5; `strip_portrait_3`
+12,1) — lihat 14.4.2.
+
+### 14.3 Sisa 3 — `strip_tilt_3` (terbukti artefak band, bukan beda render)
+
+Diukur PERSIS pada 3 skin (`seoul_pastel`, `confetti_party`,
+`jack_o_lantern`), jarak pusat blob ref ke tepi slot terdekat:
+
+| skin | blob | jarak ke tepi slot (unit) | jarak ke tepi kanvas |
+|---|---|---|---|
+| seoul_pastel | 6 | 8,4..28,7 (median 24,8) | 16..123 |
+| confetti_party | 23 | 9,9..35,1 (median 22,8) | 14..142 |
+| jack_o_lantern | 13 | 3,2..28,7 (median 22,6) | 16..132 |
+
+Pusat blob ref 10..35 unit dari tepi slot (median 22..25), bukan 12 dari
+tepi kanvas seperti asumsi band lama. Slot `strip_tilt_3` terputar
+(-3/+3/-2 derajat) sehingga tepi slot berjarak 36..63 unit dari tepi
+kanvas; band 15% tepi kanvas saja (18 unit pada kanvas 600-wide) tidak
+mencakup stiker yang sah di tepi slot.
+
+Hipotesis "stiker menempel tepi slot, bukan tepi kanvas" TERBUKTI dengan
+angka di atas, tapi bukan cacat render: render kita menempatkan stiker di
+`m = 0.02 * shortSide` dari tepi kanvas (= 12 unit), dan jarak render ke
+tepi slot menjadi 12..48 unit. Yang salah adalah band metrik lama.
+
+Percobaan mengubah render (`keepClear` inflate `0.4` -> `0.01` sesuai
+`StickerLayout.keepClear` di ASM asli) TIDAK menyelesaikan `sticker.margin`
+(dua pasangan tetap fail 0,155 dan 0,181) dan menambah 1 fail baru
+(`strip_duo_round_2/cherry_picnic_legacy`), jadi perubahan render itu
+dibatalkan (`git checkout`) dan tidak masuk commit.
+
+Perbaikan: band metrik (lihat 14.1 `edge_band`) kini mencakup tepi slot,
+sehingga `strip_tilt_3` 10/10 pasangan sesuai (dari 7/10).
+
+### 14.4 Sisa yang masih ada
+
+1. **Tidak ada lagi pasangan `sticker.margin` yang gagal** (100/100 lolos).
+2. **`caption.rel` 2 pasangan `mega_mendung_legacy`** (`strip_classic_3`
+   13,5; `strip_portrait_3` 12,1; toleransi 11,4 dan 9,6). Terbukti artefak
+   metrik, bukan posisi: pusat plate ref vs render beda 0,5 unit
+   (1728,1 vs 1728,6 pada classic; 1730,6 vs 1730,6 pada portrait),
+   sementara piksel yang diukur `caption.rel` masih mencampur artwork
+   mega_mendung di dalam rect caption. Percobaan mempersempit ke bbox plate
+   (dua warna dominan / hanya isi pill) justru menambah fail lain
+   (5..7 pasangan) karena plate berwarna terang menyatu dengan kanvas pada
+   skin lain, jadi metrik dikembalikan ke bentuk sederhana dan 2 pasangan
+   ini dibiarkan sebagai sisa terdokumentasi.
+3. Jumlah blob (`sticker.n`) tetap informasi, bukan verdict: app asli
+   mengacak jumlah stiker per proyek.
+
+### 14.5 Berkas yang berubah
+
+- `tools/legacy_layout_audit.py` — `sticker_mask()` (param `layers`, tanpa
+  pad slot), `compact_blobs()`, `edge_band()` (baru), `sticker_shape()`
+  (param `slots`/`layers`/`design`), `pair_metrics()` (meneruskan
+  `layers`), `rows_for()` (param `caption_rect`, verdict `caption.rel`).
+- Render dan test TIDAK berubah: `lib/**`, `test/**`, `assets/**` bersih
+  (`git status` hanya `tools/legacy_layout_audit.py`).
+
+### 14.6 Verifikasi
+
+- `flutter analyze lib test` -> `No issues found!` (0 isu baru vs baseline).
+- `flutter test` -> `All tests passed!` (88 test, sama dengan baseline).
+- Render tidak berubah, jadi tidak ada render ulang katalog penuh; audit
+  memakai render sesi sebelumnya `/tmp/stiker-final/places`
+  (10 layout x 10 skin berstiker).
+- Audit 100 pasangan berstiker (lima argumen `--skins` x 10 layout):
+
+| metrik | sebelum | sesudah |
+|---|---|---|
+| `sticker.margin` lolos | 91/100 | 100/100 |
+| pasangan sesuai (gabungan) | 73/100 | 98/100 |
+| `strip_double_6` sesuai | 4/10 | 10/10 |
+| `strip_tilt_3` sesuai | 7/10 | 10/10 |
+| `caption.cy` gagal | 19 | 0 (diganti `caption.rel`) |
+| `caption.rel` gagal | - | 2 |
+
+- Zoom visual 3x: `strip_double_6/seoul_pastel` ref vs render menunjukkan
+  stiker tepi panel yang sama (garis gutter tidak lagi dihitung stiker);
+  `strip_tilt_3/confetti_party` ref vs render menunjukkan stiker baris bawah
+  di dalam band tepi slot, bukan di tengah kanvas.
