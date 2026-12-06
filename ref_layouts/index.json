@@ -451,5 +451,782 @@
         ]
       }
     }
+  },
+  "strip_twin_8": {
+    "tile": "Twin Eight",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_twin_8/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_twin_8/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_twin_8/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_twin_8/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_twin_8/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_twin_8/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_twin_8/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_twin_8/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_twin_8/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_twin_8/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "strip_double_6": {
+    "tile": "Double Trio",
+    "canvas_rect": [
+      94,
+      143,
+      386,
+      580
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_double_6/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_double_6/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_double_6/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_double_6/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_double_6/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_double_6/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_double_6/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_double_6/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_double_6/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_double_6/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      }
+    }
+  },
+  "strip_tilt_3": {
+    "tile": "Tilted Trio",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_tilt_3/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_tilt_3/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_tilt_3/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_tilt_3/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_tilt_3/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_tilt_3/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_tilt_3/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_tilt_3/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_tilt_3/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_tilt_3/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "strip_duo_round_2": {
+    "tile": "Bubble Duo",
+    "canvas_rect": [
+      131,
+      143,
+      349,
+      580
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/strip_duo_round_2/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/strip_duo_round_2/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/strip_duo_round_2/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/strip_duo_round_2/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/strip_duo_round_2/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/strip_duo_round_2/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/strip_duo_round_2/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/strip_duo_round_2/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/strip_duo_round_2/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/strip_duo_round_2/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          131,
+          143,
+          349,
+          580
+        ]
+      }
+    }
+  },
+  "landscape_strip_3": {
+    "tile": "Wide Trio",
+    "canvas_rect": [
+      23,
+      289,
+      458,
+      434
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/landscape_strip_3/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/landscape_strip_3/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/landscape_strip_3/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/landscape_strip_3/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/landscape_strip_3/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/landscape_strip_3/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/landscape_strip_3/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/landscape_strip_3/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/landscape_strip_3/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/landscape_strip_3/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      }
+    }
+  },
+  "grid_pair_2": {
+    "tile": "Pair",
+    "canvas_rect": [
+      65,
+      143,
+      415,
+      580
+    ],
+    "skins": {
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/grid_pair_2/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/grid_pair_2/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/grid_pair_2/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "seoul_pastel": {
+        "path": "ref_layouts/grid_pair_2/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/grid_pair_2/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/grid_pair_2/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/grid_pair_2/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/grid_pair_2/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/grid_pair_2/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/grid_pair_2/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      }
+    }
+  },
+  "polaroid_1": {
+    "tile": "Polaroid",
+    "canvas_rect": [
+      57,
+      143,
+      423,
+      580
+    ],
+    "skins": {
+      "seoul_pastel": {
+        "path": "ref_layouts/polaroid_1/seoul_pastel.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "cherry_picnic_legacy": {
+        "path": "ref_layouts/polaroid_1/cherry_picnic_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "y2k_sparkle": {
+        "path": "ref_layouts/polaroid_1/y2k_sparkle.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "midnight_stars": {
+        "path": "ref_layouts/polaroid_1/midnight_stars.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "confetti_party": {
+        "path": "ref_layouts/polaroid_1/confetti_party.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "mint_garden": {
+        "path": "ref_layouts/polaroid_1/mint_garden.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "halloween": {
+        "path": "ref_layouts/polaroid_1/halloween.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "kawung_legacy": {
+        "path": "ref_layouts/polaroid_1/kawung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "mega_mendung_legacy": {
+        "path": "ref_layouts/polaroid_1/mega_mendung_legacy.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      },
+      "jack_o_lantern": {
+        "path": "ref_layouts/polaroid_1/jack_o_lantern.png",
+        "status": "ok",
+        "canvas_rect": [
+          57,
+          143,
+          423,
+          580
+        ]
+      }
+    }
   }
 }
