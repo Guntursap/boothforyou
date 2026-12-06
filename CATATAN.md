@@ -715,3 +715,130 @@ strip_classic_3` + `capture`: pill font asli 36 design (ref 37) dan pusat teks
 adalah artefak Ahem (pill 28,8 vs 36 design), bukan posisi teks yang salah —
 sesuai `caption_geometry.dart` yang menaruh teks konsentris. `preview.sh stop`
 dijalankan setelahnya.
+
+## 13. Sesi `stiker-per-layout`
+
+Basis: `main` `3bc7a89` (PR #11 sudah merge; branch `skin-tema-stiker-caption`
+tidak dipakai lagi sebagai basis). Branch kerja `stiker-per-layout`.
+
+Skin tema tidak punya stiker; hanya 10 skin legacy berstiker dan posisinya kini
+mengikuti margin app asli.
+
+### 13.1 Cakupan acuan app asli (`ref_layouts/`)
+
+`tools/capture_ref_layouts.py` diperbaiki untuk layar 1280 dan sheet layout
+baru (`Semua tata letak` + chip kategori): `canvas_viewport(min_frac=...)`,
+gulir kanvas/`keepClear`, retry dump a11y, cocok label skin longgar
+(`Batik Kawung` → `kawung_legacy`), dan gulir grid ke atas sebelum memindai.
+Hasil: **100/100 pasangan** (10 layout × 10 skin berstiker) `status: ok`
+ditambah 12 pasangan skin legacy tanpa stiker.
+
+| layout | tile app | lebar kanvas ref (px) | skin ok |
+|---|---|---|---|
+| strip_classic_3 | Classic Strip | 147 | 10 |
+| strip_duo_2 | Duo | 219 | 10 |
+| strip_portrait_3 | Tall Trio | 147 | 10 |
+| strip_twin_8 | Twin Eight | 147 | 10 |
+| strip_double_6 | Double Trio | 293 | 10 |
+| strip_tilt_3 | Tilted Trio | 147 | 10 |
+| strip_duo_round_2 | Bubble Duo | 219 | 10 |
+| landscape_strip_3 | Wide Trio | 436 | 10 |
+| grid_pair_2 | Pair | 351 | 10 |
+| polaroid_1 | Polaroid | 367 | 10 |
+
+`strip_duo_2` vs `Bubble Duo` dibedakan dari badge PRO: `templates.json`
+`strip_duo_2.isPro=false` (tile "Duo"), `strip_duo_round_2.isPro=true` (tile
+"Bubble Duo", desc a11y memuat baris `PRO`). Slot `strip_duo_round_2`
+`cornerRadius 260` juga terlihat membulat di capture; `strip_duo_2` kotak.
+
+### 13.2 Akar pola (terukur, bukan asumsi)
+
+`tools/legacy_layout_audit.py` (tidak diedit) menghitung `sticker.margin` =
+fraksi piksel mask di band tepi 15%. Verdict = `sticker.margin` ±0,15;
+`sticker.iou`/`n`/`center` hanya informasi karena app asli mengacak stiker per
+proyek.
+
+1. **Zona sudut lama salah, margin app asli absolut.** Blob ref pada 10 layout
+   berpusat 10..18 unit design dari tepi untuk kanvas selebar 600
+   (`margin/shortSide` = 0,02); pada `grid_pair_2` (1080) dan `polaroid_1`
+   (1080) margin tetap ~12..20 piksel design, tidak ikut fraksi 0,02·1080 = 22.
+   → zona fraksi `[0.06,0.04]…` diganti 8 anchor (4 sudut + 4 tengah tepi) pada
+   `m = 0.02 * shortSide` dengan jitter ±0,5·m.
+2. **Ukuran tidak perlu diubah.** Median `max(w,h)` blob ref 26..98 unit
+   design; ukuran kita `(minSize..maxSize) * shortSide` menghasilkan 21..120
+   dengan rentang yang sama per skin. `designShort` = `min(w,h)` = `shortSide`
+   di pemanggil (`sticker_scene.dart`), jadi hipotesis skala gugur: rumus lama
+   dipertahankan.
+3. **Jumlah tidak perlu diubah.** `n_ref` median per layout 1..10 dan sangat
+   tidak konsisten antar layout untuk skin yang sama (`mega_mendung_legacy`
+   11..142, `seoul_pastel` 1..7); tidak ada ≥ 8 layout yang sepakat beda ≥ 2
+   blob. Rumus `min(max, 4 + (density*3).round())` dipertahankan.
+4. **`_keepClear()` lama melempar stiker besar ke sudut lalu separuh keluar
+   kanvas.** Sekarang anchor `keepClear` di-inset `halfExtent` dan **semua**
+   pusat di-clamp ke `[halfExtent, w-halfExtent] × [halfExtent, h-halfExtent]`
+   (bbox rotasi `size*0.5*(sin+cos)`), jadi stiker utuh di dalam kanvas
+   (`polaroid_1` caption `y 1046..1186`, inflate 0,4·1080 = 432).
+5. **`placement: scatter` tidak dibedakan di ref.** `confetti_party` ref
+   `sticker.margin` 0,96..0,99 di 3 layout lama dan 0,95..1,0 di layout baru,
+   sama dengan skin `corners`; `placement` tetap tidak dibaca kode.
+
+### 13.3 Hasil audit 100 pasangan (`sticker.margin`)
+
+| layout | sesuai | catatan |
+|---|---|---|
+| strip_classic_3 | 10/10 | — |
+| strip_duo_2 | 10/10 | — |
+| strip_portrait_3 | 10/10 | — |
+| strip_twin_8 | 10/10 | — |
+| strip_double_6 | 4/10 | artefak mask (lihat 13.4) |
+| strip_tilt_3 | 7/10 | sisa 3 pasangan |
+| strip_duo_round_2 | 10/10 | — |
+| landscape_strip_3 | 10/10 | — |
+| grid_pair_2 | 10/10 | — |
+| polaroid_1 | 10/10 | cacat lama "stiker kepotong tepi" hilang |
+
+### 13.4 Sisa bernomor
+
+1. **`strip_double_6` (6 pasangan, artefak ref).** Mask audit menghapus area
+   slot + pad frame; stiker yang menempel tepi panel terhapus, yang tersisa
+   hanya blob garis gutter. Terukur: blob ref berpusat persis `x = 600,0`
+   dengan tinggi 16..33 unit (garis pemisah dua panel), mis.
+   `seoul_pastel` → `[(600, 0; 699), (600, 0; 986)]`, `y2k_sparkle` 4 blob
+   `x = 591,8` semua. Margin ref karena itu bias turun (0,06..0,72) sementara
+   render kita 1,0. `mega_mendung_legacy` (blob tepi asli 38 di baris atas/
+   bawah) lolos (0,774 vs 0,866).
+2. **`strip_tilt_3` (3 pasangan: `seoul_pastel`, `confetti_party`,
+   `jack_o_lantern`).** `sticker.margin` ref 0,75..0,77 vs render 1,0
+   (selisih 0,23..0,25, tol 0,15). Ref menaruh sebagian stiker di 51..123 unit
+   dari tepi (bukan 12), di luar jitter ±6 yang kita pakai; tidak ada aturan
+   bersama yang membedakan layout ini dari 7 layout lain yang lolos, jadi
+   dibiarkan sebagai sisa.
+3. **`caption.cy` 19 pasangan, delta 5,1..13,5 unit (median 6,3).** Bukan
+   penempatan stiker: cap gambar uji memakai metrik font harness (Ahem),
+   sementara ref memakai font app asli; posisi vertikal teks bergeser seragam
+   ~6 unit. Sebelum sesi ini `caption.cy` sudah gagal dengan delta yang sama.
+
+### 13.5 Berkas yang berubah
+
+- `lib/core/render/sticker/sticker_layout.dart` — `placeStickers()`
+  (anchor margin, jitter, ukuran-aware) dan `_keepClear()` (inset +
+  `_clampToCanvas`).
+- `tools/capture_ref_layouts.py` — `canvas_viewport(min_frac)`,
+  `set_layout()` (gulir kanvas, `min_frac`), `set_layout_sheet()` (grid ke atas
+  lalu memindai), `match_skin()`, retry `Capture.nodes()`, `--only-missing`.
+- `ref_layouts/` — 10 layout × 10 skin berstiker (+ 12 skin tanpa stiker).
+
+### 13.6 Verifikasi
+
+- `flutter analyze lib test` → `No issues found!`
+- `flutter test` → `All tests passed!` (88 test, termasuk test penempatan
+  stiker yang tidak diubah).
+- Render katalog penuh 10 layout × 93 skin (16 legacy + 77 tema) mode
+  `places` → **4650 PNG** (93 × 10 × 5), semua run `All tests passed!`.
+- Audit 100 pasangan → 73 `sesuai`, 27 `cacat` = 19 `caption.cy` (artefak
+  font, 13.4.3) + 9 `sticker.margin` (6 artefak gutter 13.4.1, 3 sisa
+  tilt_3 13.4.2); tidak ada pasangan dengan `sticker.margin` gagal pada 8 dari
+  10 layout.
+- Zoom visual `ref_layouts/polaroid_1/seoul_pastel.png` vs
+  `places/polaroid_1/seoul_pastel/editor.png`: stiker seoul_pastel utuh di
+  dalam kanvas (sebelumnya bintang menimpa bingkai dan hati terpotong tepi).

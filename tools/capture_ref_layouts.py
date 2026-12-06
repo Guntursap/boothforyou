@@ -75,14 +75,14 @@ def load_theme_names():
     return {s["id"]: s.get("name", s["id"]) for s in skins}
 
 
-def canvas_viewport(nodes, width, design):
+def canvas_viewport(nodes, width, design, *, min_frac=0.3):
     """Rect kanvas di layar editor, dibaca dari aspect `design`."""
     want = design[0] / design[1]
     best = None
     for n in nodes:
         x1, y1, x2, y2 = n["box"]
         w, h = x2 - x1, y2 - y1
-        if h <= 0 or w < 0.3 * width or y1 < 100 or y2 > 960:
+        if h <= 0 or w < min_frac * width or y1 < 100 or y2 > 960:
             continue
         if abs((w / h) / want - 1) > 0.06:
             continue
@@ -104,7 +104,29 @@ def sheet_tiles(nodes):
     return [n for n in nodes if re.search(r"\n\d+ foto$", n["desc"])]
 
 
+def match_skin(label, by_label):
+    """norm(tile) -> id; fallback sufiks/terkandung bila hasilnya tunggal."""
+    keys = norm(label)
+    if keys in by_label:
+        return by_label[keys]
+    hits = [sid for key, sid in by_label.items() if keys.endswith(key)]
+    if len(hits) == 1:
+        return hits[0]
+    hits = [sid for key, sid in by_label.items() if key in keys]
+    return hits[0] if len(hits) == 1 else None
+
+
 class Capture:
+    def nodes(self):
+        """Dump a11y dengan retry: uiautomator sesekali balik kosong."""
+        last = []
+        for _ in range(4):
+            last = self.dev.nodes()
+            if last:
+                return last
+            time.sleep(0.6)
+        return last
+
     def __init__(self, dev, out, project_label):
         self.dev = dev
         self.out = out
@@ -131,8 +153,8 @@ class Capture:
 
     def open_project(self):
         """Home -> editor, tab Bingkai aktif."""
-        if find(self.dev.nodes(), "Bingkai") is None:
-            nodes = self.dev.nodes()
+        if find(self.nodes(), "Bingkai") is None:
+            nodes = self.nodes()
             proj = self.project_tile(nodes)
             if proj is None:
                 return False
@@ -140,7 +162,7 @@ class Capture:
                 self.project_title = proj["desc"].split("\n")[0]
             self.dev.tap(*center(proj))
             time.sleep(3)
-        tab = find(self.dev.nodes(), "Bingkai")
+        tab = find(self.nodes(), "Bingkai")
         if tab is None:
             return False
         self.dev.tap(*center(tab))
@@ -160,7 +182,7 @@ class Capture:
         """Geser carousel balik ke tile pertama (label kiri berhenti berubah)."""
         last = None
         for _ in range(40):
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             tiles_now = tiles(nodes)
             if not tiles_now:
                 return False
@@ -176,49 +198,64 @@ class Capture:
 
     def set_layout_sheet(self, label):
         """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
-        node = None
-        for _ in range(40):
-            node = find(self.dev.nodes(), "Semua tata letak")
-            if node is not None:
-                break
-            rows = layout_tiles(self.dev.nodes())
-            if not rows:
-                time.sleep(1)
-                continue
-            y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
-                    / len(rows))
-            self.dev.swipe_left(y)
-            time.sleep(0.9)
-        if node is None:
+        node = find(self.nodes(), "Semua tata letak")
+        if node is None and find(self.nodes(), "Pilih layout") is None:
+            for _ in range(40):
+                node = find(self.nodes(), "Semua tata letak")
+                if node is not None:
+                    break
+                rows = layout_tiles(self.nodes())
+                if not rows:
+                    time.sleep(1)
+                    continue
+                y = int(sum((t["box"][1] + t["box"][3]) // 2 for t in rows)
+                        / len(rows))
+                self.dev.swipe_left(y)
+                time.sleep(0.9)
+        if node is None and find(self.nodes(), "Pilih layout") is None:
             return False
-        self.dev.tap(*center(node))
-        time.sleep(2)
+        if node is not None:
+            self.dev.tap(*center(node))
+            time.sleep(2)
         for chip in self.CHIPS:
-            rows = sheet_tiles(self.dev.nodes())
-            target = next(
-                (n for n in rows
-                 if n["desc"].split("\n")[0].strip() == label),
-                None,
-            )
-            if target is not None:
-                self.dev.tap(*center(target))
-                time.sleep(3)
-                return True
-            chip_node = find(self.dev.nodes(), chip)
+            chip_node = find(self.nodes(), chip)
             if chip_node is not None:
                 self.dev.tap(*center(chip_node))
                 time.sleep(1.5)
+            # Grid bisa terbuka di posisi gulir mana pun: ke atas dulu.
+            for _ in range(6):
+                self.dev.shell("input", "swipe", "240", "300", "240", "800",
+                               "300")
+                time.sleep(0.5)
+            # Grid hanya memuat 8 tile per layar: gulir sampai label ketemu.
+            for _ in range(14):
+                rows = sheet_tiles(self.nodes())
+                target = next(
+                    (n for n in rows
+                     if n["desc"].split("\n")[0].strip() == label
+                     and n["box"][3] <= self.dev.size()[1] - 20),
+                    None,
+                )
+                if target is not None:
+                    self.dev.tap(*center(target))
+                    time.sleep(3)
+                    return True
+                if not rows:
+                    break
+                self.dev.shell("input", "swipe", "240", "800", "240", "300",
+                               "400")
+                time.sleep(0.7)
         return False
 
-    def set_layout(self, label, design):
+    def set_layout(self, label, design, min_frac=0.3):
         """Tab Layout -> tile `<label>, <n> foto`, sampai kanvas sesuai design."""
-        tab = find(self.dev.nodes(), "Layout")
+        tab = find(self.nodes(), "Layout")
         if tab is None:
             return None
         self.dev.tap(*center(tab))
         time.sleep(2)
         for _ in range(30):
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             viewport = canvas_viewport(nodes, self.width, design)
             rows = layout_tiles(nodes)
             target = next(
@@ -233,7 +270,22 @@ class Capture:
             if target is not None:
                 self.dev.tap(*center(target))
                 time.sleep(3)
-                spot = canvas_viewport(self.dev.nodes(), self.width, design)
+                # Kanvas bisa di luar viewport (story/grid tinggi): gulir
+                # editor ke bawah lalu ke atas, ukur ulang setiap kali.
+                spot = canvas_viewport(
+                    self.nodes(), self.width, design, min_frac=min_frac)
+                if spot is None or spot["box"][3] - spot["box"][1] < 150:
+                    for _ in range(5):
+                        self.dev.swipe_left(500)
+                        time.sleep(0.6)
+                    spot = canvas_viewport(
+                        self.nodes(), self.width, design, min_frac=min_frac)
+                if spot is None:
+                    for _ in range(5):
+                        self.dev.swipe_right(500)
+                        time.sleep(0.6)
+                    spot = canvas_viewport(
+                        self.nodes(), self.width, design, min_frac=min_frac)
                 return spot
             if not rows:
                 time.sleep(1)
@@ -243,13 +295,14 @@ class Capture:
             self.dev.swipe_left(y)
             time.sleep(0.8)
         if self.set_layout_sheet(label):
-            return canvas_viewport(self.dev.nodes(), self.width, design)
+            return canvas_viewport(
+                self.nodes(), self.width, design, min_frac=min_frac)
         return None
 
     def sweep_skins(self, design, by_label, done, index, layout_id, out,
-                    reset=None):
+                    reset=None, min_frac=0.3):
         """Satu tile per dump; tile aktif menggulir carousel setelah tap."""
-        tab = find(self.dev.nodes(), "Bingkai")
+        tab = find(self.nodes(), "Bingkai")
         if tab is None:
             return
         self.dev.tap(*center(tab))
@@ -258,7 +311,7 @@ class Capture:
         if reset:
             # Tile skin yang sudah aktif di proyek tidak muncul di carousel
             # tab lain; tap tab kategori mengembalikan posisi awal.
-            node = find(self.dev.nodes(), reset)
+            node = find(self.nodes(), reset)
             if node is not None:
                 self.dev.tap(*center(node))
                 time.sleep(2)
@@ -269,7 +322,7 @@ class Capture:
                 if not self.relaunch():
                     break
                 continue
-            nodes = self.dev.nodes()
+            nodes = self.nodes()
             tiles_now = tiles(nodes)
             if not tiles_now:
                 time.sleep(1)
@@ -278,7 +331,7 @@ class Capture:
             for t in sorted(tiles_now, key=lambda t: t["box"][0]):
                 if t["box"][0] < 8 or t["box"][2] > self.width - 8:
                     continue
-                sid = by_label.get(norm(t["desc"].split("\n")[0]))
+                sid = match_skin(t["desc"].split("\n")[0], by_label)
                 if sid and sid not in done:
                     target = (t, sid)
                     break
@@ -289,7 +342,8 @@ class Capture:
             tile, sid = target
             self.dev.tap(*center(tile))
             time.sleep(2)
-            spot = canvas_viewport(self.dev.nodes(), self.width, design)
+            spot = canvas_viewport(
+                self.nodes(), self.width, design, min_frac=min_frac)
             path = os.path.join(out, layout_id, f"{sid}.png")
             ok = spot is not None and self.dev.focused() and self.shot(path)
             index[layout_id]["skins"][sid] = {
@@ -313,6 +367,8 @@ def main():
     ap.add_argument("--project-label", default="Diedit")
     ap.add_argument("--no-relaunch", action="store_true",
                     help="pakai editor yang sedang terbuka (jangan force-stop)")
+    ap.add_argument("--only-missing", action="store_true",
+                    help="skip pasangan yang sudah ok di index.json")
     ap.add_argument("--skins", required=True,
                     help="id di skins.json, dipisah koma")
     ap.add_argument("--layouts", required=True,
@@ -347,6 +403,9 @@ def main():
         layouts.append((layout_id, label))
 
     dev = Device(args.device)
+    # Design lebar >900 (grid/landscape) di layar 1280: kanvas 1080-wide,
+    # turunkan ambang viewport agar terdeteksi.
+    min_frac = 0.15 if max(designs[lid][0] for lid, _ in layouts) > 900 else 0.3
     os.makedirs(args.out, exist_ok=True)
     index_path = os.path.join(args.out, "index.json")
     index = load_json(index_path) if os.path.exists(index_path) else {}
@@ -356,8 +415,13 @@ def main():
         print("gagal masuk editor/Bingkai", file=sys.stderr)
         return 1
     for layout_id, label in layouts:
+        if args.only_missing and all(
+                index.get(layout_id, {}).get("skins", {}).get(sid, {}).get(
+                    "status") == "ok" for sid in only):
+            print(f"{layout_id}: semua ok, skip")
+            continue
         design = designs[layout_id]
-        spot = cap.set_layout(label, design)
+        spot = cap.set_layout(label, design, min_frac=min_frac)
         os.makedirs(os.path.join(args.out, layout_id), exist_ok=True)
         index.setdefault(layout_id, {
             "tile": label,
@@ -383,7 +447,8 @@ def main():
         if len(done) < len(only):
             cap.sweep_skins(
                 design, by_label, done, index, layout_id, args.out,
-                reset="Plastik" if skintype == "theme" else None)
+                reset="Plastik" if skintype == "theme" else None,
+                min_frac=min_frac)
         for sid in only:
             index[layout_id]["skins"].setdefault(sid, {
                 "path": None, "status": "belum tercapai", "canvas_rect": None})
