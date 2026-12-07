@@ -146,6 +146,11 @@ class LayoutTemplate {
   final List<Map<String, dynamic>> layers;
   final CaptionDef? caption;
 
+  /// Slot stiker layout ini (JSON `stickerSlots`), dipakai SEMUA skin
+  /// berstiker di layout ini: slot ke-i menggambar payload `items` skin itu
+  /// secara bergilir. Kosong = jalur lama (anchor + jitter acak).
+  final List<Map<String, dynamic>> stickerSlots;
+
   const LayoutTemplate({
     required this.id,
     required this.name,
@@ -159,6 +164,7 @@ class LayoutTemplate {
     required this.layers,
     required this.caption,
     this.themeSlots,
+    this.stickerSlots = const [],
   });
   factory LayoutTemplate.fromJson(Map<String, dynamic> j) => LayoutTemplate(
         id: j['id'] as String,
@@ -178,6 +184,9 @@ class LayoutTemplate {
                   .toList()
             : null,
         layers: ((j['layers'] as List?) ?? const [])
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+        stickerSlots: ((j['stickerSlots'] as List?) ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList(),
         caption: j['caption'] == null

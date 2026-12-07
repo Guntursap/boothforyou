@@ -1277,3 +1277,138 @@ yang sama.
    pendek), `rotation` derajat, `shape`/`asset`/`color` opsional.
 4. Simpan. Tanpa ubah kode, tanpa rebuild branch: cukup `flutter run` /
    hot restart. Layout lain dan skin lain tidak terpengaruh.
+
+## 17. Sesi `slot-stiker-per-layout`
+
+Basis: `main` `7b8d02d` (PR #15 sudah merge). Branch `slot-stiker-per-layout`,
+tidak di-merge ke main. Tujuan Guntur: stiker diatur per **layout**, bukan
+per skin — satu daftar slot di satu layout dipakai semua skin berstiker di
+layout itu, tiap skin mengisi slot dengan bentuknya sendiri.
+
+### 17.1 Yang dihapus dari §16
+
+Fitur `stickers.positions` (§16, commit `65ff604`) **dicabut seluruhnya**:
+Guntur minta "hapus aja, ikutin yg ini" karena yang dia mau adalah slot
+per layout, bukan posisi per skin.
+
+| hilang | jadi |
+|---|---|
+| param `layoutId` di `placeStickers` | tidak ada (pemanggil `sticker_scene.dart` juga bersih) |
+| helper `_parsePositions` (99 baris di `sticker_layout.dart`) | `_placeFromSlots` (slot layout, lihat §17.2) |
+| field `positions` di `stickers` skin | diabaikan penuh (tidak dibaca kode mana pun) |
+| 5 test `position*`/`override*` di `test/skin_dressing_test.dart` | 6 test slot (§17.4) |
+
+`grep -rn "positions" lib/ test/ --include="*.dart"` -> 0 hasil. Skin lama yang
+masih menyimpan `"positions"` di `skins.json` tidak error: field itu hanya
+data yang tidak dibaca lagi.
+
+### 17.2 Format `stickerSlots` (di `assets/templates/templates.json`)
+
+Field opsional baru di satu **layout**. Kalau ada, daftar stiker layout
+tersebut **persis** entri JSON itu untuk SEMUA skin berstiker di layout itu:
+`count = jumlah slot`, `density`/`max` skin diabaikan, tidak ada `Random`.
+Kalau tidak ada (atau `[]`), jalur lama dipakai byte-identik.
+
+```json
+"stickerSlots": [
+  { "x": 0.5,  "y": 0.08, "size": 0.12, "rotation": 10 },
+  { "x": 0.5,  "y": 0.5,  "size": 0.1 },
+  { "x": 0.5,  "y": 0.8,  "size": 0.1, "rotation": -5 }
+]
+```
+
+| field | wajib | arti |
+|---|---|---|
+| `x`, `y` | ya | fraksi kanvas 0..1, titik **pusat** slot; di luar 0..1 di-clamp |
+| `size` | tidak | fraksi `shortSide`; default `minSize` skin; nilai <= 0 jatuh ke `minSize` |
+| `rotation` | tidak | derajat, positif = searah jarum jam; default 0 |
+
+Payload tidak ditulis di slot: slot ke-i memakai `stickers.items[i %
+items.length]` milik skin itu (shape/asset/warna ikut item tersebut). Jadi
+satu slot list menghasilkan bentuk berbeda per skin — itulah tujuannya.
+
+| skin (pool) | slot 1 | slot 2 | slot 3 |
+|---|---|---|---|
+| `seoul_pastel` (heart, star, cloud, sparkle) | heart | star | cloud |
+| `halloween` (pumpkin, ghost, bat, candy, moon) | pumpkin | ghost | bat |
+| `cherry_picnic_legacy` (heart, flower) | heart | flower | heart (putaran) |
+| `plain` (tanpa `stickers`) | tidak menggambar apa pun | | |
+
+Aturan perilaku (semua di `placeStickers`, helper `_placeFromSlots`):
+
+1. Tanpa `stickerSlots` / `[]` -> jalur lama (anchor + jitter acak) apa
+   adanya, bukan "hapus stiker".
+2. Entri bukan objek, atau `x`/`y` bukan angka -> entri itu dilewati. Semua
+   entri tidak valid -> jalur lama.
+3. Slot tetap lewat `_keepClear` (tidak menutup caption) dan `_clampToCanvas`
+   (utuh di dalam kanvas).
+4. **Penting saat menaruh slot:** `keepClear` = rect caption + `0.4 *
+   shortSide`. Untuk `strip_classic_3` (caption y 1690..1766, kanvas 600x1800)
+   zona terlarang mulai y 1450 design = **y 0.806**. Slot bawah di `y 0.92`
+   (1656) akan dipindah `_keepClear` ke tengah kanvas dan menumpuk slot
+   tengah; pakai `y <= 0.8` kalau mau slot bawah yang terpisah.
+
+Berkas: `lib/core/catalogue/models.dart` (`LayoutTemplate.stickerSlots`,
+default `const []`, parse pola `layers`), `sticker_layout.dart` (param
+`slots` + helper `_placeFromSlots`), `sticker_scene.dart` (meneruskan
+`layout.stickerSlots`).
+
+### 17.3 Bukti demo (`strip_classic_3`, slot sementara, sudah dihapus)
+
+Slot demo = blok JSON §17.2 (y 0.08 / 0.5 / **0.8**). Render editor 262 px
+(`k = 262/600 = 0,4367`), kanvas 262x786, pusat slot di PNG: (131,0 / 62,9),
+(131,0 / 393,0), (131,0 / 628,8).
+
+| skin (pool) | slot 1 | slot 2 | slot 3 | terukur (design, dari pusat slot) |
+|---|---|---|---|---|
+| `seoul_pastel` | heart `#F4A6B8` | star `#FFD978` | cloud `#FFFFFF` | centroid (-1,59 / -0,17), (-1,15 / -1,18); slot 3 putih di kanvas putih -> bukti = 290 px berubah vs before |
+| `halloween` | pumpkin | ghost | bat | blob per slot centroid (0,00 / -2,02), (0,43 / -0,02), (0,00 / -1,83); warna rata-rata beda per slot (97,58,51) / (63,54,81) / (71,61,83) |
+| `cherry_picnic_legacy` | heart `#D7263D` | flower `#FFFFFF` | heart `#D7263D` | centroid heart (-1,44 / -0,01) dan (-1,12 / 0,05) -> **putaran pool 2 item terbukti dari warna** |
+| `plain` | tidak berubah | | | `editor.png` byte-identik before/after (`cmp`) |
+
+Semua selisih pusat < 3 unit design (toleransi rencana). Screenshot:
+`/tmp/ssp-demo-{seoul_pastel,halloween,cherry_picnic_legacy,plain}-{before,after}.png`
+(salinan `places/strip_classic_3/<skin>/editor.png`).
+
+Tidak bocor (state tanpa vs dengan slot demo):
+
+| pasangan | hasil |
+|---|---|
+| `strip_classic_3` x {`seoul_pastel`,`halloween`,`cherry_picnic_legacy`} | 5 PNG berubah per skin (memang tujuannya) |
+| `strip_classic_3` x `plain` | 5 PNG identik (`cmp`) |
+| `strip_duo_2` x semua skin (layout lain) | 20 PNG identik (`cmp`) |
+
+### 17.4 Verifikasi akhir (state tanpa slot demo)
+
+| perintah | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` |
+| `flutter test` | **94 test lulus** (88 + 6 baru di `test/skin_dressing_test.dart`) |
+| `MATRIX_OUT=/tmp/ssp-final MATRIX_MODE=places MATRIX_EDITOR_W=262 flutter test test/skin_capture_test.dart` | 4650 PNG (10 layout x 93 skin x 5 tempat), 102 detik |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/ssp-final/places` | 112 pasangan, **110 sesuai / 2 sisa**; 2 sisa PERSIS §14.4 (`caption.rel` `mega_mendung_legacy` x `strip_classic_3` delta 14,8 dan x `strip_portrait_3` 12,6) |
+| `theme_layout_audit.py --ref ref_layout_themes --ours /tmp/ssp-final/places` | **32 pasangan, 32 sesuai / 0 sisa** |
+| render final vs render `main` `7b8d02d` (`/tmp/ssp-main`, worktree + `.env` disalin, `MATRIX_EDITOR_W=262`) | **4650 PNG identik byte-per-byte, 0 beda** (`diff -rq` kosong) |
+
+6 test baru: slot dipakai persis (jumlah/posisi/ukuran/rotasi/payload pool),
+putaran pool 2 item, `[]` -> jalur lama, `_keepClear` + `_clampToCanvas`
+tetap berlaku, entri tidak valid dilewati, dan field `positions` skin lama
+tidak berpengaruh apa pun.
+
+### 17.5 Cara Guntur mengedit sendiri
+
+1. Buka `assets/templates/templates.json`, cari layout (mis. `"id":
+   "strip_classic_3"`).
+2. Tambahkan `"stickerSlots"` (contoh siap salin di §17.2). Jumlah slot =
+   jumlah stiker yang tampil. Urutan slot menentukan bentuk mana yang jatuh
+   di slot itu (`items[i % items.length]`).
+3. Simpan, `flutter run` / hot restart. Semua skin berstiker di layout itu
+   ikut berubah; layout lain tidak tersentuh.
+
+**Menyimpang dari app asli itu sengaja.** App JemBooth tidak punya slot
+stiker per layout: posisi stiker di `ref_layouts` adalah hasil acak
+ber-seed. Begitu sebuah layout diberi `stickerSlots`, render layout itu
+menyimpang dari referensi dan pasangan audit `legacy_layout_audit.py` untuk
+layout tersebut akan gagal (`sticker.iou`/`sticker.n`), **bukan bug**.
+Cara mencatatnya: tambahkan baris di §17 ini (layout + alasan) supaya audit
+berikutnya tahu selisih itu disengaja, bukan regresi. State repo sekarang
+belum membawa slot apa pun, jadi audit masih 110/112 seperti §17.4.

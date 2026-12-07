@@ -12,25 +12,26 @@ import 'sticker_model.dart';
 List<PlacedSticker> placeStickers({
   required List items,
   required Map stickers,
-  required String layoutId,
+  required List slots,
   required int seed,
   required double w,
   required double h,
   required double shortSide,
   Rect? keepClear,
 }) {
-  // Override posisi per layout (`stickers.positions[layout.id]`): daftar
-  // stiker layout itu persis entri JSON, tanpa Random. Tanpa kunci itu
-  // jalur lama dipakai apa adanya.
-  final override = _parsePositions(
+  // Slot stiker layout (`stickerSlots`): daftar stiker layout itu persis
+  // slot-slotnya, untuk semua skin; tiap slot mengambil payload `items`
+  // skin secara deterministis (i % items.length). Tanpa slot, jalur lama.
+  final slotted = _placeFromSlots(
+    slots,
     stickers,
-    layoutId,
+    items,
     w,
     h,
     shortSide,
     keepClear,
   );
-  if (override != null) return override;
+  if (slotted != null) return slotted;
   final rnd = Random(seed);
   final max = ((stickers['max'] as num?)?.toInt() ?? 8);
   final density = ((stickers['density'] as num?)?.toDouble() ?? 1.0);
@@ -82,59 +83,34 @@ List<PlacedSticker> placeStickers({
   return out;
 }
 
-/// Daftar stiker override untuk [layoutId], atau null bila tidak ada.
+/// Daftar stiker dari slot layout, atau null bila layout tidak punya slot.
 ///
-/// `stickers.positions[layoutId]` menggantikan SELURUH daftar stiker layout
-/// itu: `density`/`max` diabaikan dan tidak ada `Random` di jalur ini.
-/// `x`/`y` = fraksi kanvas 0..1 (titik pusat, di-clamp), `size` = fraksi
-/// `shortSide` (default `minSize`), `rotation` = derajat (bukan range acak
-/// `stickers.rotation`). Entri tanpa `shape`/`asset` mengambil payload dari
-/// `items` secara deterministis per indeks (`i % items.length`); `shape`
-/// eksplisit harus ada di pool `items`. Entri tanpa payload valid dilewati;
-/// hasil kosong -> null (jalur lama).
-List<PlacedSticker>? _parsePositions(
+/// Slot ke-i mengambil payload `items[i % items.length]` (shape/asset/warna
+/// diputar); `x`/`y` fraksi kanvas (pusat, di-clamp 0..1), `size` fraksi
+/// `shortSide` default `minSize` skin (nilai <= 0 jatuh ke `minSize`),
+/// `rotation` derajat default 0. Tidak ada Random. Slot tetap lewat
+/// `_keepClear` + `_clampToCanvas`. Entri bukan Map / x,y bukan num
+/// dilewati; hasil kosong -> null.
+List<PlacedSticker>? _placeFromSlots(
+  List slots,
   Map stickers,
-  String layoutId,
+  List items,
   double w,
   double h,
   double shortSide,
   Rect? keepClear,
 ) {
-  final pos = stickers['positions'];
-  if (pos is! Map) return null;
-  final list = pos[layoutId];
-  if (list is! List || list.isEmpty) return null;
-  final items = stickers['items'] as List? ?? const [];
+  if (slots.isEmpty) return null;
   final minSize = ((stickers['minSize'] as num?)?.toDouble() ?? 0.08);
   final out = <PlacedSticker>[];
-  for (var i = 0; i < list.length; i++) {
-    final e = list[i];
+  for (var i = 0; i < slots.length; i++) {
+    final e = slots[i];
     if (e is! Map) continue;
     final x = e['x'], y = e['y'];
     if (x is! num || y is! num) continue;
-    final item = items.isEmpty ? null : items[i % items.length];
-    final fallback = item is Map ? item : null;
-    final entryShape = e['shape'] is String ? e['shape'] as String : null;
-    final entryAsset = e['asset'] is String ? e['asset'] as String : null;
-    // Payload eksplisit harus ada di pool `items`: nama `shape` yang dipakai
-    // skin itu, atau `asset` yang benar-benar dimuat `resolveStickerAssets`.
-    final knownShape =
-        entryShape != null &&
-        items.any((it) => it is Map && it['shape'] == entryShape);
-    final knownAsset =
-        entryAsset != null &&
-        items.any((it) => it is Map && it['asset'] == entryAsset);
-    final String? shape;
-    final String? asset;
-    if (e.containsKey('shape') || e.containsKey('asset')) {
-      if (!knownShape && !knownAsset) continue;
-      shape = knownShape ? entryShape : null;
-      asset = knownAsset ? entryAsset : null;
-    } else {
-      shape = fallback?['shape'] as String?;
-      asset = fallback?['asset'] as String?;
-      if (shape == null && asset == null) continue;
-    }
+    if (items.isEmpty) continue;
+    final item = items[i % items.length];
+    if (item is! Map) continue;
     final rawSize = (e['size'] as num?)?.toDouble() ?? minSize;
     final size = (rawSize > 0 ? rawSize : minSize) * shortSide;
     final rot = ((e['rotation'] as num?)?.toDouble() ?? 0) * pi / 180;
@@ -156,12 +132,9 @@ List<PlacedSticker>? _parsePositions(
       PlacedSticker(
         rect: Rect.fromCenter(center: p, width: size, height: size),
         rotation: rot,
-        shape: shape,
-        asset: asset,
-        color: parseHex(
-          e['color'] as String? ?? fallback?['color'] as String?,
-          Colors.white,
-        ),
+        shape: item['shape'] as String?,
+        asset: item['asset'] as String?,
+        color: parseHex(item['color'] as String?, Colors.white),
       ),
     );
   }
