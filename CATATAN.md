@@ -1152,3 +1152,128 @@ satu pun pasangan `legacy_layout_audit.py`.
 3. `caption.cy` absolut semua pasangan ber-plate tetap dilaporkan sebagai
    informasi, bukan verdict, sampai aturan tinggi/pusat pill app asli
    terbukti (bukan dari piksel capture).
+
+## 16. Sesi `stiker-posisi-per-layout`
+
+Basis: `main` `7a90cfa`. Branch `stiker-posisi-per-layout` (tidak di-merge
+ke main). Tujuan: Guntur bisa mengatur posisi stiker skin legacy di **satu
+layout** lewat `assets/templates/skins.json` saja, tanpa menyentuh kode dan
+tanpa mengubah layout lain.
+
+### 16.1 Format JSON
+
+Field opsional baru `positions` di dalam `stickers` satu skin: map
+`layout-id -> daftar entri`. Kalau kunci layout itu ada, daftar stiker
+layout tersebut **persis** entri JSON (`count = jumlah entri`, `density`
+dan `max` diabaikan, tidak ada `Random`). Kalau tidak ada, jalur lama
+dipakai apa adanya (byte-identik).
+
+```json
+"stickers": {
+  "items": [
+    { "shape": "heart", "color": "#F4A6B8" },
+    { "shape": "star", "color": "#FFD978" }
+  ],
+  "density": 1.8,
+  "minSize": 0.08,
+  "positions": {
+    "strip_classic_3": [
+      { "x": 0.5, "y": 0.5, "size": 0.12, "rotation": 10 },
+      { "x": 0.05, "y": 0.1 }
+    ]
+  }
+}
+```
+
+| field | wajib | arti |
+|---|---|---|
+| `x`, `y` | ya | fraksi kanvas 0..1, titik **pusat** stiker; di luar 0..1 di-clamp |
+| `size` | tidak | fraksi `shortSide` (satuan sama dengan `minSize`/`maxSize`); default `minSize` skin; nilai <= 0 jatuh ke `minSize` |
+| `rotation` | tidak | derajat, positif = searah jarum jam; default 0 |
+| `shape` | tidak | nama shape yang ada di pool `items` skin itu |
+| `asset` | tidak | path asset yang ada di pool `items` skin itu |
+| `color` | tidak | hex `#RRGGBB`; default `items[i % items.length].color`, lalu putih |
+
+Aturan perilaku (semua di `placeStickers`):
+
+1. Entri tanpa `shape`/`asset` mengambil payload dari `items` secara
+   deterministis per indeks (`i % items.length`), bukan `Random` — hasil
+   edit JSON bisa ditebak dari file-nya.
+2. `shape`/`asset` eksplisit harus ada di pool `items`; kalau tidak, entri
+   itu dilewati (tidak crash, tidak ada log baru). `asset` di luar pool
+   juga tidak akan dimuat `resolveStickerAssets`, jadi melewatinya benar.
+3. Override tetap lewat `_keepClear` (tidak menutup caption) dan
+   `_clampToCanvas` (utuh di dalam kanvas), `halfExtent` sama seperti jalur
+   lama: `size * 0.5 * (sin(|rot|) + cos(|rot|))`.
+4. Semua entri tidak valid / daftar kosong (`"layout": []`) -> jalur lama
+   dipakai, bukan "hapus semua stiker".
+5. Tidak ada cabang `if (skin.id == ...)` / `if (layout.id == ...)`: ini
+   aturan bersama untuk semua skin.
+
+Berkas: `lib/core/render/sticker/sticker_layout.dart` (param `layoutId`,
+blok override, helper `_parsePositions`), `sticker_scene.dart` (meneruskan
+`layoutId: layout.id`). Jalur lama tidak disentuh sama sekali.
+
+### 16.2 Bukti demo (`seoul_pastel` x `strip_classic_3`)
+
+Override sementara di `skins.json` (sudah dihapus kembali):
+
+```json
+"positions": { "strip_classic_3": [ { "x": 0.5, "y": 0.5, "size": 0.12, "rotation": 10 } ] }
+```
+
+Render editor 262 px (`k = 262/600 = 0,4367` px/design), kanvas 262x786:
+
+| ukuran | JSON (design) | terukur PNG (design) | selisih |
+|---|---|---|---|
+| pusat x | 300,0 | 298,5 | 1,5 |
+| pusat y | 900,0 | 899,9 | 0,1 |
+
+`size` 0,12 = kotak 72x72 design (31,4 px); glyph hati digambar dengan inset
+di dalam kotak itu, jadi bbox warna terukur 19x22 px (43..48 design) — yang
+diverifikasi adalah pusatnya, bukan lebar glyph.
+
+Pusat diukur dari centroid piksel `#F4A6B8` (shape `heart`) di
+`/tmp/spp-demo-after-editor.png`; sebelum override tidak ada piksel warna
+itu sama sekali (payload acak memilih bintang/awan), jadi posisi terukur
+memang berasal dari JSON. Selisih 1,5 unit < 3 unit (toleransi rencana) dan
+berasal dari glyph hati yang tidak simetris + rotasi 10 derajat, bukan dari
+perhitungan pusat. Screenshot: `/tmp/spp-demo-before-editor.png`,
+`/tmp/spp-demo-after-editor.png`, crop 4x di `/tmp/spp-demo-before-zoom.png`
+dan `/tmp/spp-demo-after-zoom.png`.
+
+Override tidak bocor:
+
+| pasangan (state tanpa/dengan override) | hasil |
+|---|---|
+| `strip_duo_2/seoul_pastel` (layout lain, skin sama) | 5 PNG identik (`cmp`) |
+| `strip_classic_3/halloween` (skin lain, layout sama) | 5 PNG identik (`cmp`) |
+| `strip_duo_2/halloween` (kontrol tambahan) | 5 PNG identik (`cmp`) |
+
+### 16.3 Verifikasi akhir (state tanpa override demo)
+
+| perintah | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` |
+| `flutter test` | 93 test lulus (88 + 5 baru di `test/skin_dressing_test.dart`) |
+| `MATRIX_OUT=/tmp/spp-final MATRIX_MODE=places MATRIX_EDITOR_W=262 flutter test test/skin_capture_test.dart` | 4650 PNG (10 layout x 93 skin x 5 tempat), 98 detik |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/spp-final/places` | 112 pasangan terukur, **110 sesuai / 2 sisa**; 2 sisa itu PERSIS §14.4.2 (`caption.rel` `mega_mendung_legacy` x `strip_classic_3` 14,8 dan x `strip_portrait_3` 12,6). Tanpa `--skins`, tool mengukur 112 pasangan (bukan 100 seperti §14.6 yang dibatasi 10 skin) |
+| `theme_layout_audit.py --ref ref_layout_themes --ours /tmp/spp-final/places` | **32 pasangan, 32 sesuai / 0 sisa** |
+| render final vs render `main` `7a90cfa` (`/tmp/spp-main`, worktree, `MATRIX_EDITOR_W=262`) | **4650 PNG identik byte-per-byte, 0 beda** |
+
+Catatan: `/tmp/stiker-final/places` (baseline §14/§15) tidak bisa dipakai
+untuk perbandingan byte: `editor.png` di sana dirender 147x441 px (skala
+lain), jadi perbandingan itu selalu "beda" tanpa arti. Baseline baru
+`/tmp/spp-main` dirender dari worktree `main` dengan `MATRIX_EDITOR_W=262`
+yang sama.
+
+### 16.4 Cara Guntur mengedit sendiri
+
+1. Buka `assets/templates/skins.json`, cari skin (mis. `"id": "seoul_pastel"`).
+2. Di dalam `"stickers"`, tambahkan `"positions"` dengan kunci id layout
+   (lihat daftar layout di `assets/templates/templates.json`, mis.
+   `strip_classic_3`, `strip_duo_2`, `polaroid_1`).
+3. Setiap entri: `x`/`y` 0..1 (0,5 = tengah), `size` 0,05..0,2 (fraksi sisi
+   pendek), `rotation` derajat, `shape`/`asset`/`color` opsional.
+4. Simpan. Tanpa ubah kode, tanpa rebuild branch: cukup `flutter run` /
+   hot restart. Layout lain dan skin lain tidak terpengaruh.
