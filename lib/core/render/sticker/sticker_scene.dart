@@ -48,7 +48,7 @@ class StickerScene extends StatelessWidget {
         : placeStickers(
             items: items,
             stickers: stickers,
-            layoutId: layout.id,
+            slots: layout.stickerSlots,
             // Seed identik dengan perilaku sebelumnya: hash objek id.
             seed: skin.id.hashCode ^ layout.id.hashCode,
             w: w,
