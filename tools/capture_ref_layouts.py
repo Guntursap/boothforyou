@@ -160,7 +160,9 @@ class Capture:
                 return False
             if not self.project_title:
                 self.project_title = proj["desc"].split("\n")[0]
-            self.dev.tap(*center(proj))
+            # Tap di thumbnail (kiri kartu); pusat kartu jatuh di area kosong.
+            x1, y1, x2, y2 = proj["box"]
+            self.dev.tap(x1 + (x2 - x1) * 0.25, y1 + (y2 - y1) * 0.55)
             time.sleep(3)
         tab = find(self.nodes(), "Bingkai")
         if tab is None:
@@ -197,7 +199,11 @@ class Capture:
     CHIPS = ("Semua", "Grid", "Strip", "Tunggal", "Polaroid", "Kolase")
 
     def set_layout_sheet(self, label):
-        """Layout di luar baris tab: sheet `Semua tata letak` + chip kategori."""
+        """Layout di luar baris tab: sheet `Semua tata letak`.
+
+        Grid `Semua` memuat seluruh 100+ layout; chip kategori hanya
+        menyaring dan menambah langkah gagal, jadi tidak dipakai.
+        """
         node = find(self.nodes(), "Semua tata letak")
         if node is None and find(self.nodes(), "Pilih layout") is None:
             for _ in range(40):
@@ -217,41 +223,47 @@ class Capture:
         if node is not None:
             self.dev.tap(*center(node))
             time.sleep(2)
-        for chip in self.CHIPS:
-            chip_node = find(self.nodes(), chip)
-            if chip_node is not None:
-                self.dev.tap(*center(chip_node))
-                time.sleep(1.5)
-            # Grid bisa terbuka di posisi gulir mana pun: ke atas dulu.
-            for _ in range(6):
-                self.dev.shell("input", "swipe", "240", "300", "240", "800",
-                               "300")
-                time.sleep(0.5)
-            # Grid hanya memuat 8 tile per layar: gulir sampai label ketemu.
-            for _ in range(14):
-                rows = sheet_tiles(self.nodes())
-                target = next(
-                    (n for n in rows
-                     if n["desc"].split("\n")[0].strip() == label
-                     and n["box"][3] <= self.dev.size()[1] - 20),
-                    None,
-                )
-                if target is not None:
-                    self.dev.tap(*center(target))
-                    time.sleep(3)
-                    return True
-                if not rows:
-                    break
-                self.dev.shell("input", "swipe", "240", "800", "240", "300",
-                               "400")
-                time.sleep(0.7)
+        chip = find(self.nodes(), "Semua")
+        if chip is not None:
+            self.dev.tap(*center(chip))
+            time.sleep(1.5)
+        # Grid bisa terbuka di posisi gulir mana pun: ke atas dulu.
+        for _ in range(10):
+            self.dev.shell("input", "swipe", "240", "300", "240", "900", "250")
+            time.sleep(0.4)
+        # Grid memuat ~8 tile per layar: gulir sampai label ketemu.
+        for _ in range(30):
+            rows = sheet_tiles(self.nodes())
+            target = next(
+                (n for n in rows
+                 if n["desc"].split("\n")[0].strip() == label
+                 and n["box"][3] <= self.dev.size()[1] - 20),
+                None,
+            )
+            if target is not None:
+                self.dev.tap(*center(target))
+                time.sleep(3)
+                return True
+            if not rows:
+                break
+            self.dev.shell("input", "swipe", "240", "800", "240", "300", "400")
+            time.sleep(0.6)
         return False
 
     def set_layout(self, label, design, min_frac=0.3):
         """Tab Layout -> tile `<label>, <n> foto`, sampai kanvas sesuai design."""
         tab = find(self.nodes(), "Layout")
         if tab is None:
-            return None
+            # Sheet `Semua tata letak` masih terbuka dari layout sebelumnya:
+            # tab Layout tidak ada di sheet. Tutup dulu, lalu jalur normal.
+            for _ in range(3):
+                if find(self.nodes(), "Pilih layout") is None:
+                    break
+                self.dev.back()
+                time.sleep(1.5)
+            tab = find(self.nodes(), "Layout")
+            if tab is None:
+                return None
         self.dev.tap(*center(tab))
         time.sleep(2)
         for _ in range(30):
