@@ -1412,3 +1412,1448 @@ layout tersebut akan gagal (`sticker.iou`/`sticker.n`), **bukan bug**.
 Cara mencatatnya: tambahkan baris di §17 ini (layout + alasan) supaya audit
 berikutnya tahu selisih itu disengaja, bukan regresi. State repo sekarang
 belum membawa slot apa pun, jadi audit masih 110/112 seperti §17.4.
+
+
+## 18. Sesi `slot-stiker-semua-layout`
+
+Basis: `main` `6c9b8fe` (PR #16 sudah merge). Branch
+`slot-stiker-semua-layout`, tidak di-merge ke main. Tujuan Guntur: `stickerSlots`
+tiap layout mengikuti **posisi + jumlah yang terlihat** di capture app asli,
+bukan tebakan §17.2. Sesi ini berhenti di pilot `strip_classic_3`; layout lain
+menunggu verdict Guntur.
+
+### 18.1 Inventaris referensi
+
+`assets/templates/templates.json` berisi **104 layout**.
+`ref_layouts/index.json` sebelum sesi ini: 10 layout (§13.1). Sisa
+**94 layout** belum punya ref, dicapture ulang lewat
+`tools/capture_ref_layouts.py` (satu run 10 skin legacy berstiker,
+`--only-missing`).
+
+Hasil: **104 layout** di `index.json`, **1012 pasangan**
+`status: ok` dari **1040** yang dicoba.
+
+Layout yang tidak bisa dicapture:
+
+| layout | tile app | pasangan gagal | sebab |
+|---|---|---|---|
+| `happy_halloween` | Happy Halloween | 10/10 | tidak ada tile di sheet `Semua tata letak` app asli (sweep 100 tile, label tidak muncul) |
+| `polka_day` | Polka Day | 10/10 | tidak ada tile di sheet `Semua tata letak` app asli (sweep 100 tile, label tidak muncul) |
+| `dear_diary` | Dear Diary | 10/10 | tidak ada tile di sheet `Semua tata letak` app asli (sweep 100 tile, label tidak muncul) |
+| `little_moments` | Little Moments | 10/10 | tidak ada tile di sheet `Semua tata letak` app asli (sweep 100 tile, label tidak muncul) |
+
+Layout baru yang berhasil dicapture (90): `collage_center_5`, `collage_circle_mix_5`, `collage_overlap_2`, `collage_pile_3`, `collage_ring_7`, `collage_scatter_4`, `collage_scatter_5`, `collage_steps_4`, `collage_venn_3`, `collage_wall_6`, `grid_bento_5`, `grid_bento_7`, `grid_eight_8`, `grid_five_5`, `grid_frame_8`, `grid_hero_4`, `grid_hero_side_4`, `grid_mint_4`, `grid_nine_9`, `grid_quad_4`, `grid_quad_card_4`, `grid_quad_rows_4`, `grid_quad_stagger_4`, `grid_sandwich_4`, `grid_scrapbook_3`, `grid_side_2`, `grid_six_6`, `grid_six_hero_6`, `grid_six_square_6`, `grid_sixteen_16`, `grid_square_pair_2`, `grid_trio_3`, `grid_trio_left_3`, `grid_trio_right_3`, `grid_trio_rows_3`, `grid_trio_square_3`, `grid_trio_top_3`, `grid_twelve_12`, `landscape_hero_3`, `landscape_strip_4`, `polaroid_duo_2`, `polaroid_mini_1`, `polaroid_mini_2`, `polaroid_quad_4`, `polaroid_side_2`, `polaroid_six_6`, `polaroid_stack_3`, `polaroid_trio_3`, `polaroid_wide_1`, `single_bleed_1`, `single_capsule_1`, `single_circle_1`, `single_frame_1`, `single_landscape_1`, `single_magazine_1`, `single_mat_1`, `single_postcard_1`, `single_soft_1`, `single_square_bleed_1`, `single_square_frame_1`, `single_tilt_1`, `story_bleed_1`, `story_duo_2`, `story_frame_1`, `story_grid_4`, `story_grid_6`, `story_grid_8`, `story_hero_3`, `story_hero_4`, `story_magazine_1`, `story_quad_4`, `story_round_3`, `story_split_2`, `story_strips_8`, `story_tilt_3`, `story_trio_3`, `story_zigzag_3`, `strip_classic_4`, `strip_double_8`, `strip_five_5`, `strip_header_3`, `strip_header_4`, `strip_hero_3`, `strip_hero_4`, `strip_round_3`, `strip_round_4`, `strip_tilt_4`, `strip_twin_6`, `strip_zigzag_3`, `strip_zigzag_4`.
+
+Perbaikan tool saat sesi ini: `Capture.open_project` menap pusat kartu proyek,
+yang di layar 480x1080 jatuh di area kosong kartu sehingga editor tidak pernah
+terbuka. Sekarang tap di kuadran kiri-tengah kartu (thumbnail). Tanpa itu
+seluruh run berhenti di `gagal masuk editor/Bingkai`.
+
+### 18.2 Cara ukur (`tools/measure_ref_stickers.py`)
+
+Script read-only, hanya menulis `tools/ref_sticker_measure.json`. Helper
+mask/blob dipakai ulang dari `legacy_layout_audit.py` (`sticker_mask`,
+`blobs`, `crop_canvas`, `canvas_box`, `load_index`) dan `legacy_skin_audit.py`
+(`load_templates`, `load_skins`), tidak diduplikasi. Aturan:
+
+1. Satu pasangan (layout, skin) = satu mask; blob > 200 unit design dibuang
+   (artefak pola/gutter),
+2. blob `mega_mendung_legacy` tidak ikut clustering (pola batik: puluhan blob
+   palsu per layout),
+3. centroid di-quantize ke sel 0.1x0.1 fraksi kanvas; sel dengan >= 2 blob dari
+   >= 2 skin berbeda = terisi; sel terisi yang 4-terhubung digabung jadi satu
+   anchor (blob tepi menyambung vertikal),
+4. centroid + ukuran anchor = median blob di anchor itu; `n_formula` skin
+   dilaporkan sebagai pembanding, bukan jumlah slot.
+
+Batas ukur: stiker putih (`cloud`/`sparkle` `seoul_pastel`, `flower`
+`cherry_picnic_legacy`) di kanvas putih tidak terdeteksi mask (putih = warna
+background), jadi jumlah blob skin itu bisa kurang. Angka tidak dikoreksi
+manual.
+
+### 18.3 Hasil ukur per layout
+
+| layout | tile app | kanvas | n_visible median (min..max) | anchor terisi | pola | anchor di keepClear |
+|---|---|---|---|---|---|---|
+| `collage_center_5` | Centrepiece | 1080x1080 | 4 (0..10) | 4 | mixed | 0 |
+| `collage_circle_mix_5` | Circle Mix | 1080x1350 | 12 (0..30) | 6 | mixed | 0 |
+| `collage_overlap_2` | Overlap | 1080x1350 | 6 (0..26) | 9 | mixed | 0 |
+| `collage_pile_3` | Pile | 1080x1350 | 11 (0..23) | 4 | mixed | 0 |
+| `collage_ring_7` | Ring | 1080x1080 | 11 (0..27) | 8 | mixed | 0 |
+| `collage_scatter_4` | Scatter Four | 1080x1350 | 9 (0..15) | 9 | mixed | 0 |
+| `collage_scatter_5` | Scatter Five | 1080x1350 | 8 (0..18) | 9 | mixed | 0 |
+| `collage_steps_4` | Steps | 1080x1350 | 9 (0..30) | 14 | mixed | 0 |
+| `collage_venn_3` | Venn | 1080x1080 | 11 (0..25) | 9 | mixed | 0 |
+| `collage_wall_6` | Photo Wall | 1080x1350 | 11 (0..22) | 7 | mixed | 0 |
+| `dear_diary` | Dear Diary | 600x1800 | tidak ada ref | - | - | - |
+| `grid_bento_5` | Bento Five | 1080x1350 | 7 (0..19) | 6 | mixed | 0 |
+| `grid_bento_7` | Bento Seven | 1080x1350 | 7 (0..19) | 5 | mixed | 0 |
+| `grid_eight_8` | Eight Up | 1080x1350 | 7 (0..19) | 5 | mixed | 0 |
+| `grid_five_5` | Five | 1080x1350 | 6 (0..19) | 7 | mixed | 0 |
+| `grid_frame_8` | Photo Frame | 1080x1080 | 4 (0..12) | 6 | mixed | 6 |
+| `grid_hero_4` | Hero | 1080x1350 | 8 (0..22) | 4 | mixed | 0 |
+| `grid_hero_side_4` | Hero Side | 1080x1350 | 7 (0..20) | 4 | mixed | 0 |
+| `grid_mint_4` | Circles | 1080x1220 | 9 (0..17) | 12 | mixed | 6 |
+| `grid_nine_9` | Nine Up | 1080x1080 | 3 (0..12) | 6 | mixed | 0 |
+| `grid_pair_2` | Pair | 1080x1350 | 5 (0..18) | 5 | edge | 0 |
+| `grid_quad_4` | Quad | 1080x1080 | 5 (0..17) | 8 | mixed | 0 |
+| `grid_quad_card_4` | Quad Card | 1080x1220 | 7 (0..24) | 8 | mixed | 3 |
+| `grid_quad_rows_4` | Cinema Rows | 1080x1350 | 6 (0..18) | 5 | edge | 1 |
+| `grid_quad_stagger_4` | Staggered | 1080x1350 | 9 (0..20) | 9 | mixed | 0 |
+| `grid_sandwich_4` | Sandwich | 1080x1350 | 6 (0..19) | 6 | mixed | 0 |
+| `grid_scrapbook_3` | Scrapbook | 1080x1440 | 10 (0..30) | 9 | mixed | 0 |
+| `grid_side_2` | Side by Side | 1080x1080 | 2 (0..8) | 5 | mixed | 3 |
+| `grid_six_6` | Six Up | 1080x1350 | 7 (0..19) | 8 | mixed | 0 |
+| `grid_six_hero_6` | Hero Six | 1080x1080 | 5 (0..18) | 8 | mixed | 0 |
+| `grid_six_square_6` | Six Square | 1080x1080 | 5 (0..17) | 7 | mixed | 0 |
+| `grid_sixteen_16` | Sixteen Up | 1080x1080 | 0 (0..7) | 2 | mixed | 0 |
+| `grid_square_pair_2` | Square Pair | 1080x1080 | 3 (0..9) | 1 | edge | 0 |
+| `grid_trio_3` | Trio | 1080x1350 | 7 (0..19) | 5 | mixed | 0 |
+| `grid_trio_left_3` | Big Left | 1080x1350 | 6 (0..17) | 7 | mixed | 0 |
+| `grid_trio_right_3` | Big Right | 1080x1350 | 6 (0..17) | 5 | mixed | 0 |
+| `grid_trio_rows_3` | Three Rows | 1080x1350 | 6 (0..18) | 3 | edge | 0 |
+| `grid_trio_square_3` | Square Trio | 1080x1080 | 4 (0..13) | 6 | mixed | 0 |
+| `grid_trio_top_3` | Two Over One | 1080x1350 | 7 (0..18) | 6 | mixed | 0 |
+| `grid_twelve_12` | Twelve Up | 1080x1350 | 5 (0..21) | 5 | mixed | 0 |
+| `happy_halloween` | Happy Halloween | 600x1800 | tidak ada ref | - | - | - |
+| `landscape_hero_3` | Wide Spotlight | 1800x600 | 4 (0..13) | 5 | mixed | 1 |
+| `landscape_strip_3` | Wide Trio | 1800x600 | 6 (0..25) | 6 | mixed | 2 |
+| `landscape_strip_4` | Wide Four | 1800x600 | 6 (0..30) | 5 | mixed | 1 |
+| `little_moments` | Little Moments | 600x1800 | tidak ada ref | - | - | - |
+| `polaroid_1` | Polaroid | 1080x1290 | 3 (0..20) | 3 | edge | 1 |
+| `polaroid_duo_2` | Polaroid Pair | 1080x1720 | 1 (0..7) | 3 | mixed | 2 |
+| `polaroid_mini_1` | Mini | 1080x1720 | 0 (0..3) | 1 | edge | 1 |
+| `polaroid_mini_2` | Mini Pair | 1350x1080 | 2 (0..15) | 8 | mixed | 4 |
+| `polaroid_quad_4` | Polaroid Four | 1080x1200 | 8 (0..17) | 9 | mixed | 3 |
+| `polaroid_side_2` | Side Polaroids | 1080x720 | 4 (0..25) | 6 | mixed | 2 |
+| `polaroid_six_6` | Polaroid Six | 1080x1350 | 10 (0..27) | 12 | mixed | 6 |
+| `polaroid_stack_3` | Polaroid Stack | 1080x1920 | 11 (0..27) | 9 | mixed | 2 |
+| `polaroid_trio_3` | Polaroid Row | 1800x800 | 8 (0..25) | 6 | mixed | 4 |
+| `polaroid_wide_1` | Wide | 1350x1080 | 2 (0..10) | 3 | edge | 1 |
+| `polka_day` | Polka Day | 600x1800 | tidak ada ref | - | - | - |
+| `single_bleed_1` | Full Bleed | 1080x1350 | 0 (0..0) | 0 | none | 0 |
+| `single_capsule_1` | Capsule | 1080x1350 | 5 (0..30) | 8 | mixed | 3 |
+| `single_circle_1` | Circle | 1080x1350 | 5 (0..23) | 6 | mixed | 4 |
+| `single_frame_1` | Frame | 1080x1350 | 3 (2..13) | 6 | edge | 3 |
+| `single_landscape_1` | Landscape | 1350x1080 | 2 (0..18) | 4 | edge | 1 |
+| `single_magazine_1` | Cover | 1080x1350 | 0 (0..2) | 0 | none | 0 |
+| `single_mat_1` | Gallery Mat | 1080x1350 | 5 (0..29) | 9 | mixed | 5 |
+| `single_postcard_1` | Postcard | 1080x1350 | 2 (0..13) | 5 | edge | 2 |
+| `single_soft_1` | Soft | 1080x1350 | 3 (0..10) | 5 | mixed | 0 |
+| `single_square_bleed_1` | Square Bleed | 1080x1080 | 0 (0..0) | 0 | none | 0 |
+| `single_square_frame_1` | Square Frame | 1080x1080 | 2 (0..15) | 8 | mixed | 5 |
+| `single_tilt_1` | Tilted | 1080x1350 | 4 (0..23) | 4 | edge | 2 |
+| `story_bleed_1` | Story | 1080x1920 | 0 (0..0) | 0 | none | 0 |
+| `story_duo_2` | Story Duo | 1080x1920 | 5 (0..11) | 6 | edge | 1 |
+| `story_frame_1` | Story Frame | 1080x1920 | 3 (0..13) | 7 | mixed | 5 |
+| `story_grid_4` | Story Grid | 1080x1920 | 8 (0..13) | 9 | mixed | 2 |
+| `story_grid_6` | Story Six | 1080x1920 | 7 (0..16) | 9 | mixed | 2 |
+| `story_grid_8` | Story Eight | 1080x1920 | 3 (0..17) | 10 | mixed | 4 |
+| `story_hero_3` | Story Spotlight | 1080x1920 | 5 (0..14) | 8 | mixed | 2 |
+| `story_hero_4` | Story Hero | 1080x1920 | 6 (0..13) | 10 | mixed | 5 |
+| `story_magazine_1` | Story Cover | 1080x1920 | 2 (0..4) | 2 | edge | 2 |
+| `story_quad_4` | Story Four | 1080x1920 | 1 (0..17) | 5 | edge | 1 |
+| `story_round_3` | Story Bubbles | 1080x1920 | 11 (0..34) | 13 | mixed | 3 |
+| `story_split_2` | Story Split | 1080x1920 | 5 (0..13) | 6 | edge | 2 |
+| `story_strips_8` | Story Strips | 1080x1920 | 11 (0..31) | 9 | mixed | 3 |
+| `story_tilt_3` | Story Tilted | 1080x1920 | 10 (0..24) | 7 | mixed | 3 |
+| `story_trio_3` | Story Trio | 1080x1920 | 6 (0..14) | 7 | edge | 2 |
+| `story_zigzag_3` | Story Zigzag | 1080x1920 | 10 (0..27) | 12 | mixed | 2 |
+| `strip_classic_3` | Classic Strip | 600x1800 | 7 (0..20) | 8 | edge | 2 |
+| `strip_classic_4` | Photo Booth | 600x1800 | 9 (0..15) | 5 | edge | 0 |
+| `strip_double_6` | Double Trio | 1200x1800 | 10 (0..15) | 7 | mixed | 2 |
+| `strip_double_8` | Double Strip | 1200x1800 | 8 (0..17) | 3 | mixed | 0 |
+| `strip_duo_2` | Duo | 600x1200 | 5 (0..13) | 6 | mixed | 2 |
+| `strip_duo_round_2` | Bubble Duo | 600x1200 | 6 (0..20) | 6 | edge | 2 |
+| `strip_five_5` | Five Strip | 600x1800 | 9 (0..14) | 5 | edge | 1 |
+| `strip_header_3` | Headline Strip | 600x1800 | 8 (0..16) | 7 | edge | 1 |
+| `strip_header_4` | Headline Four | 600x1800 | 9 (0..11) | 7 | edge | 1 |
+| `strip_hero_3` | Spotlight Strip | 600x1800 | 6 (0..12) | 7 | edge | 2 |
+| `strip_hero_4` | Spotlight Four | 600x1800 | 9 (0..17) | 5 | edge | 1 |
+| `strip_portrait_3` | Tall Trio | 600x1800 | 9 (0..25) | 11 | mixed | 5 |
+| `strip_round_3` | Bubble Strip | 600x1800 | 11 (0..25) | 10 | mixed | 3 |
+| `strip_round_4` | Bubble Four | 600x1800 | 10 (0..27) | 6 | edge | 1 |
+| `strip_tilt_3` | Tilted Trio | 600x1800 | 9 (0..31) | 7 | mixed | 2 |
+| `strip_tilt_4` | Tilted Four | 600x1800 | 12 (0..40) | 11 | mixed | 3 |
+| `strip_twin_6` | Twin Six | 600x1800 | 6 (0..14) | 8 | mixed | 2 |
+| `strip_twin_8` | Twin Eight | 600x1800 | 9 (0..14) | 10 | mixed | 1 |
+| `strip_zigzag_3` | Zigzag Trio | 600x1800 | 7 (0..27) | 9 | mixed | 2 |
+| `strip_zigzag_4` | Zigzag Four | 600x1800 | 10 (0..26) | 10 | mixed | 2 |
+
+Sumber angka: `tools/ref_sticker_measure.json`. `pola edge` = semua anchor di `fx < 0.15` atau `fx > 0.85`; `mixed` = ada anchor tengah.
+
+Anchor terisi per layout (fx/fy fraksi kanvas, size = fraksi shortSide):
+
+**`collage_center_5`** (keepClear -; buang raksasa 17, mega_mendung 46)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.365 | 0.985 | 0.055 | 17 | 6 | - |
+| 0.504 | 0.029 | 0.052 | 2 | 2 | - |
+| 0.025 | 0.041 | 0.064 | 2 | 2 | - |
+| 0.015 | 0.520 | 0.114 | 2 | 2 | - |
+
+**`collage_circle_mix_5`** (keepClear -; buang raksasa 5, mega_mendung 110)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.384 | 0.960 | 0.057 | 29 | 7 | - |
+| 0.273 | 0.678 | 0.074 | 21 | 7 | - |
+| 0.881 | 0.681 | 0.071 | 16 | 7 | - |
+| 0.870 | 0.053 | 0.109 | 13 | 8 | - |
+| 0.229 | 0.038 | 0.103 | 6 | 5 | - |
+| 0.069 | 0.109 | 0.143 | 3 | 3 | - |
+
+**`collage_overlap_2`** (keepClear -; buang raksasa 6, mega_mendung 113)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.945 | 0.285 | 0.071 | 13 | 7 | - |
+| 0.086 | 0.781 | 0.109 | 9 | 8 | - |
+| 0.254 | 0.915 | 0.120 | 7 | 6 | - |
+| 0.069 | 0.961 | 0.046 | 7 | 5 | - |
+| 0.065 | 0.041 | 0.069 | 6 | 6 | - |
+| 0.944 | 0.048 | 0.043 | 6 | 5 | - |
+| 0.457 | 0.970 | 0.109 | 4 | 4 | - |
+| 0.671 | 0.035 | 0.094 | 2 | 2 | - |
+| 0.714 | 0.169 | 0.114 | 2 | 2 | - |
+
+**`collage_pile_3`** (keepClear -; buang raksasa 7, mega_mendung 104)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.128 | 0.856 | 0.094 | 29 | 8 | - |
+| 0.821 | 0.079 | 0.069 | 27 | 8 | - |
+| 0.899 | 0.839 | 0.077 | 26 | 7 | - |
+| 0.073 | 0.037 | 0.097 | 4 | 4 | - |
+
+**`collage_ring_7`** (keepClear -; buang raksasa 12, mega_mendung 107)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.788 | 0.163 | 0.062 | 24 | 8 | - |
+| 0.730 | 0.848 | 0.071 | 15 | 7 | - |
+| 0.060 | 0.136 | 0.078 | 10 | 6 | - |
+| 0.882 | 0.490 | 0.065 | 10 | 7 | - |
+| 0.052 | 0.560 | 0.063 | 8 | 6 | - |
+| 0.327 | 0.063 | 0.066 | 5 | 4 | - |
+| 0.942 | 0.714 | 0.066 | 4 | 4 | - |
+| 0.103 | 0.863 | 0.104 | 4 | 4 | - |
+
+**`collage_scatter_4`** (keepClear -; buang raksasa 6, mega_mendung 81)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.313 | 0.963 | 0.083 | 28 | 7 | - |
+| 0.946 | 0.053 | 0.091 | 8 | 7 | - |
+| 0.059 | 0.032 | 0.069 | 7 | 6 | - |
+| 0.625 | 0.043 | 0.100 | 6 | 6 | - |
+| 0.037 | 0.540 | 0.081 | 6 | 5 | - |
+| 0.970 | 0.552 | 0.066 | 5 | 4 | - |
+| 0.345 | 0.028 | 0.077 | 2 | 2 | - |
+| 0.979 | 0.353 | 0.043 | 2 | 2 | - |
+| 0.971 | 0.875 | 0.067 | 2 | 2 | - |
+
+**`collage_scatter_5`** (keepClear -; buang raksasa 10, mega_mendung 87)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.119 | 0.495 | 0.086 | 18 | 7 | - |
+| 0.883 | 0.523 | 0.070 | 18 | 7 | - |
+| 0.058 | 0.975 | 0.067 | 6 | 5 | - |
+| 0.962 | 0.032 | 0.080 | 5 | 5 | - |
+| 0.042 | 0.033 | 0.077 | 4 | 4 | - |
+| 0.428 | 0.982 | 0.051 | 4 | 2 | - |
+| 0.424 | 0.021 | 0.046 | 2 | 2 | - |
+| 0.974 | 0.909 | 0.057 | 2 | 2 | - |
+| 0.629 | 0.986 | 0.039 | 2 | 2 | - |
+
+**`collage_steps_4`** (keepClear -; buang raksasa 21, mega_mendung 159)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.685 | 0.286 | 0.086 | 14 | 7 | - |
+| 0.495 | 0.965 | 0.080 | 11 | 8 | - |
+| 0.321 | 0.694 | 0.073 | 8 | 6 | - |
+| 0.914 | 0.550 | 0.060 | 7 | 5 | - |
+| 0.948 | 0.061 | 0.074 | 6 | 6 | - |
+| 0.053 | 0.931 | 0.103 | 5 | 4 | - |
+| 0.780 | 0.988 | 0.094 | 4 | 2 | - |
+| 0.398 | 0.027 | 0.083 | 3 | 3 | - |
+| 0.049 | 0.039 | 0.063 | 3 | 3 | - |
+| 0.269 | 0.579 | 0.091 | 3 | 3 | - |
+| 0.523 | 0.059 | 0.067 | 2 | 2 | - |
+| 0.481 | 0.131 | 0.081 | 2 | 2 | - |
+| 0.067 | 0.468 | 0.151 | 2 | 2 | - |
+| 0.133 | 0.848 | 0.071 | 2 | 2 | - |
+
+**`collage_venn_3`** (keepClear -; buang raksasa 9, mega_mendung 87)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.647 | 0.929 | 0.055 | 25 | 6 | - |
+| 0.535 | 0.059 | 0.107 | 18 | 7 | - |
+| 0.055 | 0.099 | 0.115 | 13 | 8 | - |
+| 0.087 | 0.929 | 0.069 | 9 | 8 | - |
+| 0.810 | 0.664 | 0.057 | 5 | 4 | - |
+| 0.915 | 0.117 | 0.081 | 4 | 4 | - |
+| 0.929 | 0.530 | 0.068 | 4 | 3 | - |
+| 0.046 | 0.585 | 0.092 | 4 | 4 | - |
+| 0.130 | 0.734 | 0.066 | 3 | 3 | - |
+
+**`collage_wall_6`** (keepClear -; buang raksasa 10, mega_mendung 89)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.433 | 0.934 | 0.069 | 35 | 7 | - |
+| 0.759 | 0.488 | 0.071 | 18 | 8 | - |
+| 0.230 | 0.481 | 0.071 | 13 | 6 | - |
+| 0.879 | 0.045 | 0.079 | 8 | 7 | - |
+| 0.517 | 0.039 | 0.070 | 6 | 5 | - |
+| 0.066 | 0.040 | 0.057 | 5 | 4 | - |
+| 0.236 | 0.039 | 0.070 | 2 | 2 | - |
+
+**`grid_bento_5`** (keepClear -; buang raksasa 8, mega_mendung 67)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.550 | 0.060 | 39 | 7 | - |
+| 0.492 | 0.985 | 0.054 | 11 | 4 | - |
+| 0.054 | 0.022 | 0.060 | 6 | 6 | - |
+| 0.082 | 0.976 | 0.063 | 6 | 4 | - |
+| 0.035 | 0.628 | 0.074 | 3 | 3 | - |
+| 0.641 | 0.025 | 0.067 | 2 | 2 | - |
+
+**`grid_bento_7`** (keepClear -; buang raksasa 9, mega_mendung 69)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.477 | 0.060 | 47 | 7 | - |
+| 0.027 | 0.984 | 0.046 | 5 | 4 | - |
+| 0.066 | 0.021 | 0.080 | 3 | 3 | - |
+| 0.488 | 0.980 | 0.054 | 3 | 3 | - |
+| 0.641 | 0.029 | 0.059 | 2 | 2 | - |
+
+**`grid_eight_8`** (keepClear -; buang raksasa 14, mega_mendung 69)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.977 | 0.482 | 0.060 | 43 | 7 | - |
+| 0.601 | 0.984 | 0.056 | 8 | 4 | - |
+| 0.047 | 0.984 | 0.051 | 5 | 4 | - |
+| 0.472 | 0.023 | 0.060 | 2 | 2 | - |
+| 0.025 | 0.528 | 0.061 | 2 | 2 | - |
+
+**`grid_five_5`** (keepClear -; buang raksasa 11, mega_mendung 71)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.233 | 0.056 | 20 | 7 | - |
+| 0.594 | 0.985 | 0.054 | 9 | 4 | - |
+| 0.978 | 0.857 | 0.054 | 7 | 5 | - |
+| 0.132 | 0.985 | 0.057 | 7 | 4 | - |
+| 0.035 | 0.032 | 0.069 | 4 | 4 | - |
+| 0.022 | 0.520 | 0.064 | 4 | 4 | - |
+| 0.544 | 0.020 | 0.077 | 3 | 3 | - |
+
+**`grid_frame_8`** (keepClear [-56.0, -56.0, 1136.0, 1136.0]; buang raksasa 26, mega_mendung 50)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.284 | 0.983 | 0.055 | 13 | 5 | ya |
+| 0.661 | 0.978 | 0.060 | 6 | 4 | ya |
+| 0.978 | 0.045 | 0.050 | 2 | 2 | ya |
+| 0.033 | 0.050 | 0.048 | 2 | 2 | ya |
+| 0.972 | 0.328 | 0.058 | 2 | 2 | ya |
+| 0.952 | 0.657 | 0.063 | 2 | 2 | ya |
+
+**`grid_hero_4`** (keepClear -; buang raksasa 9, mega_mendung 67)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.485 | 0.064 | 32 | 7 | - |
+| 0.571 | 0.982 | 0.056 | 26 | 7 | - |
+| 0.025 | 0.628 | 0.074 | 5 | 4 | - |
+| 0.353 | 0.632 | 0.033 | 2 | 2 | - |
+
+**`grid_hero_side_4`** (keepClear -; buang raksasa 14, mega_mendung 67)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.460 | 0.054 | 41 | 7 | - |
+| 0.671 | 0.984 | 0.051 | 8 | 6 | - |
+| 0.129 | 0.985 | 0.057 | 7 | 5 | - |
+| 0.040 | 0.023 | 0.071 | 3 | 3 | - |
+
+**`grid_mint_4`** (keepClear [-376.0, 648.0, 1456.0, 1592.0]; buang raksasa 6, mega_mendung 92)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.968 | 0.050 | 0.071 | 12 | 7 | - |
+| 0.970 | 0.642 | 0.077 | 12 | 6 | ya |
+| 0.042 | 0.038 | 0.067 | 9 | 8 | - |
+| 0.504 | 0.027 | 0.070 | 8 | 5 | - |
+| 0.031 | 0.412 | 0.079 | 6 | 5 | - |
+| 0.969 | 0.358 | 0.075 | 5 | 5 | - |
+| 0.035 | 0.816 | 0.090 | 5 | 4 | ya |
+| 0.197 | 0.977 | 0.049 | 4 | 3 | ya |
+| 0.509 | 0.436 | 0.052 | 2 | 2 | - |
+| 0.479 | 0.844 | 0.054 | 2 | 2 | ya |
+| 0.721 | 0.978 | 0.048 | 2 | 2 | ya |
+| 0.555 | 0.980 | 0.048 | 2 | 2 | ya |
+
+**`grid_nine_9`** (keepClear -; buang raksasa 26, mega_mendung 49)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.621 | 0.983 | 0.055 | 11 | 6 | - |
+| 0.091 | 0.982 | 0.061 | 4 | 4 | - |
+| 0.370 | 0.982 | 0.060 | 4 | 3 | - |
+| 0.962 | 0.028 | 0.049 | 2 | 2 | - |
+| 0.973 | 0.328 | 0.054 | 2 | 2 | - |
+| 0.953 | 0.655 | 0.061 | 2 | 2 | - |
+
+**`grid_pair_2`** (keepClear -; buang raksasa 6, mega_mendung 66)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.589 | 0.057 | 30 | 7 | - |
+| 0.024 | 0.045 | 0.079 | 4 | 4 | - |
+| 0.973 | 0.025 | 0.063 | 3 | 3 | - |
+| 0.029 | 0.535 | 0.083 | 2 | 2 | - |
+| 0.070 | 0.982 | 0.107 | 2 | 2 | - |
+
+**`grid_quad_4`** (keepClear -; buang raksasa 18, mega_mendung 45)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.524 | 0.980 | 0.062 | 13 | 7 | - |
+| 0.140 | 0.979 | 0.062 | 5 | 4 | - |
+| 0.479 | 0.033 | 0.079 | 4 | 4 | - |
+| 0.047 | 0.025 | 0.066 | 3 | 3 | - |
+| 0.034 | 0.504 | 0.085 | 3 | 3 | - |
+| 0.845 | 0.022 | 0.052 | 2 | 2 | - |
+| 0.974 | 0.137 | 0.100 | 2 | 2 | - |
+| 0.494 | 0.488 | 0.040 | 2 | 2 | - |
+
+**`grid_quad_card_4`** (keepClear [-392.0, 664.0, 1472.0, 1598.0]; buang raksasa 16, mega_mendung 72)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.970 | 0.859 | 0.062 | 15 | 7 | ya |
+| 0.161 | 0.868 | 0.050 | 12 | 7 | ya |
+| 0.980 | 0.428 | 0.054 | 11 | 6 | - |
+| 0.979 | 0.115 | 0.063 | 8 | 6 | - |
+| 0.580 | 0.876 | 0.054 | 5 | 4 | ya |
+| 0.034 | 0.036 | 0.075 | 4 | 4 | - |
+| 0.028 | 0.441 | 0.076 | 4 | 4 | - |
+| 0.492 | 0.026 | 0.080 | 3 | 3 | - |
+
+**`grid_quad_rows_4`** (keepClear [-392.0, 812.0, 1472.0, 1756.0]; buang raksasa 8, mega_mendung 59)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.977 | 0.518 | 0.060 | 42 | 7 | - |
+| 0.037 | 0.243 | 0.059 | 4 | 4 | - |
+| 0.021 | 0.440 | 0.049 | 3 | 3 | - |
+| 0.025 | 0.655 | 0.049 | 3 | 3 | ya |
+| 0.027 | 0.033 | 0.050 | 2 | 2 | - |
+
+**`grid_quad_stagger_4`** (keepClear -; buang raksasa 12, mega_mendung 74)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.526 | 0.057 | 38 | 7 | - |
+| 0.089 | 0.935 | 0.057 | 10 | 5 | - |
+| 0.511 | 0.095 | 0.083 | 9 | 5 | - |
+| 0.551 | 0.984 | 0.066 | 5 | 5 | - |
+| 0.050 | 0.021 | 0.080 | 3 | 3 | - |
+| 0.026 | 0.447 | 0.077 | 3 | 3 | - |
+| 0.473 | 0.869 | 0.057 | 3 | 3 | - |
+| 0.489 | 0.449 | 0.039 | 2 | 2 | - |
+| 0.341 | 0.961 | 0.103 | 2 | 2 | - |
+
+**`grid_sandwich_4`** (keepClear -; buang raksasa 7, mega_mendung 66)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.569 | 0.063 | 43 | 7 | - |
+| 0.058 | 0.983 | 0.059 | 6 | 5 | - |
+| 0.022 | 0.288 | 0.060 | 4 | 3 | - |
+| 0.030 | 0.665 | 0.067 | 4 | 4 | - |
+| 0.042 | 0.026 | 0.069 | 2 | 2 | - |
+| 0.447 | 0.987 | 0.043 | 2 | 2 | - |
+
+**`grid_scrapbook_3`** (keepClear -; buang raksasa 7, mega_mendung 133)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.082 | 0.646 | 0.098 | 32 | 8 | - |
+| 0.816 | 0.046 | 0.098 | 14 | 7 | - |
+| 0.891 | 0.851 | 0.075 | 14 | 7 | - |
+| 0.070 | 0.033 | 0.082 | 11 | 8 | - |
+| 0.952 | 0.360 | 0.090 | 8 | 6 | - |
+| 0.731 | 0.312 | 0.044 | 4 | 3 | - |
+| 0.954 | 0.635 | 0.095 | 4 | 4 | - |
+| 0.752 | 0.910 | 0.085 | 3 | 3 | - |
+| 0.584 | 0.025 | 0.066 | 2 | 2 | - |
+
+**`grid_side_2`** (keepClear [-392.0, 512.0, 1472.0, 1456.0]; buang raksasa 15, mega_mendung 47)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.027 | 0.065 | 0.064 | 4 | 4 | - |
+| 0.958 | 0.816 | 0.064 | 4 | 4 | ya |
+| 0.033 | 0.817 | 0.062 | 4 | 4 | ya |
+| 0.466 | 0.029 | 0.071 | 3 | 3 | - |
+| 0.486 | 0.987 | 0.040 | 2 | 2 | ya |
+
+**`grid_six_6`** (keepClear -; buang raksasa 5, mega_mendung 72)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.385 | 0.060 | 37 | 7 | - |
+| 0.412 | 0.984 | 0.054 | 7 | 4 | - |
+| 0.515 | 0.021 | 0.063 | 6 | 5 | - |
+| 0.021 | 0.681 | 0.051 | 5 | 3 | - |
+| 0.030 | 0.358 | 0.076 | 4 | 4 | - |
+| 0.048 | 0.026 | 0.067 | 2 | 2 | - |
+| 0.062 | 0.976 | 0.057 | 2 | 2 | - |
+| 0.607 | 0.983 | 0.059 | 2 | 2 | - |
+
+**`grid_six_hero_6`** (keepClear -; buang raksasa 17, mega_mendung 49)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.330 | 0.978 | 0.064 | 17 | 7 | - |
+| 0.651 | 0.025 | 0.071 | 4 | 4 | - |
+| 0.024 | 0.688 | 0.080 | 3 | 3 | - |
+| 0.028 | 0.042 | 0.076 | 2 | 2 | - |
+| 0.976 | 0.290 | 0.093 | 2 | 2 | - |
+| 0.662 | 0.351 | 0.034 | 2 | 2 | - |
+| 0.650 | 0.659 | 0.036 | 2 | 2 | - |
+| 0.954 | 0.676 | 0.053 | 2 | 2 | - |
+
+**`grid_six_square_6`** (keepClear -; buang raksasa 24, mega_mendung 48)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.446 | 0.979 | 0.060 | 23 | 6 | - |
+| 0.028 | 0.498 | 0.072 | 4 | 3 | - |
+| 0.655 | 0.031 | 0.069 | 3 | 3 | - |
+| 0.855 | 0.019 | 0.053 | 2 | 2 | - |
+| 0.269 | 0.020 | 0.055 | 2 | 2 | - |
+| 0.659 | 0.477 | 0.034 | 2 | 2 | - |
+| 0.972 | 0.611 | 0.102 | 2 | 2 | - |
+
+**`grid_sixteen_16`** (keepClear -; buang raksasa 42, mega_mendung 42)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.744 | 0.017 | 0.100 | 2 | 2 | - |
+| 0.018 | 0.936 | 0.032 | 2 | 2 | - |
+
+**`grid_square_pair_2`** (keepClear -; buang raksasa 11, mega_mendung 44)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.090 | 0.978 | 0.062 | 9 | 6 | - |
+
+**`grid_trio_3`** (keepClear -; buang raksasa 9, mega_mendung 66)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.527 | 0.060 | 37 | 7 | - |
+| 0.480 | 0.982 | 0.059 | 8 | 5 | - |
+| 0.041 | 0.030 | 0.080 | 3 | 3 | - |
+| 0.020 | 0.531 | 0.063 | 3 | 3 | - |
+| 0.050 | 0.974 | 0.076 | 2 | 2 | - |
+
+**`grid_trio_left_3`** (keepClear -; buang raksasa 12, mega_mendung 66)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.978 | 0.501 | 0.063 | 36 | 7 | - |
+| 0.057 | 0.021 | 0.081 | 4 | 4 | - |
+| 0.031 | 0.959 | 0.086 | 3 | 3 | - |
+| 0.253 | 0.989 | 0.026 | 3 | 2 | - |
+| 0.615 | 0.026 | 0.079 | 2 | 2 | - |
+| 0.639 | 0.974 | 0.069 | 2 | 2 | - |
+| 0.484 | 0.984 | 0.067 | 2 | 2 | - |
+
+**`grid_trio_right_3`** (keepClear -; buang raksasa 7, mega_mendung 68)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.531 | 0.059 | 26 | 7 | - |
+| 0.404 | 0.981 | 0.060 | 7 | 4 | - |
+| 0.411 | 0.024 | 0.074 | 4 | 4 | - |
+| 0.028 | 0.520 | 0.069 | 2 | 2 | - |
+| 0.145 | 0.984 | 0.051 | 2 | 2 | - |
+
+**`grid_trio_rows_3`** (keepClear [-392.0, 812.0, 1472.0, 1756.0]; buang raksasa 8, mega_mendung 59)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.385 | 0.060 | 39 | 7 | - |
+| 0.038 | 0.031 | 0.063 | 5 | 5 | - |
+| 0.021 | 0.342 | 0.071 | 3 | 3 | - |
+
+**`grid_trio_square_3`** (keepClear -; buang raksasa 16, mega_mendung 44)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.443 | 0.980 | 0.057 | 10 | 6 | - |
+| 0.044 | 0.973 | 0.060 | 5 | 5 | - |
+| 0.546 | 0.023 | 0.062 | 3 | 2 | - |
+| 0.060 | 0.030 | 0.076 | 2 | 2 | - |
+| 0.508 | 0.492 | 0.041 | 2 | 2 | - |
+| 0.976 | 0.590 | 0.101 | 2 | 2 | - |
+
+**`grid_trio_top_3`** (keepClear -; buang raksasa 8, mega_mendung 67)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.979 | 0.456 | 0.060 | 33 | 7 | - |
+| 0.037 | 0.031 | 0.057 | 5 | 5 | - |
+| 0.035 | 0.969 | 0.066 | 5 | 4 | - |
+| 0.489 | 0.021 | 0.074 | 4 | 3 | - |
+| 0.034 | 0.478 | 0.076 | 2 | 2 | - |
+| 0.447 | 0.984 | 0.053 | 2 | 2 | - |
+
+**`grid_twelve_12`** (keepClear -; buang raksasa 11, mega_mendung 60)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.984 | 0.499 | 0.057 | 27 | 6 | - |
+| 0.319 | 0.987 | 0.054 | 8 | 3 | - |
+| 0.981 | 0.039 | 0.051 | 5 | 5 | - |
+| 0.659 | 0.985 | 0.051 | 3 | 2 | - |
+| 0.369 | 0.013 | 0.053 | 2 | 2 | - |
+
+**`landscape_hero_3`** (keepClear [814.0, 270.0, 2010.0, 810.0]; buang raksasa 16, mega_mendung 72)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.583 | 0.027 | 0.062 | 9 | 5 | - |
+| 0.009 | 0.963 | 0.069 | 9 | 6 | - |
+| 0.027 | 0.038 | 0.058 | 6 | 4 | - |
+| 0.552 | 0.972 | 0.062 | 5 | 5 | ya |
+| 0.956 | 0.030 | 0.096 | 3 | 3 | - |
+
+**`landscape_strip_3`** (keepClear [-210.0, 276.0, 2010.0, 816.0]; buang raksasa 14, mega_mendung 78)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.655 | 0.026 | 0.065 | 6 | 4 | - |
+| 0.335 | 0.080 | 0.051 | 6 | 4 | - |
+| 0.930 | 0.028 | 0.089 | 3 | 3 | - |
+| 0.031 | 0.031 | 0.082 | 3 | 3 | - |
+| 0.663 | 0.764 | 0.065 | 2 | 2 | ya |
+| 0.009 | 0.789 | 0.058 | 2 | 2 | ya |
+
+**`landscape_strip_4`** (keepClear [-210.0, 276.0, 2010.0, 816.0]; buang raksasa 21, mega_mendung 80)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.542 | 0.028 | 0.062 | 15 | 5 | - |
+| 0.253 | 0.031 | 0.055 | 7 | 4 | - |
+| 0.008 | 0.090 | 0.075 | 5 | 4 | - |
+| 0.957 | 0.029 | 0.075 | 3 | 3 | - |
+| 0.009 | 0.728 | 0.089 | 2 | 2 | ya |
+
+**`polaroid_1`** (keepClear [-348.0, 614.0, 1428.0, 1618.0]; buang raksasa 8, mega_mendung 113)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.048 | 0.068 | 0.063 | 7 | 6 | - |
+| 0.929 | 0.044 | 0.079 | 6 | 6 | - |
+| 0.955 | 0.737 | 0.079 | 5 | 4 | ya |
+
+**`polaroid_duo_2`** (keepClear [-348.0, 1158.0, 1428.0, 2132.0]; buang raksasa 15, mega_mendung 1)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.145 | 0.914 | 0.048 | 5 | 3 | ya |
+| 0.161 | 0.476 | 0.036 | 3 | 3 | - |
+| 0.865 | 0.914 | 0.054 | 2 | 2 | ya |
+
+**`polaroid_mini_1`** (keepClear [-362.0, 1008.0, 1442.0, 2052.0]; buang raksasa 10, mega_mendung 0)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.012 | 0.908 | 0.048 | 2 | 2 | ya |
+
+**`polaroid_mini_2`** (keepClear [-362.0, 468.0, 1712.0, 1462.0]; buang raksasa 17, mega_mendung 66)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.958 | 0.048 | 0.057 | 5 | 4 | - |
+| 0.052 | 0.766 | 0.096 | 4 | 4 | ya |
+| 0.547 | 0.771 | 0.057 | 4 | 4 | ya |
+| 0.489 | 0.104 | 0.092 | 3 | 3 | - |
+| 0.610 | 0.034 | 0.062 | 2 | 2 | - |
+| 0.038 | 0.070 | 0.069 | 2 | 2 | - |
+| 0.876 | 0.782 | 0.065 | 2 | 2 | ya |
+| 0.966 | 0.850 | 0.036 | 2 | 2 | ya |
+
+**`polaroid_quad_4`** (keepClear [-384.0, 632.0, 1464.0, 1586.0]; buang raksasa 15, mega_mendung 74)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.974 | 0.455 | 0.065 | 16 | 6 | - |
+| 0.027 | 0.422 | 0.074 | 11 | 7 | - |
+| 0.496 | 0.456 | 0.048 | 9 | 4 | - |
+| 0.976 | 0.782 | 0.061 | 5 | 5 | ya |
+| 0.025 | 0.815 | 0.081 | 5 | 5 | ya |
+| 0.889 | 0.024 | 0.065 | 4 | 3 | - |
+| 0.485 | 0.034 | 0.085 | 4 | 4 | - |
+| 0.041 | 0.039 | 0.076 | 3 | 3 | - |
+| 0.495 | 0.778 | 0.051 | 2 | 2 | ya |
+
+**`polaroid_side_2`** (keepClear [-228.0, 272.0, 1308.0, 958.0]; buang raksasa 19, mega_mendung 72)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.344 | 0.736 | 0.058 | 18 | 6 | ya |
+| 0.901 | 0.053 | 0.064 | 4 | 3 | - |
+| 0.040 | 0.065 | 0.076 | 4 | 3 | - |
+| 0.895 | 0.726 | 0.067 | 4 | 4 | ya |
+| 0.548 | 0.077 | 0.098 | 2 | 2 | - |
+| 0.035 | 0.208 | 0.139 | 2 | 2 | - |
+
+**`polaroid_six_6`** (keepClear [-372.0, 818.0, 1452.0, 1762.0]; buang raksasa 18, mega_mendung 62)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.046 | 0.312 | 0.060 | 15 | 7 | - |
+| 0.041 | 0.631 | 0.063 | 14 | 7 | ya |
+| 0.902 | 0.339 | 0.071 | 11 | 6 | - |
+| 0.966 | 0.713 | 0.063 | 10 | 6 | ya |
+| 0.895 | 0.036 | 0.067 | 6 | 5 | - |
+| 0.490 | 0.511 | 0.071 | 4 | 4 | - |
+| 0.346 | 0.624 | 0.073 | 4 | 4 | ya |
+| 0.508 | 0.806 | 0.063 | 4 | 2 | ya |
+| 0.404 | 0.948 | 0.040 | 4 | 2 | ya |
+| 0.514 | 0.041 | 0.060 | 2 | 2 | - |
+| 0.552 | 0.357 | 0.059 | 2 | 2 | - |
+| 0.615 | 0.614 | 0.064 | 2 | 2 | ya |
+
+**`polaroid_stack_3`** (keepClear [-262.0, 1328.0, 1342.0, 2302.0]; buang raksasa 21, mega_mendung 151)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.121 | 0.663 | 0.073 | 28 | 7 | - |
+| 0.901 | 0.297 | 0.081 | 11 | 5 | - |
+| 0.148 | 0.035 | 0.077 | 8 | 6 | - |
+| 0.908 | 0.840 | 0.061 | 7 | 5 | ya |
+| 0.887 | 0.039 | 0.085 | 6 | 5 | - |
+| 0.928 | 0.575 | 0.077 | 5 | 4 | - |
+| 0.720 | 0.591 | 0.090 | 4 | 4 | - |
+| 0.049 | 0.264 | 0.102 | 3 | 3 | - |
+| 0.572 | 0.879 | 0.062 | 2 | 2 | ya |
+
+**`polaroid_trio_3`** (keepClear [-260.0, 320.0, 2060.0, 1070.0]; buang raksasa 18, mega_mendung 112)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.653 | 0.043 | 0.083 | 34 | 7 | - |
+| 0.024 | 0.733 | 0.067 | 11 | 6 | ya |
+| 0.018 | 0.081 | 0.098 | 6 | 6 | - |
+| 0.320 | 0.742 | 0.070 | 6 | 5 | ya |
+| 0.581 | 0.744 | 0.057 | 2 | 2 | ya |
+| 0.938 | 0.744 | 0.072 | 2 | 2 | ya |
+
+**`polaroid_wide_1`** (keepClear [-362.0, 468.0, 1712.0, 1472.0]; buang raksasa 12, mega_mendung 45)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.029 | 0.128 | 0.086 | 9 | 6 | - |
+| 0.960 | 0.106 | 0.075 | 4 | 3 | - |
+| 0.026 | 0.690 | 0.065 | 4 | 4 | ya |
+
+**`single_bleed_1`** (keepClear -; buang raksasa 0, mega_mendung 0)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+
+**`single_capsule_1`** (keepClear [-372.0, 768.0, 1452.0, 1722.0]; buang raksasa 15, mega_mendung 147)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.118 | 0.044 | 0.103 | 9 | 8 | - |
+| 0.123 | 0.792 | 0.063 | 9 | 6 | ya |
+| 0.905 | 0.824 | 0.100 | 5 | 5 | ya |
+| 0.961 | 0.061 | 0.063 | 4 | 4 | - |
+| 0.306 | 0.028 | 0.126 | 3 | 3 | - |
+| 0.846 | 0.140 | 0.117 | 3 | 3 | - |
+| 0.481 | 0.980 | 0.057 | 3 | 2 | ya |
+| 0.784 | 0.044 | 0.090 | 2 | 2 | - |
+
+**`single_circle_1`** (keepClear [-372.0, 678.0, 1452.0, 1642.0]; buang raksasa 7, mega_mendung 87)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.924 | 0.061 | 0.066 | 11 | 7 | - |
+| 0.052 | 0.960 | 0.054 | 9 | 5 | ya |
+| 0.045 | 0.773 | 0.069 | 7 | 6 | ya |
+| 0.053 | 0.043 | 0.084 | 6 | 5 | - |
+| 0.962 | 0.706 | 0.069 | 6 | 5 | ya |
+| 0.481 | 0.978 | 0.057 | 3 | 2 | ya |
+
+**`single_frame_1`** (keepClear [-372.0, 748.0, 1452.0, 1702.0]; buang raksasa 12, mega_mendung 79)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.032 | 0.122 | 0.079 | 8 | 7 | - |
+| 0.871 | 0.028 | 0.104 | 2 | 2 | - |
+| 0.964 | 0.152 | 0.060 | 2 | 2 | - |
+| 0.029 | 0.747 | 0.116 | 2 | 2 | ya |
+| 0.970 | 0.775 | 0.080 | 2 | 2 | ya |
+| 0.893 | 0.862 | 0.114 | 2 | 2 | ya |
+
+**`single_landscape_1`** (keepClear [-372.0, 518.0, 1722.0, 1472.0]; buang raksasa 12, mega_mendung 51)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.026 | 0.048 | 0.085 | 6 | 5 | - |
+| 0.031 | 0.668 | 0.085 | 6 | 4 | ya |
+| 0.852 | 0.034 | 0.075 | 2 | 2 | - |
+| 0.027 | 0.355 | 0.106 | 2 | 2 | - |
+
+**`single_magazine_1`** (keepClear [-372.0, -382.0, 1452.0, 612.0]; buang raksasa 5, mega_mendung 33)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+
+**`single_mat_1`** (keepClear [-242.0, 708.0, 1322.0, 1652.0]; buang raksasa 11, mega_mendung 137)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.144 | 0.104 | 0.069 | 12 | 7 | - |
+| 0.053 | 0.893 | 0.087 | 10 | 8 | ya |
+| 0.948 | 0.116 | 0.054 | 5 | 4 | - |
+| 0.747 | 0.061 | 0.063 | 3 | 3 | - |
+| 0.880 | 0.281 | 0.120 | 3 | 3 | - |
+| 0.856 | 0.664 | 0.106 | 3 | 3 | ya |
+| 0.880 | 0.849 | 0.069 | 3 | 3 | ya |
+| 0.481 | 0.978 | 0.057 | 3 | 2 | ya |
+| 0.919 | 0.914 | 0.059 | 2 | 2 | ya |
+
+**`single_postcard_1`** (keepClear [-372.0, 408.0, 1452.0, 1692.0]; buang raksasa 8, mega_mendung 67)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.032 | 0.541 | 0.069 | 6 | 6 | ya |
+| 0.966 | 0.050 | 0.051 | 5 | 5 | - |
+| 0.966 | 0.550 | 0.054 | 5 | 4 | ya |
+| 0.144 | 0.028 | 0.059 | 2 | 2 | - |
+| 0.032 | 0.110 | 0.087 | 2 | 2 | - |
+
+**`single_soft_1`** (keepClear -; buang raksasa 6, mega_mendung 64)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.181 | 0.982 | 0.057 | 9 | 4 | - |
+| 0.038 | 0.032 | 0.100 | 7 | 7 | - |
+| 0.975 | 0.905 | 0.066 | 3 | 3 | - |
+| 0.976 | 0.141 | 0.070 | 2 | 2 | - |
+| 0.551 | 0.986 | 0.041 | 2 | 2 | - |
+
+**`single_square_bleed_1`** (keepClear -; buang raksasa 0, mega_mendung 0)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+
+**`single_square_frame_1`** (keepClear [-372.0, 518.0, 1452.0, 1472.0]; buang raksasa 12, mega_mendung 56)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.054 | 0.849 | 0.062 | 5 | 3 | ya |
+| 0.084 | 0.034 | 0.060 | 4 | 4 | - |
+| 0.917 | 0.025 | 0.057 | 2 | 2 | - |
+| 0.034 | 0.213 | 0.122 | 2 | 2 | - |
+| 0.029 | 0.653 | 0.095 | 2 | 2 | ya |
+| 0.362 | 0.864 | 0.103 | 2 | 2 | ya |
+| 0.555 | 0.864 | 0.104 | 2 | 2 | ya |
+| 0.827 | 0.864 | 0.104 | 2 | 2 | ya |
+
+**`single_tilt_1`** (keepClear [-372.0, 768.0, 1452.0, 1722.0]; buang raksasa 10, mega_mendung 104)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.118 | 0.064 | 0.064 | 12 | 8 | - |
+| 0.913 | 0.074 | 0.094 | 10 | 8 | - |
+| 0.936 | 0.788 | 0.069 | 10 | 7 | ya |
+| 0.090 | 0.856 | 0.040 | 9 | 4 | ya |
+
+**`story_bleed_1`** (keepClear -; buang raksasa 0, mega_mendung 0)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+
+**`story_duo_2`** (keepClear [-372.0, 1348.0, 1452.0, 2302.0]; buang raksasa 11, mega_mendung 88)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.966 | 0.483 | 0.065 | 9 | 5 | - |
+| 0.029 | 0.513 | 0.098 | 5 | 5 | - |
+| 0.059 | 0.025 | 0.059 | 4 | 3 | - |
+| 0.960 | 0.030 | 0.077 | 4 | 4 | - |
+| 0.970 | 0.892 | 0.049 | 3 | 3 | ya |
+| 0.041 | 0.251 | 0.096 | 2 | 2 | - |
+
+**`story_frame_1`** (keepClear [-372.0, 1338.0, 1452.0, 2292.0]; buang raksasa 9, mega_mendung 88)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.028 | 0.887 | 0.081 | 6 | 5 | ya |
+| 0.262 | 0.908 | 0.014 | 4 | 2 | ya |
+| 0.950 | 0.034 | 0.065 | 3 | 2 | - |
+| 0.497 | 0.910 | 0.027 | 3 | 2 | ya |
+| 0.161 | 0.019 | 0.085 | 2 | 2 | - |
+| 0.642 | 0.908 | 0.014 | 2 | 2 | ya |
+| 0.829 | 0.909 | 0.068 | 2 | 2 | ya |
+
+**`story_grid_4`** (keepClear [-372.0, -362.0, 1452.0, 612.0]; buang raksasa 17, mega_mendung 99)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.046 | 0.981 | 0.069 | 9 | 5 | - |
+| 0.970 | 0.542 | 0.065 | 8 | 4 | - |
+| 0.033 | 0.557 | 0.065 | 8 | 5 | - |
+| 0.967 | 0.151 | 0.065 | 7 | 6 | ya |
+| 0.530 | 0.984 | 0.061 | 6 | 4 | - |
+| 0.031 | 0.153 | 0.079 | 4 | 4 | ya |
+| 0.970 | 0.917 | 0.081 | 3 | 3 | - |
+| 0.030 | 0.754 | 0.096 | 2 | 2 | - |
+| 0.500 | 0.774 | 0.034 | 2 | 2 | - |
+
+**`story_grid_6`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 15, mega_mendung 88)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.497 | 0.018 | 0.085 | 8 | 6 | - |
+| 0.966 | 0.296 | 0.065 | 6 | 5 | - |
+| 0.970 | 0.621 | 0.067 | 6 | 5 | - |
+| 0.030 | 0.633 | 0.079 | 6 | 3 | - |
+| 0.029 | 0.067 | 0.061 | 5 | 3 | - |
+| 0.033 | 0.297 | 0.083 | 4 | 3 | - |
+| 0.032 | 0.881 | 0.077 | 4 | 4 | ya |
+| 0.815 | 0.019 | 0.094 | 3 | 3 | - |
+| 0.966 | 0.864 | 0.053 | 2 | 2 | ya |
+
+**`story_grid_8`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 22, mega_mendung 84)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.035 | 0.530 | 0.069 | 9 | 4 | - |
+| 0.968 | 0.724 | 0.065 | 8 | 4 | ya |
+| 0.963 | 0.193 | 0.065 | 7 | 4 | - |
+| 0.027 | 0.895 | 0.081 | 6 | 5 | ya |
+| 0.034 | 0.046 | 0.061 | 5 | 4 | - |
+| 0.966 | 0.433 | 0.069 | 3 | 3 | - |
+| 0.366 | 0.022 | 0.067 | 2 | 2 | - |
+| 0.024 | 0.233 | 0.057 | 2 | 2 | - |
+| 0.500 | 0.764 | 0.068 | 2 | 2 | ya |
+| 0.497 | 0.922 | 0.027 | 2 | 2 | ya |
+
+**`story_hero_3`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 11, mega_mendung 89)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.966 | 0.605 | 0.065 | 8 | 4 | - |
+| 0.031 | 0.659 | 0.077 | 7 | 6 | - |
+| 0.965 | 0.871 | 0.069 | 4 | 4 | ya |
+| 0.824 | 0.018 | 0.085 | 3 | 3 | - |
+| 0.047 | 0.036 | 0.073 | 3 | 3 | - |
+| 0.040 | 0.366 | 0.146 | 3 | 2 | - |
+| 0.496 | 0.620 | 0.057 | 3 | 3 | - |
+| 0.500 | 0.745 | 0.027 | 2 | 2 | ya |
+
+**`story_hero_4`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 17, mega_mendung 90)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.966 | 0.579 | 0.055 | 8 | 4 | - |
+| 0.848 | 0.018 | 0.057 | 7 | 4 | - |
+| 0.037 | 0.908 | 0.061 | 7 | 5 | ya |
+| 0.130 | 0.024 | 0.063 | 6 | 4 | - |
+| 0.033 | 0.608 | 0.057 | 5 | 3 | - |
+| 0.441 | 0.923 | 0.014 | 5 | 2 | ya |
+| 0.650 | 0.764 | 0.060 | 4 | 3 | ya |
+| 0.966 | 0.874 | 0.053 | 3 | 3 | ya |
+| 0.550 | 0.611 | 0.035 | 2 | 2 | - |
+| 0.351 | 0.760 | 0.081 | 2 | 2 | ya |
+
+**`story_magazine_1`** (keepClear [-372.0, -362.0, 1452.0, 662.0]; buang raksasa 5, mega_mendung 36)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.088 | 0.144 | 0.053 | 7 | 6 | ya |
+| 0.952 | 0.148 | 0.031 | 2 | 2 | ya |
+
+**`story_quad_4`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 14, mega_mendung 84)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.966 | 0.329 | 0.069 | 20 | 4 | - |
+| 0.033 | 0.626 | 0.069 | 11 | 4 | - |
+| 0.103 | 0.018 | 0.071 | 4 | 4 | - |
+| 0.035 | 0.246 | 0.069 | 4 | 4 | - |
+| 0.021 | 0.907 | 0.108 | 3 | 3 | ya |
+
+**`story_round_3`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 15, mega_mendung 213)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.285 | 0.918 | 0.027 | 30 | 6 | ya |
+| 0.151 | 0.421 | 0.061 | 11 | 3 | - |
+| 0.814 | 0.780 | 0.081 | 10 | 5 | ya |
+| 0.817 | 0.028 | 0.065 | 9 | 4 | - |
+| 0.290 | 0.019 | 0.071 | 6 | 5 | - |
+| 0.126 | 0.155 | 0.047 | 4 | 2 | - |
+| 0.812 | 0.218 | 0.095 | 4 | 4 | - |
+| 0.068 | 0.040 | 0.089 | 3 | 3 | - |
+| 0.794 | 0.347 | 0.108 | 3 | 3 | - |
+| 0.236 | 0.623 | 0.077 | 3 | 3 | - |
+| 0.227 | 0.273 | 0.073 | 2 | 2 | - |
+| 0.816 | 0.556 | 0.087 | 2 | 2 | - |
+| 0.133 | 0.731 | 0.051 | 2 | 2 | ya |
+
+**`story_split_2`** (keepClear [-372.0, 1358.0, 1452.0, 2312.0]; buang raksasa 9, mega_mendung 86)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.041 | 0.415 | 0.069 | 9 | 5 | - |
+| 0.967 | 0.071 | 0.065 | 7 | 5 | - |
+| 0.968 | 0.390 | 0.069 | 7 | 5 | - |
+| 0.040 | 0.034 | 0.085 | 5 | 4 | - |
+| 0.034 | 0.831 | 0.049 | 5 | 3 | ya |
+| 0.970 | 0.877 | 0.067 | 2 | 2 | ya |
+
+**`story_strips_8`** (keepClear [-372.0, 1348.0, 1452.0, 2302.0]; buang raksasa 14, mega_mendung 115)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.498 | 0.412 | 0.057 | 24 | 7 | - |
+| 0.060 | 0.896 | 0.049 | 20 | 6 | ya |
+| 0.946 | 0.351 | 0.067 | 12 | 6 | - |
+| 0.060 | 0.183 | 0.073 | 8 | 5 | - |
+| 0.950 | 0.776 | 0.069 | 7 | 6 | ya |
+| 0.040 | 0.465 | 0.094 | 5 | 3 | - |
+| 0.368 | 0.035 | 0.041 | 3 | 3 | - |
+| 0.806 | 0.020 | 0.069 | 2 | 2 | - |
+| 0.492 | 0.874 | 0.069 | 2 | 2 | ya |
+
+**`story_tilt_3`** (keepClear [-372.0, 1368.0, 1452.0, 2322.0]; buang raksasa 7, mega_mendung 128)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.075 | 0.332 | 0.069 | 33 | 7 | - |
+| 0.923 | 0.110 | 0.083 | 24 | 7 | - |
+| 0.077 | 0.909 | 0.057 | 11 | 6 | ya |
+| 0.940 | 0.587 | 0.081 | 5 | 4 | - |
+| 0.732 | 0.625 | 0.100 | 2 | 2 | - |
+| 0.894 | 0.895 | 0.094 | 2 | 2 | ya |
+| 0.951 | 0.903 | 0.059 | 2 | 2 | ya |
+
+**`story_trio_3`** (keepClear [-372.0, 1348.0, 1452.0, 2302.0]; buang raksasa 9, mega_mendung 89)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.033 | 0.394 | 0.098 | 12 | 5 | - |
+| 0.962 | 0.320 | 0.055 | 8 | 5 | - |
+| 0.970 | 0.621 | 0.065 | 7 | 5 | - |
+| 0.098 | 0.024 | 0.073 | 4 | 2 | - |
+| 0.032 | 0.847 | 0.089 | 4 | 4 | ya |
+| 0.969 | 0.045 | 0.069 | 3 | 3 | - |
+| 0.966 | 0.875 | 0.069 | 2 | 2 | ya |
+
+**`story_zigzag_3`** (keepClear [-372.0, 1368.0, 1452.0, 2322.0]; buang raksasa 14, mega_mendung 147)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.166 | 0.516 | 0.066 | 16 | 6 | - |
+| 0.808 | 0.630 | 0.073 | 15 | 7 | - |
+| 0.040 | 0.319 | 0.083 | 8 | 5 | - |
+| 0.752 | 0.297 | 0.073 | 6 | 5 | - |
+| 0.766 | 0.867 | 0.081 | 6 | 5 | ya |
+| 0.965 | 0.298 | 0.069 | 5 | 4 | - |
+| 0.845 | 0.132 | 0.089 | 4 | 3 | - |
+| 0.399 | 0.623 | 0.045 | 4 | 3 | - |
+| 0.022 | 0.027 | 0.049 | 3 | 2 | - |
+| 0.028 | 0.861 | 0.069 | 3 | 3 | ya |
+| 0.736 | 0.045 | 0.079 | 2 | 2 | - |
+| 0.934 | 0.049 | 0.104 | 2 | 2 | - |
+
+**`strip_classic_3`** (keepClear [-208.0, 1450.0, 808.0, 2006.0]; buang raksasa 13, mega_mendung 59)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.966 | 0.320 | 0.062 | 9 | 5 | - |
+| 0.029 | 0.607 | 0.072 | 8 | 5 | - |
+| 0.964 | 0.627 | 0.058 | 8 | 5 | - |
+| 0.029 | 0.341 | 0.075 | 7 | 5 | - |
+| 0.945 | 0.014 | 0.069 | 5 | 5 | - |
+| 0.039 | 0.019 | 0.069 | 3 | 3 | - |
+| 0.025 | 0.853 | 0.072 | 2 | 2 | ya |
+| 0.970 | 0.917 | 0.048 | 2 | 2 | ya |
+
+**`strip_classic_4`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 14, mega_mendung 45)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.972 | 0.550 | 0.069 | 28 | 7 | - |
+| 0.026 | 0.682 | 0.069 | 17 | 5 | - |
+| 0.968 | 0.036 | 0.069 | 8 | 7 | - |
+| 0.026 | 0.249 | 0.079 | 6 | 5 | - |
+| 0.026 | 0.024 | 0.069 | 3 | 3 | - |
+
+**`strip_double_6`** (keepClear [-448.0, 1220.0, 1648.0, 2250.0]; buang raksasa 16, mega_mendung 51)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.491 | 0.395 | 0.072 | 37 | 6 | - |
+| 0.986 | 0.321 | 0.055 | 8 | 5 | - |
+| 0.498 | 0.897 | 0.051 | 8 | 4 | ya |
+| 0.983 | 0.623 | 0.058 | 5 | 4 | - |
+| 0.980 | 0.026 | 0.063 | 4 | 4 | - |
+| 0.128 | 0.010 | 0.094 | 2 | 2 | - |
+| 0.986 | 0.845 | 0.062 | 2 | 2 | ya |
+
+**`strip_double_8`** (keepClear [-450.0, 1236.0, 1650.0, 2260.0]; buang raksasa 22, mega_mendung 49)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.511 | 0.491 | 0.062 | 45 | 7 | - |
+| 0.986 | 0.512 | 0.055 | 22 | 6 | - |
+| 0.986 | 0.063 | 0.055 | 4 | 4 | - |
+
+**`strip_duo_2`** (keepClear [-208.0, 874.0, 808.0, 1414.0]; buang raksasa 7, mega_mendung 69)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.967 | 0.455 | 0.069 | 11 | 6 | - |
+| 0.936 | 0.038 | 0.073 | 6 | 4 | - |
+| 0.028 | 0.495 | 0.073 | 6 | 4 | - |
+| 0.152 | 0.016 | 0.114 | 3 | 3 | - |
+| 0.969 | 0.859 | 0.082 | 3 | 3 | ya |
+| 0.028 | 0.864 | 0.073 | 3 | 3 | ya |
+
+**`strip_duo_round_2`** (keepClear [-208.0, 884.0, 808.0, 1420.0]; buang raksasa 3, mega_mendung 91)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.036 | 0.478 | 0.075 | 16 | 7 | - |
+| 0.961 | 0.480 | 0.069 | 13 | 6 | - |
+| 0.086 | 0.024 | 0.057 | 10 | 6 | - |
+| 0.964 | 0.023 | 0.066 | 6 | 6 | - |
+| 0.033 | 0.859 | 0.064 | 4 | 4 | ya |
+| 0.955 | 0.896 | 0.066 | 4 | 4 | ya |
+
+**`strip_five_5`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 13, mega_mendung 45)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.972 | 0.342 | 0.062 | 22 | 8 | - |
+| 0.026 | 0.470 | 0.065 | 20 | 6 | - |
+| 0.971 | 0.802 | 0.069 | 11 | 5 | - |
+| 0.027 | 0.035 | 0.062 | 5 | 5 | - |
+| 0.025 | 0.911 | 0.072 | 4 | 4 | ya |
+
+**`strip_header_3`** (keepClear [-210.0, -200.0, 810.0, 360.0]; buang raksasa 12, mega_mendung 59)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.971 | 0.390 | 0.062 | 14 | 6 | - |
+| 0.038 | 0.685 | 0.069 | 9 | 6 | - |
+| 0.026 | 0.382 | 0.082 | 7 | 4 | - |
+| 0.070 | 0.986 | 0.069 | 7 | 6 | - |
+| 0.972 | 0.690 | 0.072 | 6 | 4 | - |
+| 0.972 | 0.101 | 0.055 | 5 | 5 | ya |
+| 0.971 | 0.953 | 0.062 | 3 | 3 | - |
+
+**`strip_header_4`** (keepClear [-210.0, -204.0, 810.0, 352.0]; buang raksasa 12, mega_mendung 55)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.971 | 0.272 | 0.062 | 13 | 7 | - |
+| 0.026 | 0.806 | 0.069 | 13 | 6 | - |
+| 0.970 | 0.784 | 0.062 | 12 | 6 | - |
+| 0.971 | 0.581 | 0.062 | 7 | 6 | - |
+| 0.030 | 0.533 | 0.075 | 5 | 4 | - |
+| 0.026 | 0.327 | 0.086 | 4 | 4 | - |
+| 0.028 | 0.106 | 0.110 | 3 | 3 | ya |
+
+**`strip_hero_3`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 11, mega_mendung 51)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.970 | 0.676 | 0.062 | 16 | 6 | - |
+| 0.971 | 0.035 | 0.065 | 6 | 5 | - |
+| 0.026 | 0.468 | 0.055 | 5 | 4 | - |
+| 0.036 | 0.728 | 0.069 | 5 | 3 | - |
+| 0.081 | 0.011 | 0.072 | 4 | 4 | - |
+| 0.968 | 0.925 | 0.079 | 4 | 4 | ya |
+| 0.027 | 0.925 | 0.069 | 3 | 3 | ya |
+
+**`strip_hero_4`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 12, mega_mendung 51)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.971 | 0.633 | 0.062 | 32 | 7 | - |
+| 0.026 | 0.572 | 0.062 | 20 | 7 | - |
+| 0.051 | 0.016 | 0.079 | 8 | 6 | - |
+| 0.965 | 0.029 | 0.069 | 7 | 5 | - |
+| 0.024 | 0.908 | 0.065 | 4 | 4 | ya |
+
+**`strip_portrait_3`** (keepClear [-144.0, 1460.0, 744.0, 2004.0]; buang raksasa 14, mega_mendung 184)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.891 | 0.621 | 0.092 | 12 | 7 | - |
+| 0.064 | 0.597 | 0.075 | 10 | 6 | - |
+| 0.906 | 0.041 | 0.096 | 9 | 8 | - |
+| 0.106 | 0.325 | 0.096 | 9 | 6 | - |
+| 0.872 | 0.350 | 0.082 | 9 | 6 | - |
+| 0.098 | 0.030 | 0.096 | 7 | 6 | - |
+| 0.966 | 0.931 | 0.062 | 5 | 5 | ya |
+| 0.046 | 0.978 | 0.075 | 5 | 4 | ya |
+| 0.117 | 0.865 | 0.055 | 3 | 2 | ya |
+| 0.874 | 0.874 | 0.062 | 3 | 3 | ya |
+| 0.248 | 0.928 | 0.051 | 2 | 2 | ya |
+
+**`strip_round_3`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 5, mega_mendung 133)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.063 | 0.601 | 0.096 | 13 | 7 | - |
+| 0.059 | 0.300 | 0.089 | 12 | 7 | - |
+| 0.937 | 0.294 | 0.069 | 11 | 7 | - |
+| 0.943 | 0.612 | 0.082 | 11 | 5 | - |
+| 0.098 | 0.020 | 0.089 | 9 | 8 | - |
+| 0.935 | 0.031 | 0.096 | 8 | 6 | - |
+| 0.062 | 0.900 | 0.082 | 7 | 5 | ya |
+| 0.845 | 0.925 | 0.117 | 6 | 6 | ya |
+| 0.767 | 0.616 | 0.117 | 3 | 3 | - |
+| 0.940 | 0.846 | 0.062 | 3 | 3 | ya |
+
+**`strip_round_4`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 2, mega_mendung 216)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.112 | 0.492 | 0.075 | 36 | 7 | - |
+| 0.878 | 0.741 | 0.096 | 19 | 7 | - |
+| 0.880 | 0.197 | 0.103 | 15 | 8 | - |
+| 0.145 | 0.050 | 0.103 | 5 | 5 | - |
+| 0.907 | 0.434 | 0.089 | 5 | 5 | - |
+| 0.137 | 0.921 | 0.103 | 2 | 2 | ya |
+
+**`strip_tilt_3`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 3, mega_mendung 88)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.058 | 0.366 | 0.117 | 53 | 8 | - |
+| 0.942 | 0.612 | 0.103 | 31 | 7 | - |
+| 0.934 | 0.921 | 0.069 | 11 | 6 | ya |
+| 0.948 | 0.037 | 0.096 | 8 | 7 | - |
+| 0.198 | 0.922 | 0.110 | 6 | 6 | ya |
+| 0.674 | 0.022 | 0.161 | 4 | 2 | - |
+| 0.238 | 0.013 | 0.072 | 2 | 2 | - |
+
+**`strip_tilt_4`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 5, mega_mendung 109)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.060 | 0.667 | 0.106 | 36 | 7 | - |
+| 0.074 | 0.221 | 0.137 | 25 | 8 | - |
+| 0.939 | 0.662 | 0.089 | 21 | 7 | - |
+| 0.940 | 0.186 | 0.096 | 20 | 8 | - |
+| 0.305 | 0.706 | 0.151 | 6 | 2 | - |
+| 0.426 | 0.243 | 0.168 | 4 | 2 | - |
+| 0.581 | 0.474 | 0.205 | 4 | 2 | - |
+| 0.957 | 0.921 | 0.065 | 4 | 4 | ya |
+| 0.703 | 0.929 | 0.151 | 4 | 2 | ya |
+| 0.555 | 0.019 | 0.158 | 2 | 2 | - |
+| 0.245 | 0.936 | 0.055 | 2 | 2 | ya |
+
+**`strip_twin_6`** (keepClear [-210.0, 1472.0, 810.0, 2016.0]; buang raksasa 8, mega_mendung 61)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.972 | 0.623 | 0.062 | 11 | 6 | - |
+| 0.970 | 0.038 | 0.069 | 8 | 7 | - |
+| 0.972 | 0.331 | 0.065 | 8 | 5 | - |
+| 0.033 | 0.019 | 0.058 | 6 | 3 | - |
+| 0.029 | 0.316 | 0.082 | 6 | 5 | - |
+| 0.971 | 0.929 | 0.055 | 5 | 5 | ya |
+| 0.032 | 0.928 | 0.069 | 3 | 3 | ya |
+| 0.384 | 0.009 | 0.058 | 2 | 2 | - |
+
+**`strip_twin_8`** (keepClear [-210.0, 1472.0, 810.0, 2016.0]; buang raksasa 10, mega_mendung 59)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.972 | 0.729 | 0.062 | 19 | 7 | - |
+| 0.030 | 0.477 | 0.065 | 8 | 6 | - |
+| 0.972 | 0.045 | 0.072 | 6 | 6 | - |
+| 0.972 | 0.226 | 0.062 | 6 | 5 | - |
+| 0.026 | 0.245 | 0.072 | 4 | 2 | - |
+| 0.025 | 0.037 | 0.062 | 3 | 3 | - |
+| 0.027 | 0.909 | 0.082 | 3 | 3 | ya |
+| 0.478 | 0.010 | 0.082 | 2 | 2 | - |
+| 0.496 | 0.712 | 0.051 | 2 | 2 | - |
+| 0.026 | 0.734 | 0.069 | 2 | 2 | - |
+
+**`strip_zigzag_3`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 10, mega_mendung 149)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.129 | 0.621 | 0.072 | 12 | 6 | - |
+| 0.076 | 0.336 | 0.069 | 9 | 5 | - |
+| 0.913 | 0.033 | 0.069 | 8 | 5 | - |
+| 0.921 | 0.637 | 0.062 | 8 | 5 | - |
+| 0.846 | 0.905 | 0.089 | 8 | 5 | ya |
+| 0.092 | 0.018 | 0.075 | 4 | 4 | - |
+| 0.829 | 0.244 | 0.062 | 3 | 2 | - |
+| 0.954 | 0.326 | 0.089 | 3 | 3 | - |
+| 0.039 | 0.924 | 0.082 | 3 | 3 | ya |
+
+**`strip_zigzag_4`** (keepClear [-210.0, 1476.0, 810.0, 2020.0]; buang raksasa 13, mega_mendung 146)
+
+| fx | fy | size | n blob | skin | keepClear |
+|---|---|---|---|---|---|
+| 0.073 | 0.691 | 0.082 | 20 | 7 | - |
+| 0.824 | 0.030 | 0.069 | 16 | 8 | - |
+| 0.946 | 0.520 | 0.069 | 16 | 7 | - |
+| 0.173 | 0.922 | 0.075 | 6 | 6 | ya |
+| 0.966 | 0.235 | 0.075 | 5 | 5 | - |
+| 0.026 | 0.040 | 0.082 | 4 | 4 | - |
+| 0.159 | 0.287 | 0.075 | 3 | 3 | - |
+| 0.778 | 0.224 | 0.099 | 2 | 2 | - |
+| 0.778 | 0.651 | 0.082 | 2 | 2 | - |
+| 0.971 | 0.917 | 0.082 | 2 | 2 | ya |
+
+Pola yang **menyimpang dari dugaan §13.2** (bukan tepi kiri/kanan saja):
+
+- `grid_pair_2` dan `polaroid_1` (kanvas 1080 lebar) anchor-nya juga di tepi,
+  tapi ukuran blob ~68..116 unit design = 2-3x lipat layout 600-wide; slot
+  ukuran fraksi `0.06..0.11` shortSide sudah memperhitungkan itu.
+- `strip_double_6` punya anchor **tengah** `fx 0.491` (37 blob, 6 skin): itu
+  garis gutter `x 600` yang juga ditempeli stiker di app asli; bukan artefak.
+- `strip_tilt_3` anchor terbesar `fx 0.058, fy 0.366` (53 blob, 8 skin) dan
+  `fx 0.942, fy 0.612` (31 blob) = stiker menumpuk di tepi slot yang miring.
+- `strip_twin_8` punya anchor `fx 0.478, fy 0.010` dan `fx 0.496, fy 0.712`
+  (tengah horisontal) — di layout lain pola itu tidak ada.
+
+Catatan tool: `set_layout_sheet` semula menap tiap chip kategori lalu hanya
+gulir 14 kali, sehingga layout di urutan bawah grid (Story/Kolase) tidak pernah
+ketemu dan berhenti `tidak terdeteksi`. Sekarang sheet memakai chip `Semua` dan
+gulir sampai 30 layar, plus sheet yang masih terbuka ditutup dulu
+(`set_layout`). Tanpa dua perbaikan itu, 30 layout gagal total.
+
+### 18.4 Rancangan slot (aturan Guntur)
+
+Posisi = centroid median anchor (2 desimal). Jumlah slot = jumlah anchor
+terisi. Ukuran = median ukuran blob anchor / `min(canvasW, canvasH)`
+(2 desimal). Rotasi = 0. Anchor yang jatuh di zona keepClear dicadangkan TAPI
+ditandai: `_keepClear` akan memindah slot itu ke anchor tepi terdekat, jadi
+posisi tulisnya bukan posisi yang terlihat di ref.
+
+Tabel rancangan penuh = tabel 18.3 di atas; kolom `keepClear` menandai anchor
+yang tidak dijadikan slot. **Hanya `strip_classic_3` yang ditulis ke JSON di
+sesi ini** (18.5); 103 layout lain menunggu verdict.
+
+### 18.5 Pilot `strip_classic_3`
+
+`stickerSlots` di `assets/templates/templates.json`, diambil apa adanya dari
+anchor terisi yang TIDAK kena keepClear:
+
+| # | x | y | size | rotation | asal anchor (fx, fy, n blob, skin) |
+|---|---|---|---|---|---|
+| 1 | 0.97 | 0.32 | 0.06 | 0 | 0.966, 0.320, 9 blob, 5 skin |
+| 2 | 0.03 | 0.61 | 0.07 | 0 | 0.029, 0.607, 8 blob, 5 skin |
+| 3 | 0.96 | 0.63 | 0.06 | 0 | 0.964, 0.627, 8 blob, 5 skin |
+| 4 | 0.03 | 0.34 | 0.07 | 0 | 0.029, 0.341, 7 blob, 5 skin |
+| 5 | 0.94 | 0.01 | 0.07 | 0 | 0.945, 0.014, 5 blob, 5 skin |
+| 6 | 0.04 | 0.02 | 0.07 | 0 | 0.039, 0.019, 3 blob, 3 skin |
+
+Anchor yang **tidak** dijadikan slot (kena keepClear `y >= 0.806`): (0.025, 0.853), (0.970, 0.917).
+
+Selisih vs contoh §17.2 (3 slot `0.5/0.08`, `0.5/0.5`, `0.5/0.8`):
+
+| hal | §17.2 | §18 (terukur) | alasan |
+|---|---|---|---|
+| jumlah | 3 | 6 | anchor terisi di ref = 6 (di luar keepClear) |
+| posisi x | 0.5 (tengah) | 0.03..0.97 (tepi) | blob ref terpusat di tepi; blob di radius 40 unit dari pusat kanvas = 0 |
+| posisi y | 0.08 / 0.5 / 0.8 | 0.01..0.63 | `y 0.8` sudah masuk zona keepClear (`y >= 0.806`), ref tidak punya blob di sana kecuali yang akan dipindah |
+| size | 0.12 / 0.1 / 0.1 | 0.06 / 0.07 | median blob ref 37..45 unit design = 0.06..0.075 shortSide |
+
+Slot `x 0.03`/`0.04` di-clamp `_clampToCanvas` ke `halfExtent` slot itu
+(`size 0.07 * 600 / 2 = 21` unit = `0.035` fraksi), jadi pusat terlihat
+`0.035..0.04` — selisih <= 4 unit design dari centroid ref.
+
+### 18.6 Bukti pilot
+
+Audit subset `strip_classic_3` (`legacy_layout_audit.py`), after vs baseline `/tmp/verify-baseline.json`:
+
+| skin | margin ref/ours (after) | verdict after | verdict baseline |
+|---|---|---|---|
+| `candy_stripe` | - | sesuai | sesuai |
+| `cherry_picnic_legacy` | 1.0/1.0 | sesuai | sesuai |
+| `confetti_party` | 1.0/1.0 | sesuai | sesuai |
+| `cream_paper` | - | sesuai | sesuai |
+| `halloween` | 1.0/1.0 | sesuai | sesuai |
+| `jack_o_lantern` | 1.0/1.0 | sesuai | sesuai |
+| `kawung_legacy` | 1.0/1.0 | sesuai | sesuai |
+| `mega_mendung_legacy` | 1.0/1.0 | cacat: caption.rel | cacat: caption.rel |
+| `midnight_stars` | 1.0/1.0 | sesuai | sesuai |
+| `mint_garden` | 1.0/1.0 | sesuai | sesuai |
+| `notebook` | - | sesuai | sesuai |
+| `seoul_pastel` | 1.0/1.0 | sesuai | sesuai |
+| `soft_dots` | - | sesuai | sesuai |
+| `y2k_sparkle` | 1.0/1.0 | sesuai | sesuai |
+
+14 pasangan, 13 `sesuai` + 1 `cacat: caption.rel` (`mega_mendung_legacy`) =
+cacat §14.4 yang sama dengan baseline, bukan akibat slot. `sticker.margin`
+semua pasangan tetap 1.0/1.0 -> sebaran tidak bergeser ke tempat yang tidak
+didukung ref. `sticker.iou`/`sticker.n` turun (mis. `seoul_pastel` iou 0.092 ->
+0.049) dan itu **memang tujuan slot**: posisi jadi deterministis, tidak lagi
+acak ber-seed seperti app asli.
+
+Bukti posisi render (render 262 px, `MATRIX_EDITOR_W=262`): blob hasil render
+dibandingkan pusat slot yang dihitung manual — `midnight_stars` 6/6 slot dalam
+<= 5.4 unit design, `seoul_pastel` 3 slot terdeteksi <= 5.4 unit. Skin lain
+kurang blob karena asetnya menyatu dengan kanvas/latar (batas mask 18.2), bukan
+slot salah tempat.
+
+Screenshot before/after (render 262 px, `places/strip_classic_3/<skin>/editor.png`):
+
+| skin | before (main `6c9b8fe`) | after (pilot) |
+|---|---|---|
+| `seoul_pastel` | `/tmp/sssl-pilot-before-seoul_pastel.png` | `/tmp/sssl-pilot-after-seoul_pastel.png` |
+| `halloween` | `/tmp/sssl-pilot-before-halloween.png` | `/tmp/sssl-pilot-after-halloween.png` |
+| `cherry_picnic_legacy` | `/tmp/sssl-pilot-before-cherry_picnic_legacy.png` | `/tmp/sssl-pilot-after-cherry_picnic_legacy.png` |
+
+| perintah | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` |
+| `flutter test` | **94 test lulus** (1 asersi lama diubah: `strip_classic_3` sekarang punya slot, jadi `expect(stickerSlots, isEmpty)` diganti cek slot valid) |
+| `MATRIX_OUT=/tmp/sssl-final MATRIX_MODE=places MATRIX_LAYOUTS=strip_classic_3 MATRIX_EDITOR_W=262 flutter test test/skin_capture_test.dart` | 465 PNG (93 skin x 5 tempat) |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/sssl-final/places --layouts strip_classic_3` | 14 pasangan, 13 sesuai / 1 cacat `caption.rel` §14.4 |
+| render `strip_duo_2` after vs `/tmp/spp-final` | 93 skin x 5 tempat **identik byte-per-byte** (`diff -rq` kosong) -> slot tidak bocor ke layout lain |
+
+### 18.7 Deviasi yang disengaja
+
+- Jitter app asli (+-6 unit design) tidak ditiru: slot = pusat tetap.
+- Rotasi slot = 0 (keputusan Guntur), walau app asli memutar stiker
+  `rotation` skin (10..40 derajat).
+- Stiker putih di kanvas putih tidak terukur mask -> jumlah blob skin itu bisa
+  kurang; slot dari skin lain tetap dipakai (slot berlaku untuk semua skin).
+- 103 layout lain **belum** diberi `stickerSlots`; menunggu verdict Guntur atas
+  pilot ini.
+- Audit `legacy_layout_audit.py` untuk `strip_classic_3` berubah verdict
+  `sticker.iou`/`n`; itu diniatkan (lihat catatan §17.5). `sticker.margin`
+  tetap satu-satunya verdict dan tidak turun.
+

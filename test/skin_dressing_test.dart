@@ -417,7 +417,12 @@ void main() {
   test('layout sticker slots are used verbatim, payload rotated over items', () {
     final layout = layouts['strip_classic_3']!;
     // `stickerSlots` dibaca dari JSON; kunci yang tidak ada = tanpa slot.
-    expect(layout.stickerSlots, isEmpty);
+    // `strip_classic_3` sudah berisi slot pilot (§18).
+    expect(layout.stickerSlots, isNotEmpty);
+    expect(
+      layout.stickerSlots.every((e) => e['x'] is num && e['y'] is num),
+      isTrue,
+    );
     final parsed = LayoutTemplate.fromJson({
       'id': 'x',
       'canvas': {'width': 600, 'height': 1800},
