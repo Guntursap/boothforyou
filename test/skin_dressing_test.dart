@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -8,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/models.dart';
 import 'package:boothforyou/core/render/sticker/sticker_layout.dart';
+import 'package:boothforyou/core/render/sticker/sticker_model.dart';
 import 'package:boothforyou/widgets/canvas/slot_style.dart';
 import 'package:boothforyou/widgets/template_canvas.dart';
 
@@ -39,6 +41,14 @@ class Shot {
     final i = _i(x, y);
     return (rgba[i] + rgba[i + 1] + rgba[i + 2]) ~/ 3;
   }
+}
+
+/// Salinan `stickers` satu skin legacy + field `positions` (override posisi
+/// stiker per layout).
+Map stickersWith(SkinDef skin, Map positions) {
+  final stickers = Map<String, dynamic>.from(skin.raw['stickers'] as Map);
+  stickers['positions'] = positions;
+  return stickers;
 }
 
 void main() {
@@ -352,6 +362,7 @@ void main() {
     final placed = placeStickers(
       items: stickers['items'] as List,
       stickers: stickers,
+      layoutId: layout.id,
       seed: skin.id.hashCode ^ layout.id.hashCode,
       w: layout.canvasW,
       h: layout.canvasH,
@@ -373,6 +384,153 @@ void main() {
           reason: 'sticker ${p.shape ?? p.asset} jatuh di area caption');
       expect(p.rect.center.dx, inInclusiveRange(0.0, layout.canvasW));
       expect(p.rect.center.dy, inInclusiveRange(0.0, layout.canvasH));
+    }
+  });
+
+  test('positions override replaces the whole sticker list of one layout', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    final stickers = stickersWith(skin, {
+      'strip_classic_3': [
+        {'x': 0.5, 'y': 0.5, 'size': 0.12, 'rotation': 10},
+      ],
+    });
+    final placed = placeStickers(
+      items: stickers['items'] as List,
+      stickers: stickers,
+      layoutId: layout.id,
+      seed: skin.id.hashCode ^ layout.id.hashCode,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: 600,
+    );
+    expect(placed.length, 1);
+    final p = placed.single;
+    expect(p.rect.center.dx, closeTo(0.5 * layout.canvasW, 0.01));
+    expect(p.rect.center.dy, closeTo(0.5 * layout.canvasH, 0.01));
+    expect(p.rect.width, closeTo(0.12 * 600, 0.01));
+    expect(p.rotation, closeTo(10 * pi / 180, 1e-12));
+    expect(p.asset, isNotNull);
+    // Jalur tanpa `positions` tetap memakai anchor + jitter.
+    final legacy = placeStickers(
+      items: stickers['items'] as List,
+      stickers: skin.raw['stickers'] as Map,
+      layoutId: layout.id,
+      seed: skin.id.hashCode ^ layout.id.hashCode,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: 600,
+    );
+    expect(legacy.length, isNot(placed.length));
+  });
+
+  test('empty positions map leaves the legacy placement byte-identical', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    final base = skin.raw['stickers'] as Map;
+    List<PlacedSticker> run(Map stickers) => placeStickers(
+          items: stickers['items'] as List,
+          stickers: stickers,
+          layoutId: layout.id,
+          seed: skin.id.hashCode ^ layout.id.hashCode,
+          w: layout.canvasW,
+          h: layout.canvasH,
+          shortSide: 600,
+        );
+    final old = run(base);
+    final empty = run(stickersWith(skin, {}));
+    expect(empty.length, old.length);
+    for (var i = 0; i < old.length; i++) {
+      expect(empty[i].rect, old[i].rect);
+      expect(empty[i].rotation, old[i].rotation);
+      expect(empty[i].shape, old[i].shape);
+      expect(empty[i].asset, old[i].asset);
+      expect(empty[i].color, old[i].color);
+    }
+  });
+
+  test('override entries still avoid the caption rect', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    const short = 600.0;
+    final cap = layout.caption!;
+    final keepClear =
+        Rect.fromLTWH(cap.x, cap.y, cap.w, cap.h).inflate(0.4 * short);
+    final stickers = stickersWith(skin, {
+      'strip_classic_3': [
+        {'x': 0.5, 'y': 0.96},
+      ],
+    });
+    final placed = placeStickers(
+      items: stickers['items'] as List,
+      stickers: stickers,
+      layoutId: layout.id,
+      seed: 0,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: short,
+      keepClear: keepClear,
+    );
+    expect(placed.length, 1);
+    expect(keepClear.contains(placed.single.rect.center), isFalse);
+  });
+
+  test('override entries are clamped to the canvas', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    final stickers = stickersWith(skin, {
+      'strip_classic_3': [
+        {'x': -0.2, 'y': 2.0, 'size': 0.2},
+      ],
+    });
+    final placed = placeStickers(
+      items: stickers['items'] as List,
+      stickers: stickers,
+      layoutId: layout.id,
+      seed: 0,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: 600,
+    );
+    expect(placed.length, 1);
+    final r = placed.single.rect;
+    expect(r.left, greaterThanOrEqualTo(0));
+    expect(r.top, greaterThanOrEqualTo(0));
+    expect(r.right, lessThanOrEqualTo(layout.canvasW));
+    expect(r.bottom, lessThanOrEqualTo(layout.canvasH));
+  });
+
+  test('invalid override entries are skipped, legacy path kept', () {
+    final layout = layouts['strip_classic_3']!;
+    final skin = skins['halloween']!;
+    final base = skin.raw['stickers'] as Map;
+    final legacy = placeStickers(
+      items: base['items'] as List,
+      stickers: base,
+      layoutId: layout.id,
+      seed: skin.id.hashCode ^ layout.id.hashCode,
+      w: layout.canvasW,
+      h: layout.canvasH,
+      shortSide: 600,
+    );
+    for (final entry in [
+      {'x': 0.4, 'y': 0.1, 'shape': 'tidak_ada'},
+      {'x': 0.4, 'y': 0.1, 'asset': 'assets/templates/skins/nope.webp'},
+    ]) {
+      final stickers = stickersWith(skin, {
+        'strip_classic_3': [entry],
+      });
+      final placed = placeStickers(
+        items: stickers['items'] as List,
+        stickers: stickers,
+        layoutId: layout.id,
+        seed: skin.id.hashCode ^ layout.id.hashCode,
+        w: layout.canvasW,
+        h: layout.canvasH,
+        shortSide: 600,
+      );
+      expect(placed.length, legacy.length, reason: '$entry harus dilewati');
+      expect(placed.first.rect, legacy.first.rect);
     }
   });
 }

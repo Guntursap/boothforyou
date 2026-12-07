@@ -12,12 +12,25 @@ import 'sticker_model.dart';
 List<PlacedSticker> placeStickers({
   required List items,
   required Map stickers,
+  required String layoutId,
   required int seed,
   required double w,
   required double h,
   required double shortSide,
   Rect? keepClear,
 }) {
+  // Override posisi per layout (`stickers.positions[layout.id]`): daftar
+  // stiker layout itu persis entri JSON, tanpa Random. Tanpa kunci itu
+  // jalur lama dipakai apa adanya.
+  final override = _parsePositions(
+    stickers,
+    layoutId,
+    w,
+    h,
+    shortSide,
+    keepClear,
+  );
+  if (override != null) return override;
   final rnd = Random(seed);
   final max = ((stickers['max'] as num?)?.toInt() ?? 8);
   final density = ((stickers['density'] as num?)?.toDouble() ?? 1.0);
@@ -67,6 +80,92 @@ List<PlacedSticker> placeStickers({
     );
   }
   return out;
+}
+
+/// Daftar stiker override untuk [layoutId], atau null bila tidak ada.
+///
+/// `stickers.positions[layoutId]` menggantikan SELURUH daftar stiker layout
+/// itu: `density`/`max` diabaikan dan tidak ada `Random` di jalur ini.
+/// `x`/`y` = fraksi kanvas 0..1 (titik pusat, di-clamp), `size` = fraksi
+/// `shortSide` (default `minSize`), `rotation` = derajat (bukan range acak
+/// `stickers.rotation`). Entri tanpa `shape`/`asset` mengambil payload dari
+/// `items` secara deterministis per indeks (`i % items.length`); `shape`
+/// eksplisit harus ada di pool `items`. Entri tanpa payload valid dilewati;
+/// hasil kosong -> null (jalur lama).
+List<PlacedSticker>? _parsePositions(
+  Map stickers,
+  String layoutId,
+  double w,
+  double h,
+  double shortSide,
+  Rect? keepClear,
+) {
+  final pos = stickers['positions'];
+  if (pos is! Map) return null;
+  final list = pos[layoutId];
+  if (list is! List || list.isEmpty) return null;
+  final items = stickers['items'] as List? ?? const [];
+  final minSize = ((stickers['minSize'] as num?)?.toDouble() ?? 0.08);
+  final out = <PlacedSticker>[];
+  for (var i = 0; i < list.length; i++) {
+    final e = list[i];
+    if (e is! Map) continue;
+    final x = e['x'], y = e['y'];
+    if (x is! num || y is! num) continue;
+    final item = items.isEmpty ? null : items[i % items.length];
+    final fallback = item is Map ? item : null;
+    final entryShape = e['shape'] is String ? e['shape'] as String : null;
+    final entryAsset = e['asset'] is String ? e['asset'] as String : null;
+    // Payload eksplisit harus ada di pool `items`: nama `shape` yang dipakai
+    // skin itu, atau `asset` yang benar-benar dimuat `resolveStickerAssets`.
+    final knownShape =
+        entryShape != null &&
+        items.any((it) => it is Map && it['shape'] == entryShape);
+    final knownAsset =
+        entryAsset != null &&
+        items.any((it) => it is Map && it['asset'] == entryAsset);
+    final String? shape;
+    final String? asset;
+    if (e.containsKey('shape') || e.containsKey('asset')) {
+      if (!knownShape && !knownAsset) continue;
+      shape = knownShape ? entryShape : null;
+      asset = knownAsset ? entryAsset : null;
+    } else {
+      shape = fallback?['shape'] as String?;
+      asset = fallback?['asset'] as String?;
+      if (shape == null && asset == null) continue;
+    }
+    final rawSize = (e['size'] as num?)?.toDouble() ?? minSize;
+    final size = (rawSize > 0 ? rawSize : minSize) * shortSide;
+    final rot = ((e['rotation'] as num?)?.toDouble() ?? 0) * pi / 180;
+    final halfExtent =
+        size * 0.5 * (sin(rot.abs()).abs() + cos(rot.abs()).abs());
+    final p = _clampToCanvas(
+      _keepClear(
+        Offset(x.clamp(0.0, 1.0) * w, y.clamp(0.0, 1.0) * h),
+        keepClear,
+        w,
+        h,
+        halfExtent,
+      ),
+      w,
+      h,
+      halfExtent,
+    );
+    out.add(
+      PlacedSticker(
+        rect: Rect.fromCenter(center: p, width: size, height: size),
+        rotation: rot,
+        shape: shape,
+        asset: asset,
+        color: parseHex(
+          e['color'] as String? ?? fallback?['color'] as String?,
+          Colors.white,
+        ),
+      ),
+    );
+  }
+  return out.isEmpty ? null : out;
 }
 
 /// Center moved to the nearest canvas-edge anchor when it lands on the
