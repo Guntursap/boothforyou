@@ -2857,3 +2857,277 @@ Screenshot before/after (render 262 px, `places/strip_classic_3/<skin>/editor.pn
   `sticker.iou`/`n`; itu diniatkan (lihat catatan §17.5). `sticker.margin`
   tetap satu-satunya verdict dan tidak turun.
 
+
+
+## 19. Sesi `slot-stiker-semua-layout` — slot 92 layout
+
+Lanjutan §18: Guntur menyetujui pilot `strip_classic_3`, jadi sesi ini
+menulis `stickerSlots` untuk layout sisanya. Aturan slot TIDAK diubah
+(§18.4): posisi = centroid median anchor, jumlah = anchor terisi di luar
+keepClear, ukuran = fraksi shortSide, rotasi 0.
+
+### 19.1 Hasil tulis
+
+`tools/write_sticker_slots.py` membaca `tools/ref_sticker_measure.json` lalu
+menulis field `stickerSlots` di `assets/templates/templates.json`. Idempoten:
+jalan dua kali, md5 file sama. 497 slot di 92 layout tidak ada yang ditulis
+tangan.
+
+State akhir: **93 layout** punya `stickerSlots` = 497
+slot baru (92 layout) + 6
+slot pilot (§18.5) = **503 slot**;
+**11 layout** tetap jalur lama.
+
+| kategori | layout | slot |
+|---|---|---|
+| collage | 11 | 88 |
+| grid | 27 | 145 |
+| polaroid | 9 | 34 |
+| single | 9 | 30 |
+| story | 14 | 81 |
+| strip | 23 | 125 |
+| **total** | **93** | **503** |
+
+Layout yang TIDAK ditulis slot (tetap jalur lama):
+
+| layout | tile app | alasan |
+|---|---|---|
+| `grid_frame_8` | Photo Frame | semua anchor kena keepClear |
+| `single_bleed_1` | Full Bleed | ref menunjukkan 0 stiker kelihatan |
+| `single_square_bleed_1` | Square Bleed | ref menunjukkan 0 stiker kelihatan |
+| `single_magazine_1` | Cover | ref menunjukkan 0 stiker kelihatan |
+| `polaroid_mini_1` | Mini | semua anchor kena keepClear |
+| `story_bleed_1` | Story | ref menunjukkan 0 stiker kelihatan |
+| `story_magazine_1` | Story Cover | semua anchor kena keepClear |
+| `happy_halloween` | Happy Halloween | tidak ada ref (tidak ada tile di sheet app asli) |
+| `polka_day` | Polka Day | tidak ada ref (tidak ada tile di sheet app asli) |
+| `dear_diary` | Dear Diary | tidak ada ref (tidak ada tile di sheet app asli) |
+| `little_moments` | Little Moments | tidak ada ref (tidak ada tile di sheet app asli) |
+
+### 19.2 Bukti tulis (diverifikasi, bukan dipercaya)
+
+| cek | hasil |
+|---|---|
+| `git diff` per commit | hanya penambahan field `stickerSlots`; 0 field lain berubah |
+| banding JSON vs `HEAD` | `non-stickerSlots diffs: []`, urutan template sama |
+| cek tangan `strip_double_6` | 5 slot = 5 anchor non-keepClear, cocok persis |
+| cek tangan `grid_pair_2` | 5 slot, cocok persis |
+| cek tangan `polaroid_1` | 2 slot, cocok persis |
+| pilot `strip_classic_3` | slot identik byte-per-byte dengan `8b300a6` |
+| idempoten | jalankan dua kali, `md5sum` sama |
+
+Catatan ukur: `size` ditulis dari `size_frac` di JSON ukur (bukan hitungan
+ulang `size / min(w,h)`), karena pembulatan float berbeda di 1 slot pilot
+(0.08 vs 0.07). Dengan `size_frac`, turunan pilot dan 92 layout baru identik.
+
+### 19.3 Perbandingan audit branch vs main (per layout)
+
+Render penuh kedua sisi: 100 layout x 93 skin x 5 tempat,
+`MATRIX_MODE=places MATRIX_EDITOR_W=262`. Audit `legacy_layout_audit.py`,
+1012 pasangan di tiap sisi.
+
+| layout | pasangan | cacat main | cacat branch | selisih |
+|---|---|---|---|---|
+| `collage_center_5` | 10 | 0 | 0 | 0 |
+| `collage_circle_mix_5` | 10 | 0 | 0 | 0 |
+| `collage_overlap_2` | 10 | 1 | 1 | 0 |
+| `collage_pile_3` | 10 | 0 | 0 | 0 |
+| `collage_ring_7` | 10 | 0 | 0 | 0 |
+| `collage_scatter_4` | 10 | 0 | 0 | 0 |
+| `collage_scatter_5` | 10 | 0 | 0 | 0 |
+| `collage_steps_4` | 10 | 6 | 4 | -2 |
+| `collage_venn_3` | 10 | 0 | 0 | 0 |
+| `collage_wall_6` | 10 | 0 | 0 | 0 |
+| `grid_bento_5` | 10 | 0 | 0 | 0 |
+| `grid_bento_7` | 10 | 0 | 0 | 0 |
+| `grid_eight_8` | 10 | 0 | 0 | 0 |
+| `grid_five_5` | 10 | 0 | 0 | 0 |
+| `grid_frame_8` | 10 | 0 | 0 | 0 |
+| `grid_hero_4` | 10 | 0 | 0 | 0 |
+| `grid_hero_side_4` | 10 | 0 | 0 | 0 |
+| `grid_mint_4` | 10 | 0 | 0 | 0 |
+| `grid_nine_9` | 10 | 0 | 0 | 0 |
+| `grid_pair_2` | 10 | 0 | 0 | 0 |
+| `grid_quad_4` | 10 | 0 | 0 | 0 |
+| `grid_quad_card_4` | 10 | 0 | 0 | 0 |
+| `grid_quad_rows_4` | 10 | 0 | 0 | 0 |
+| `grid_quad_stagger_4` | 10 | 0 | 0 | 0 |
+| `grid_sandwich_4` | 10 | 0 | 0 | 0 |
+| `grid_scrapbook_3` | 10 | 3 | 3 | 0 |
+| `grid_side_2` | 10 | 0 | 0 | 0 |
+| `grid_six_6` | 10 | 0 | 0 | 0 |
+| `grid_six_hero_6` | 10 | 0 | 0 | 0 |
+| `grid_six_square_6` | 10 | 0 | 0 | 0 |
+| `grid_sixteen_16` | 10 | 0 | 0 | 0 |
+| `grid_square_pair_2` | 10 | 0 | 0 | 0 |
+| `grid_trio_3` | 10 | 0 | 0 | 0 |
+| `grid_trio_left_3` | 10 | 0 | 0 | 0 |
+| `grid_trio_right_3` | 10 | 0 | 0 | 0 |
+| `grid_trio_rows_3` | 10 | 0 | 0 | 0 |
+| `grid_trio_square_3` | 10 | 0 | 0 | 0 |
+| `grid_trio_top_3` | 10 | 0 | 0 | 0 |
+| `grid_twelve_12` | 10 | 0 | 0 | 0 |
+| `landscape_hero_3` | 10 | 0 | 0 | 0 |
+| `landscape_strip_3` | 10 | 0 | 0 | 0 |
+| `landscape_strip_4` | 10 | 0 | 0 | 0 |
+| `polaroid_1` | 10 | 0 | 0 | 0 |
+| `polaroid_duo_2` | 10 | 1 | 1 | 0 |
+| `polaroid_mini_1` | 10 | 10 | 10 | 0 |
+| `polaroid_mini_2` | 10 | 0 | 0 | 0 |
+| `polaroid_quad_4` | 10 | 0 | 0 | 0 |
+| `polaroid_side_2` | 10 | 0 | 0 | 0 |
+| `polaroid_six_6` | 10 | 0 | 0 | 0 |
+| `polaroid_stack_3` | 10 | 1 | 1 | 0 |
+| `polaroid_trio_3` | 10 | 0 | 0 | 0 |
+| `polaroid_wide_1` | 10 | 0 | 0 | 0 |
+| `single_bleed_1` | 10 | 0 | 0 | 0 |
+| `single_capsule_1` | 10 | 0 | 0 | 0 |
+| `single_circle_1` | 10 | 0 | 0 | 0 |
+| `single_frame_1` | 10 | 0 | 0 | 0 |
+| `single_landscape_1` | 10 | 0 | 0 | 0 |
+| `single_magazine_1` | 10 | 0 | 0 | 0 |
+| `single_mat_1` | 10 | 0 | 0 | 0 |
+| `single_postcard_1` | 10 | 0 | 0 | 0 |
+| `single_soft_1` | 10 | 0 | 0 | 0 |
+| `single_square_bleed_1` | 10 | 0 | 0 | 0 |
+| `single_square_frame_1` | 10 | 0 | 0 | 0 |
+| `single_tilt_1` | 10 | 0 | 0 | 0 |
+| `story_bleed_1` | 10 | 0 | 0 | 0 |
+| `story_duo_2` | 10 | 0 | 0 | 0 |
+| `story_frame_1` | 10 | 1 | 1 | 0 |
+| `story_grid_4` | 10 | 0 | 0 | 0 |
+| `story_grid_6` | 10 | 0 | 0 | 0 |
+| `story_grid_8` | 10 | 0 | 0 | 0 |
+| `story_hero_3` | 10 | 0 | 0 | 0 |
+| `story_hero_4` | 10 | 0 | 0 | 0 |
+| `story_magazine_1` | 10 | 0 | 0 | 0 |
+| `story_quad_4` | 10 | 0 | 0 | 0 |
+| `story_round_3` | 10 | 2 | 0 | -2 |
+| `story_split_2` | 10 | 0 | 0 | 0 |
+| `story_strips_8` | 10 | 0 | 0 | 0 |
+| `story_tilt_3` | 10 | 0 | 0 | 0 |
+| `story_trio_3` | 10 | 0 | 0 | 0 |
+| `story_zigzag_3` | 10 | 2 | 3 | +1 **memburuk** |
+| `strip_classic_3` | 14 | 1 | 1 | 0 |
+| `strip_classic_4` | 10 | 0 | 0 | 0 |
+| `strip_double_6` | 10 | 0 | 0 | 0 |
+| `strip_double_8` | 10 | 0 | 0 | 0 |
+| `strip_duo_2` | 14 | 0 | 0 | 0 |
+| `strip_duo_round_2` | 10 | 0 | 0 | 0 |
+| `strip_five_5` | 10 | 0 | 0 | 0 |
+| `strip_header_3` | 10 | 0 | 0 | 0 |
+| `strip_header_4` | 10 | 0 | 0 | 0 |
+| `strip_hero_3` | 10 | 0 | 0 | 0 |
+| `strip_hero_4` | 10 | 0 | 0 | 0 |
+| `strip_portrait_3` | 14 | 1 | 1 | 0 |
+| `strip_round_3` | 10 | 0 | 0 | 0 |
+| `strip_round_4` | 10 | 0 | 0 | 0 |
+| `strip_tilt_3` | 10 | 0 | 0 | 0 |
+| `strip_tilt_4` | 10 | 0 | 0 | 0 |
+| `strip_twin_6` | 10 | 0 | 0 | 0 |
+| `strip_twin_8` | 10 | 0 | 0 | 0 |
+| `strip_zigzag_3` | 10 | 0 | 0 | 0 |
+| `strip_zigzag_4` | 10 | 1 | 2 | +1 **memburuk** |
+| **total** | **1012** | **30** | **28** | -2 |
+
+100 layout dibandingkan: **96 sama**, 2 membaik, 2 memburuk.
+
+Layout yang memburuk (dilaporkan apa adanya):
+
+
+**`story_zigzag_3`** — 2 -> 3 cacat. Pasangan yang berubah:
+
+| pasangan | margin ref | margin main | margin branch | cacat main | cacat branch |
+|---|---|---|---|---|---|
+| `confetti_party` | 0.802 | 1.0 | 0.808 | sticker.margin | - |
+| `halloween` | 0.863 | 0.951 | 0.67 | - | sticker.margin |
+| `mint_garden` | 0.989 | 1.0 | 0.815 | - | sticker.margin |
+| `seoul_pastel` | 0.981 | 1.0 | 0.705 | - | sticker.margin |
+| `y2k_sparkle` | 0.845 | 1.0 | 0.838 | sticker.margin | - |
+
+**`strip_zigzag_4`** — 1 -> 2 cacat. Pasangan yang berubah:
+
+| pasangan | margin ref | margin main | margin branch | cacat main | cacat branch |
+|---|---|---|---|---|---|
+| `halloween` | 0.894 | 0.902 | 0.555 | - | sticker.margin |
+| `jack_o_lantern` | 0.819 | 0.975 | 0.897 | sticker.margin | - |
+| `seoul_pastel` | 0.919 | 0.987 | 0.731 | - | sticker.margin |
+
+`theme_layout_audit.py` (skin tema, tidak tersentuh slot) tetap
+**32 pasangan, 0 cacat**.
+
+### 19.4 Cek posisi render + tidak bocor
+
+Cek posisi (render 262 px, `MATRIX_EDITOR_W=262`): blob hasil render
+dibandingkan pusat slot yang dihitung manual (`x*w`, `y*h`, clamp
+`halfExtent`). Diukur tanpa blanking rect slot supaya semua stiker terlihat.
+
+| layout / skin | slot | blob | jarak pusat slot -> blob terdekat (unit design) |
+|---|---|---|---|
+| `strip_double_6` / `midnight_stars` | 5 | 13 | 15.5, 6.5, 6.0, 3.2, 6.4 |
+| `grid_pair_2` / `midnight_stars` | 5 | 7 | 4.0, 6.9, 4.9, 2.4, 7.4 |
+| `polaroid_1` / `midnight_stars` | 2 | 3 | 3.0, 6.8 |
+| `strip_double_6` / `confetti_party` | 5 | 15 | 18.1, 5.4, 6.0, 6.6, 2.7 |
+| `grid_pair_2` / `confetti_party` | 5 | 7 | 5.6, 2.5, 4.9, 7.9, 4.7 |
+| `polaroid_1` / `confetti_party` | 2 | 3 | 3.0, 3.5 |
+
+Jarak 2.4..18.1 unit design. Nilai >10 hanya muncul saat blob stiker
+bergabung dengan `decor` skin yang menempel di titik yang sama
+(`confetti_party`/`midnight_stars` punya titik di tepi), sehingga centroid
+blob gabungan bergeser — bukan slot salah tempat: setiap slot tetap punya
+blob di sekitarnya.
+
+Tidak bocor (render branch vs main, `diff -rq`):
+
+| kelompok | hasil |
+|---|---|
+| 7 layout tanpa slot yang punya ref (`grid_frame_8`, `single_bleed_1`, `single_square_bleed_1`, `single_magazine_1`, `polaroid_mini_1`, `story_bleed_1`, `story_magazine_1`) | identik byte-per-byte |
+| 4 layout photobox/halloween tanpa ref (`happy_halloween`, `polka_day`, `dear_diary`, `little_moments`) | identik byte-per-byte (render terpisah) |
+| skin `plain` (tanpa stiker) di 100 layout | 0 beda dari 100 |
+
+Screenshot before/after (render 262 px, `places/<layout>/<skin>/editor.png`):
+
+| layout / skin | before (main `6c9b8fe`) | after (branch) |
+|---|---|---|
+| `strip_double_6` / `midnight_stars` | `/tmp/s19-before-strip_double_6-midnight_stars.png` | `/tmp/s19-after-strip_double_6-midnight_stars.png` |
+| `grid_pair_2` / `midnight_stars` | `/tmp/s19-before-grid_pair_2-midnight_stars.png` | `/tmp/s19-after-grid_pair_2-midnight_stars.png` |
+| `polaroid_1` / `midnight_stars` | `/tmp/s19-before-polaroid_1-midnight_stars.png` | `/tmp/s19-after-polaroid_1-midnight_stars.png` |
+| `strip_double_6` / `confetti_party` | `/tmp/s19-before-strip_double_6-confetti_party.png` | `/tmp/s19-after-strip_double_6-confetti_party.png` |
+| `grid_pair_2` / `confetti_party` | `/tmp/s19-before-grid_pair_2-confetti_party.png` | `/tmp/s19-after-grid_pair_2-confetti_party.png` |
+| `polaroid_1` / `confetti_party` | `/tmp/s19-before-polaroid_1-confetti_party.png` | `/tmp/s19-after-polaroid_1-confetti_party.png` |
+
+### 19.5 Kenapa 2 layout zigzag memburuk (dilaporkan, tidak ditambal)
+
+`strip_zigzag_4` (1 -> 2 cacat) dan `story_zigzag_3` (2 -> 3 cacat) naik
+karena anchor interior yang lemah ikut jadi slot. Sudah diuji 6 varian
+filter dan hasilnya selalu menukar cacat, bukan menghilangkannya:
+
+| varian | cacat pasangan | regresi baru | perbaikan |
+|---|---|---|---|
+| aturan §18.4 (dipakai) | 5 | 2 layout | - |
+| anchor `n >= 4` | 5 | 2 layout | 1 |
+| anchor `n >= 6` | 4 | 2 layout | 1 |
+| `fx/fy < 0.15` (tepi saja) | 2 | 1 layout | 2 |
+| tepi + `n >= 4` | 3 | 2 layout | 1 |
+| zona band audit | 3 | 1 layout | 2 |
+
+Tidak ada varian yang bebas regresi, dan filter "tepi saja" mengubah aturan
+yang sudah disetujui Guntur (jumlah slot = jumlah anchor terisi). Jadi aturan
+§18.4 dipertahankan dan cacatnya dilaporkan. Akar masalahnya metrik audit:
+`sticker.margin` mengukur fraksi piksel di zona tepi kanvas/tepi slot, jadi
+satu slot interior yang lebar memindahkan banyak piksel keluar zona tanpa
+membuat posisi stiker salah.
+
+### 19.5 Deviasi yang disengaja
+
+- Jitter app asli (+-6 unit design) tidak ditiru; slot = pusat tetap.
+- Rotasi slot = 0 (keputusan Guntur), walau app asli memutar stiker.
+- Stiker putih (`cloud`/`sparkle`/`flower`) di kanvas putih tidak terukur
+  mask §18.2, jadi jumlah blob skin itu bisa kurang; slot dari anchor skin
+  lain tetap dipakai untuk semua skin.
+- Slot `x`/`y` yang sangat dekat tepi di-clamp `_clampToCanvas` ke
+  `halfExtent`, jadi pusat terlihat bisa 1..4 unit design lebih ke dalam
+  daripada centroid ref (sama seperti pilot §18.5).
+- Audit `sticker.iou`/`sticker.n` untuk layout berslot berubah: posisi kini
+  deterministis, bukan acak ber-seed seperti app asli (§17.5).
+
