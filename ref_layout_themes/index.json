@@ -362,5 +362,594 @@
         ]
       }
     }
+  },
+  "landscape_strip_3": {
+    "tile": "Wide Trio",
+    "canvas_rect": [
+      23,
+      289,
+      458,
+      434
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/landscape_strip_3/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/landscape_strip_3/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/landscape_strip_3/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/landscape_strip_3/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      }
+    }
+  },
+  "landscape_hero_3": {
+    "tile": "Wide Spotlight",
+    "canvas_rect": [
+      23,
+      289,
+      458,
+      434
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/landscape_hero_3/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/landscape_hero_3/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/landscape_hero_3/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/landscape_hero_3/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      }
+    }
+  },
+  "strip_tilt_4": {
+    "tile": "Tilted Four",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_tilt_4/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_tilt_4/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/strip_tilt_4/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_tilt_4/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "landscape_strip_4": {
+    "tile": "Wide Four",
+    "canvas_rect": [
+      23,
+      289,
+      458,
+      434
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/landscape_strip_4/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/landscape_strip_4/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/landscape_strip_4/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/landscape_strip_4/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          289,
+          458,
+          434
+        ]
+      }
+    }
+  },
+  "strip_five_5": {
+    "tile": "Five Strip",
+    "canvas_rect": null,
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_five_5/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "ball_drop": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "film_roll": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      }
+    }
+  },
+  "strip_double_8": {
+    "tile": "Double Strip",
+    "canvas_rect": null,
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_double_8/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_double_8/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          94,
+          143,
+          386,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "ball_drop": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      }
+    }
+  },
+  "strip_twin_8": {
+    "tile": "Twin Eight",
+    "canvas_rect": [
+      167,
+      143,
+      313,
+      580
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/strip_twin_8/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/strip_twin_8/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/strip_twin_8/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/strip_twin_8/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          167,
+          143,
+          313,
+          580
+        ]
+      }
+    }
+  },
+  "collage_scatter_4": {
+    "tile": "Scatter Four",
+    "canvas_rect": [
+      65,
+      143,
+      415,
+      580
+    ],
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/collage_scatter_4/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/collage_scatter_4/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "film_roll": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      }
+    }
+  },
+  "collage_center_5": {
+    "tile": "Centrepiece",
+    "canvas_rect": null,
+    "skins": {
+      "trick_or_treat": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "happy_thanksgiving": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "ball_drop": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "film_roll": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      }
+    }
+  },
+  "collage_circle_mix_5": {
+    "tile": "Circle Mix",
+    "canvas_rect": [
+      65,
+      143,
+      415,
+      580
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/collage_circle_mix_5/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/collage_circle_mix_5/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/collage_circle_mix_5/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/collage_circle_mix_5/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      }
+    }
+  },
+  "collage_scatter_5": {
+    "tile": "Scatter Five",
+    "canvas_rect": [
+      65,
+      143,
+      415,
+      580
+    ],
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/collage_scatter_5/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "ball_drop": {
+        "path": "ref_layout_themes/collage_scatter_5/ball_drop.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/collage_scatter_5/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": "ref_layout_themes/collage_scatter_5/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      }
+    }
+  },
+  "collage_wall_6": {
+    "tile": "Photo Wall",
+    "canvas_rect": [
+      65,
+      143,
+      415,
+      580
+    ],
+    "skins": {
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/collage_wall_6/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          65,
+          143,
+          415,
+          580
+        ]
+      },
+      "trick_or_treat": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "ball_drop": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      },
+      "film_roll": {
+        "path": null,
+        "status": "belum tercapai",
+        "canvas_rect": null
+      }
+    }
+  },
+  "collage_ring_7": {
+    "tile": "Ring",
+    "canvas_rect": [
+      23,
+      222,
+      458,
+      657
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/collage_ring_7/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          144,
+          458,
+          579
+        ]
+      },
+      "happy_thanksgiving": {
+        "path": "ref_layout_themes/collage_ring_7/happy_thanksgiving.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          144,
+          458,
+          579
+        ]
+      },
+      "film_roll": {
+        "path": "ref_layout_themes/collage_ring_7/film_roll.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          144,
+          458,
+          579
+        ]
+      }
+    }
+  },
+  "story_tilt_3": {
+    "tile": "Story Tilted",
+    "canvas_rect": [
+      23,
+      622,
+      95,
+      753
+    ],
+    "skins": {
+      "trick_or_treat": {
+        "path": "ref_layout_themes/story_tilt_3/trick_or_treat.png",
+        "status": "ok",
+        "canvas_rect": [
+          23,
+          622,
+          95,
+          753
+        ]
+      }
+    }
   }
 }

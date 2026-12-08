@@ -32,11 +32,9 @@ class SkinPainter extends CustomPainter {
     final shortSide = min(layout.canvasW, layout.canvasH) * scale;
     final raw = skin.raw;
     // Skin legacy (`skins.json`: tanpa `bands`/`decor`) tidak menggambar
-    // `plate` dan tidak menggambar bingkai film. Capture JemBooth: margin
-    // kanvas 12 skin legacy hanya berisi background/pola/stiker (warna plate
-    // muncul semata di pill tanggal), dan `film` tidak punya satu piksel
-    // warna lubang (#E8E2D5). Skin tema (`bands`/`decor`) tetap memakai
-    // keduanya.
+    // bingkai film. Capture JemBooth: `film` tidak punya satu piksel warna
+    // lubang (#E8E2D5). `plate` tidak pernah digambar sebagai bidang, baik
+    // legacy maupun tema (lihat catatan di bawah).
     final legacy = raw['bands'] == null && raw['decor'] == null;
     // Hard clip: pattern strokes (rotated stripes) must never bleed
     // outside the canvas box (Play parity: viewport stays clean).
@@ -87,41 +85,13 @@ class SkinPainter extends CustomPainter {
     if (pattern != null) {
       _paintPattern(canvas, size, shortSide, pattern);
     }
-    final plate = raw['plate'] as Map?;
-    if (plate != null && !legacy) {
-      final pad = ((plate['padding'] as num?)?.toDouble() ?? 0) * shortSide;
-      // Zero padding means no plate (full-bleed would hide the skin).
-      if (pad >= 1.0) {
-        final plateRect = Rect.fromLTWH(
-          pad,
-          pad,
-          size.width - pad * 2,
-          size.height - pad * 2,
-        );
-        final radius =
-            ((plate['radius'] as num?)?.toDouble() ?? 0) *
-            min(plateRect.width, plateRect.height);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(plateRect, Radius.circular(radius)),
-          Paint()..color = parseHex(plate['color'] as String?),
-        );
-        final outline = parseHex(
-          plate['outline'] as String?,
-          Colors.transparent,
-        );
-        final outlineWidth =
-            ((plate['outlineWidth'] as num?)?.toDouble() ?? 0) * shortSide;
-        if (outlineWidth >= 0.5 && outline.a > 0) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(plateRect, Radius.circular(radius)),
-            Paint()
-              ..color = outline
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = outlineWidth,
-          );
-        }
-      }
-    }
+    // NOTE: `plate` is NOT a canvas-field fill. It describes the date pill
+    // (`radius`, `padding` authored for the pill box) and its `color` is the
+    // pill background - see `_captionPlate()` in `template_canvas_view.dart`.
+    // Painting it here covered the whole canvas with the pill colour, so the
+    // themed band artwork stopped reading (measured on `ref_themes`: the
+    // canvas margin and header stay `background`, and only the pill is
+    // plate-coloured on all 93 theme skins).
     // NOTE: no canvas-level window/rim stroke (Play parity): the original
     // draws no rim at the canvas edge; window styling lives on the
     // per-slot frames. Plate + film paths above are kept.

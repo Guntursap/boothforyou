@@ -84,15 +84,17 @@ def resolved_caption(layout, skin):
     canvas_w = float(layout["canvas"]["width"])
     canvas_h = float(layout["canvas"]["height"])
     dxx, dyy = canvas_w / design_w, canvas_h / design_h
+    # Skala artwork skin, sama dengan `BandScale.artwork` di Dart.
+    art = min(dxx, 1.5 * dyy)
     skin_font = cap.get("fontSize")
-    font = (float(lc["fontSize"]) * dyy if skin_font is None else
-            max(min(float(lc["fontSize"]) * dyy, float(skin_font) * dxx),
-                float(skin_font) * dxx * 0.74))
-    height = max(h, font * 1.5)
+    font = (float(lc["fontSize"]) * dyy if skin_font is None
+            else float(skin_font) * art)
+    height = max(h * art, font * 1.5)
+    bottom_gap = (design_h - (cy + design_h - footer_b)) * art
     return {
-        "x": cx * dxx - w / 2,
-        "y": (design_h - footer_b + cy) * dyy - 0.0085 * canvas_h - height / 2,
-        "width": w,
+        "x": cx * dxx - w * art / 2,
+        "y": canvas_h - bottom_gap - height / 2,
+        "width": w * art,
         "height": height,
     }
 
@@ -104,12 +106,14 @@ def band_rects(design, layout, skin):
     if not isinstance(bands, dict) or not slots:
         return None, None
     width, height = design
-    header = (0.0, 0.0, width, float(slots[0]["y"])) if bands.get("header") else None
-    last = slots[-1]
-    footer = (
-        (0.0, float(last["y"] + last["height"]), width, height)
-        if bands.get("footer") else None
-    )
+    # Slot tidak selalu terurut: `landscape_hero_3` menaruh slot terbesar
+    # di depan (y 29,6 h 542,6) dan `collage_center_5` menutup dengan slot
+    # tengah (y 291), jadi `slots[-1]` menghasilkan strip footer yang
+    # memotong slot dan metrik "piksel asing" palsu. Pakai tepi sesungguhnya.
+    top = min(float(s["y"]) for s in slots)
+    bottom = max(float(s["y"] + s["height"]) for s in slots)
+    header = (0.0, 0.0, width, top) if bands.get("header") else None
+    footer = (0.0, bottom, width, height) if bands.get("footer") else None
     return header, footer
 
 

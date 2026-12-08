@@ -3131,3 +3131,124 @@ membuat posisi stiker salah.
 - Audit `sticker.iou`/`sticker.n` untuk layout berslot berubah: posisi kini
   deterministis, bukan acak ber-seed seperti app asli (§17.5).
 
+## 20. Sesi `header-footer-layout` — artwork tema, band, dan pill lintas 18 layout
+
+Keluhan: header/footer skin tema tidak sesuai app asli — di layout lebar
+terlalu besar, di `strip_double_8` terlalu kecil, dan pill tanggal kadang
+hilang. Capture ref `ref_layout_themes` hanya punya 4 layout, jadi sesi ini
+menambah 17 layout lain (69 → 70 capture) lalu mengaudit ulang.
+
+### 20.1 Capture ref baru (`ref_layout_themes`)
+
+`tools/capture_ref_layouts.py` dipakai apa adanya; tile dicocokkan lewat
+`norm(name)` di `themes.json`, bukan ditebak.
+
+| kelompok | layout | capture ok |
+|---|---|---|
+| baseline (§12) | `strip_classic_3`, `strip_duo_2`, `strip_portrait_3`, `polaroid_1` | 32 (8 skin) |
+| landscape | `landscape_strip_3`, `landscape_hero_3`, `landscape_strip_4` | 12 |
+| strip portrait | `strip_tilt_4`, `strip_twin_8`, `strip_five_5`, `strip_double_8` | 11 |
+| collage | `collage_scatter_4`, `collage_center_5`, `collage_circle_mix_5`, `collage_scatter_5`, `collage_wall_6`, `collage_ring_7` | 18 |
+| story | `story_tilt_3` + 4 layout story lain | 1 (sisanya belum) |
+
+`strip_five_5`, `collage_center_5`, `collage_scatter_4`, `collage_wall_6`
+baru tercapai sebagian: carousel tile skin berhenti sebelum keempat skin
+(waktu habis / tile tidak terdeteksi). Layout itu tidak diklaim "sesuai" —
+audit hanya melaporkan pasangan yang punya capture ref.
+
+### 20.2 Akar masalah (diukur, bukan ditebak)
+
+Empat cacat independen, semuanya terbukti dari capture ref:
+
+1. **Artwork skin digambar pada skala layout, bukan skala artwork.**
+   `placeDecor` memakai ukuran authored apa adanya (`width × scale`) dan
+   `x × dxx` untuk anchor. Ref menarik semua artwork pada
+   `art = min(dxx, 1.5 × dyy)`:
+
+   | layout | canvas | `art` | bukti |
+   |---|---|---|---|
+   | `strip_classic_3` | 600×1800 | 1,00 | pitch ribbon 550,7 vs authored 560,5 |
+   | `landscape_strip_3` | 1800×600 | 0,50 | pitch 289,7 (authored 560,5), pumpkin 95 vs 190 |
+   | `strip_double_8` | 1200×1800 | 1,50 | pitch 871,2 (560,5·1,5 = 840,8), ghost 168,5 |
+   | `collage_ring_7` | 1080×1080 | 0,90 | ghost 101,8 vs 126,5·0,90 = 113,9 |
+
+   Posisi ikut skala itu: header dari atas (`y × art`), footer jarak-dari-dasar
+   (`(designH − yAbs) × art`), anchor kiri/kanan `x × art`. Sekali `art`
+   dipakai, galat pusat artwork turun ke ≤ 16 design unit di 12 layout
+   (sebelumnya 2× terlalu besar di landscape dan 1,5× terlalu kecil di
+   `strip_double_8`).
+
+2. **`plate` dilukis sebagai bidang sekanvas.** `plate` adalah deskriptor
+   pill tanggal (`radius` 0,5, `padding` 0,00167 ≈ 1 design unit), bukan
+   latar. Ref: margin kanvas dan header tetap `background` di 93 skin tema,
+   hanya pill berwarna `plate.color`. Akibat bug ini header art tertutup
+   warna pill, jadi `sticker.foreign_header` melonjak (0,43–0,74 vs ref
+   0,13–0,17) walau posisi artwork-nya sudah benar.
+
+3. **Skala caption tidak ikut artwork.** Rumus lama
+   `max(min(layoutFont × dyy, skinFont × dxx), skinFont × dxx × 0,74)`
+   memberi 53 px di landscape (ref 16,6 design) dan 33 px di polaroid
+   (ref 38,4). Diukur pada 5 layout: `pill_w / font` selalu ≈ 8,4 dan
+   `pill_h / font` ≈ 1,6, jadi `font = skinFont × art` dan
+   `w = captionWidth × art`. Jarak pill ke dasar juga `× art`.
+
+4. **`clamp(6.0, 40.0)` pada ukuran font pill.** Clamp itu bekerja di px
+   layout, bukan unit design, jadi pill landscape (12 design × 0,2 = 2,4 px)
+   dipaksa 6 px — 2,5× tinggi yang terukur, dan itu yang membuat pill
+   "hilang" dari deteksi. Clamp dihapus; ukuran sudah dinormalkan per kanvas.
+
+Tambahan: `band_rects` di `tools/theme_layout_audit.py` memakai `slots[-1]`
+sebagai tepi bawah. Slot tidak selalu terurut — `landscape_hero_3` menaruh
+slot terbesar di depan dan `collage_center_5` menutup dengan slot tengah —
+sehingga strip footer memotong slot dan metrik "piksel asing" jadi palsu.
+Sekarang memakai `min(y)` dan `max(y + height)`.
+
+### 20.3 Berkas yang berubah
+
+| berkas | perubahan |
+|---|---|
+| `lib/core/render/sticker/sticker_model.dart` | `BandScale.artwork = min(dxx, 1.5·dyy)` |
+| `lib/core/render/sticker/decor_layout.dart` | ukuran & posisi decor pakai `artwork`; header dari atas, footer & anchor dari tepi |
+| `lib/core/render/skin_painter.dart` | `plate` tidak lagi dilukis sebagai bidang |
+| `lib/widgets/canvas/caption_geometry.dart` | font/lebar/jarak pill dari `artwork` |
+| `lib/widgets/canvas/caption_pill.dart` | clamp px dihapus |
+| `tools/theme_layout_audit.py` | `resolved_caption` cermin rumus baru; `band_rects` pakai tepi sesungguhnya |
+| `ref_layout_themes/` | 13 layout baru + `index.json` |
+
+### 20.4 Bukti
+
+| cek | perintah | hasil |
+|---|---|---|
+| analyze | `flutter analyze lib test` | 0 isu |
+| test | `flutter test` | 94 lulus |
+| audit tema 18 layout | `theme_layout_audit.py --ref ref_layout_themes --ours /tmp/hf-final/places` | **69 pasangan, 0 cacat** (sebelum: 9 cacat pada 37 pasangan) |
+| audit tema baseline | 4 layout × 8 skin | 32 pasangan, 0 cacat |
+| audit legacy | `legacy_layout_audit.py --ours /tmp/hf-legacy-final/places` | 38 pasangan, 0 cacat — sama dengan `main` (stash dibandingkan langsung) |
+
+Screenshot sebelum/sesudah (ref / main / branch):
+
+| layout / skin | berkas |
+|---|---|
+| `landscape_strip_3` / `trick_or_treat` | `/tmp/s20-landscape_strip_3-trick_or_treat.png` |
+| `strip_twin_8` / `happy_thanksgiving` | `/tmp/s20-strip_twin_8-happy_thanksgiving.png` |
+| `strip_double_8` / `trick_or_treat` | `/tmp/s20-strip_double_8-trick_or_treat.png` |
+| `polaroid_1` / `trick_or_treat` | `/tmp/s20-polaroid_1-trick_or_treat.png` |
+
+Catatan render: `MATRIX_EDITOR_W` harus cukup kecil agar `editor.png` tidak
+terpotong viewport 1600×2600 (`flutter test` memotong, bukan melempar).
+Dengan `MATRIX_EDITOR_W=1440` kanvas portrait 4320 px terpotong dan muncul
+5 "cacat" palsu; pada 860 px hasilnya 0 cacat. Pakai 860 untuk layout
+portrait dan ≤ 2600/3 untuk story.
+
+### 20.5 Deviasi yang disengaja
+
+- Sisa galat pusat artwork 6–16 design unit (≈ 2–4 px capture ref) dibiarkan:
+  lebih kecil dari ketelitian deteksi `canvas_rect` (±2 px layar).
+- `body` decor tetap memakai rumus puncak `0.09H + 0.75·dyy·(y + headerB)`
+  yang dicocokkan di 10 layout; pada 18 layout versi sekarang masih dalam
+  ±10 unit dan tidak diubah agar tidak menukar cacat.
+- 5 layout (`strip_five_5`, `collage_center_5`, `collage_scatter_4`,
+  `collage_wall_6`, 4 story) belum punya capture ref lengkap; audit tidak
+  mengklaim layout itu cocok.
+- Pill `film_roll`/`starry_night` tetap tanpa plate (skin tanpa `plate`) —
+  capture ref juga tanpa pill.
