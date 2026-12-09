@@ -25,6 +25,9 @@ class FilteredPhoto extends StatefulWidget {
   final PhotoImageCache? cache;
   final AssetImageLoader? lutLoader;
 
+  /// Dipanggil sekali setiap decode selesai (termasuk saat gagal).
+  final VoidCallback? onReady;
+
   const FilteredPhoto({
     super.key,
     required this.photo,
@@ -36,6 +39,7 @@ class FilteredPhoto extends StatefulWidget {
     this.maxEdge = 2048,
     this.cache,
     this.lutLoader,
+    this.onReady,
   });
 
   @override
@@ -51,7 +55,7 @@ class _FilteredPhotoState extends State<FilteredPhoto> {
   @override
   void initState() {
     super.initState();
-    _future = _build();
+    _prepare();
   }
 
   @override
@@ -63,8 +67,15 @@ class _FilteredPhotoState extends State<FilteredPhoto> {
         old.crop.key != widget.crop.key ||
         old.width != widget.width ||
         old.height != widget.height) {
-      _future = _build();
+      _prepare();
     }
+  }
+
+  void _prepare() {
+    _future = _build().then((s) {
+      widget.onReady?.call();
+      return s;
+    });
   }
 
   Future<ui.FragmentShader?> _build() async {

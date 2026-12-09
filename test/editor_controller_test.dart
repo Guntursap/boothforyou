@@ -1,10 +1,12 @@
+ import 'dart:convert';
  import 'dart:io';
- 
+
  import 'package:flutter/material.dart';
  import 'package:flutter_test/flutter_test.dart';
  import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
  import 'package:boothforyou/core/catalogue/models.dart';
  import 'package:boothforyou/core/render/photo_adjust.dart';
+ import 'package:boothforyou/data/models/project_look.dart';
  import 'package:boothforyou/features/editor/editor_controller.dart';
 
 Catalogue _catalogue() {
@@ -30,10 +32,11 @@ Catalogue _catalogue() {
   );
   final filter =
       FilterDef(id: 'none', name: 'None', isPro: false, lut: null);
+  final bw = FilterDef(id: 'bw', name: 'BW', isPro: false, lut: null);
   return Catalogue(
     templates: const [template],
     skins: const [skin],
-    filters: [filter],
+    filters: [filter, bw],
     events: const [],
     aliases: const {},
   );
@@ -185,5 +188,39 @@ void main() {
     c.toggleBackground(red);
     expect(c.backgroundOverride, isNull);
     addTearDown(c.dispose);
+  });
+
+  test('projectLook round-trips through JSON and restoreLook', () {
+    final cat = _catalogue();
+    final a = EditorController(catalogue: cat, template: cat.templates.first);
+    addTearDown(a.dispose);
+    a.fill([0], [File('a.jpg')]);
+    a.selectSlot(0);
+    a.pickFilter(cat.filters.firstWhere((f) => f.id == 'bw'));
+    a.setAdjust(const PhotoAdjust(brightness: 0.3, vignette: 0.2));
+    a.toggleMirror();
+    a.setShowCaption(false);
+    a.toggleBackground(const Color(0xFFE53888));
+    a.toggleCaptionColor(const Color(0xFFB3232F));
+
+    final look = a.projectLook;
+    expect(look.slots[0].filterId, 'bw');
+    expect(look.slots[0].mirrored, isTrue);
+    expect(look.slots[0].adjust.brightness, 0.3);
+    expect(look.caption, '');
+    expect(look.background, '#e53888');
+    expect(look.captionColor, '#b3232f');
+
+    final json = jsonEncode(look.toJson());
+    final b = EditorController(catalogue: cat, template: cat.templates.first);
+    addTearDown(b.dispose);
+    b.restoreLook(ProjectLook.fromJson(jsonDecode(json)));
+
+    expect(jsonEncode(b.projectLook.toJson()), json);
+    expect(b.showCaption, isFalse);
+    expect(b.slotFilterId(0), 'bw');
+    expect(b.slotMirrored(0), isTrue);
+    expect(b.backgroundOverride, const Color(0xFFE53888));
+    expect(b.captionColor, const Color(0xFFB3232F));
   });
 }

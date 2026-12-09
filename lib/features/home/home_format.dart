@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/catalogue/catalogue_repository.dart';
 import '../../core/catalogue/models.dart';
+import '../../data/models/project.dart';
 import '../../l10n/strings.dart';
 
 /// Template berdasarkan id proyek, atau null bila katalog tidak punya.
@@ -18,6 +19,25 @@ SkinDef skinOf(Catalogue catalogue, String id) {
     if (s.id == id) return s;
   }
   return catalogue.skins.first;
+}
+
+/// Filter berdasarkan id; id tak dikenal jatuh ke filter pertama katalog
+/// (aturan yang sama dengan `EditorController.slotFilter`).
+FilterDef filterOf(Catalogue catalogue, String id) {
+  for (final f in catalogue.filters) {
+    if (f.id == id) return f;
+  }
+  return catalogue.filters.first;
+}
+
+/// Teks caption kanvas: null = tanggal template, '' = dimatikan,
+/// lainnya teks tersimpan (aturan `EditorController.captionText`).
+String captionOf(Project p, LayoutTemplate t,
+    {required DateTime now, required String locale}) {
+  final c = p.look.caption;
+  if (c == '') return '';
+  if (c == null) return t.caption?.resolve(now, locale: locale) ?? '';
+  return c;
 }
 
 /// Label "diedit" ringkas: hari ini / kemarin / dd/MM/yyyy.

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/project.dart';
+import '../models/project_look.dart';
 import 'project_photos.dart';
 import 'project_store.dart';
 
@@ -62,12 +63,16 @@ class ProjectsNotifier extends Notifier<List<Project>> {
   Future<void> touch(String id,
       {int? photoCount,
       List<String>? photoNames,
-      List<String>? crops}) async {
+      List<String>? crops,
+      ProjectLook? look}) async {
     await _save([
       for (final p in state)
         p.id == id
             ? p.touched(
-                photoCount: photoCount, photoNames: photoNames, crops: crops)
+                photoCount: photoCount,
+                photoNames: photoNames,
+                crops: crops,
+                look: look)
             : p
     ]);
   }
