@@ -101,7 +101,11 @@ class CaptionPill extends StatelessWidget {
       // Tight line box: the default 1.2 leading alone made the pill
       // taller than the original on every layout.
       height: 1.05,
-      fontSize: (c.fontSize * scale).clamp(6.0, 40.0),
+      // No pixel clamp: the caption size is already resolved per canvas
+      // (font = skin font * artwork scale). A 6px floor made the
+      // landscape pill 2.5x its measured 16.6 design height, because
+      // 12 design units * 0.2 canvas scale is 2.4px.
+      fontSize: c.fontSize * scale,
       letterSpacing: c.letterSpacing * scale,
       color: colorOverride ?? (c.useAccent ? accent : Colors.black87),
       fontWeight: FontWeight.w600,

@@ -76,13 +76,23 @@ def load_theme_names():
 
 
 def canvas_viewport(nodes, width, design, *, min_frac=0.3):
-    """Rect kanvas di layar editor, dibaca dari aspect `design`."""
+    """Rect kanvas di layar editor, dibaca dari aspect `design`.
+
+    Thumbnail skin di carousel bawah punya aspect yang sama dengan kanvas
+    (mis. `story_tilt_3` 72x131 = 1080x1920), jadi tanpa dua penjaga ini
+    `--layouts` story merekam tile carousel, bukan kanvas editor:
+    node kanvas selalu `content-desc` kosong, dan lebarnya tidak pernah
+    di bawah seperempat layar walau `min_frac` layout lebar 0,15.
+    """
     want = design[0] / design[1]
+    floor = max(min_frac * width, 0.25 * width)
     best = None
     for n in nodes:
+        if n["desc"]:
+            continue
         x1, y1, x2, y2 = n["box"]
         w, h = x2 - x1, y2 - y1
-        if h <= 0 or w < min_frac * width or y1 < 100 or y2 > 960:
+        if h <= 0 or w < floor or y1 < 100 or y2 > 760:
             continue
         if abs((w / h) / want - 1) > 0.06:
             continue
