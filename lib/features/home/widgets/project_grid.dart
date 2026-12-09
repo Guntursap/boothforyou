@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/project_tile.dart';
 import '../../../core/catalogue/catalogue_repository.dart';
+import '../../../core/catalogue/models.dart';
 import '../../../core/env/app_env.dart';
+import '../../../core/render/photo_adjust.dart';
 import '../../../data/models/project.dart';
+import '../../../data/repositories/project_slot_photos.dart';
 import '../home_format.dart';
 import '../project_actions.dart';
 import '../project_tile_menu.dart';
 import 'project_preview.dart';
+import 'project_preview_missing.dart';
 
 /// Grid dua kolom berisi [ProjectTile] untuk setiap proyek.
 class ProjectGrid extends ConsumerWidget {
@@ -37,6 +41,7 @@ class ProjectGrid extends ConsumerWidget {
       itemBuilder: (_, i) {
         final p = projects[i];
         final t = templateOf(catalogue, p.templateId);
+        final photos = ref.watch(slotPhotosProvider(p.id));
         return ProjectTile(
           title: p.name,
           subtitle: t == null
@@ -47,7 +52,24 @@ class ProjectGrid extends ConsumerWidget {
               : ProjectPreview(
                   template: t,
                   skin: skinOf(catalogue, p.skinId),
-                  filter: catalogue.filters.first,
+                  filters: [
+                    for (var s = 0; s < t.slots.length; s++)
+                      filterOf(catalogue, p.look.slotAt(s).filterId),
+                  ],
+                  adjusts: [for (final l in p.look.slots) l.adjust],
+                  mirrored: [for (final l in p.look.slots) l.mirrored],
+                  crops: [for (final c in p.crops) SlotCrop.decode(c)],
+                  captionText: captionOf(p, t,
+                      now: DateTime.now(),
+                      locale: Localizations.localeOf(context).languageCode),
+                  background: p.look.background == null
+                      ? null
+                      : parseHex(p.look.background),
+                  captionColor: p.look.captionColor == null
+                      ? null
+                      : parseHex(p.look.captionColor),
+                  photos: photos.value ?? const [],
+                  loading: photos.isLoading && !photos.hasValue,
                 ),
           onOpen: t == null
               ? null

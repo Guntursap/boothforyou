@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/catalogue/catalogue_repository.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/render/photo_adjust.dart';
+import '../../data/models/project_look.dart';
 
 /// Tool aktif editor.
 enum EditorTool { foto, layout, bingkai, filter, atur, teks }
@@ -77,6 +78,46 @@ class EditorController extends ChangeNotifier {
     if (!_showCaption) return '';
     if (_useDate) return _layout.caption?.resolve(now, locale: locale) ?? '';
     return caption.text;
+  }
+
+  /// Tampilan editor sekarang, siap disimpan ke baris proyek.
+  ProjectLook get projectLook => ProjectLook(
+        slots: [
+          for (var i = 0; i < _photos.length; i++)
+            SlotLook(
+              filterId: _filters[i],
+              mirrored: _mirrored[i],
+              adjust: _adjusts[i],
+            ),
+        ],
+        caption: !_showCaption ? '' : (_useDate ? null : caption.text),
+        background: _bgOverride == null ? null : hexOf(_bgOverride!),
+        captionColor: _captionColor == null ? null : hexOf(_captionColor!),
+      );
+
+  /// Membuka kembali proyek: grading per slot + caption/latar tersimpan.
+  void restoreLook(ProjectLook look) {
+    for (var i = 0;
+        i < _layout.slots.length && i < look.slots.length;
+        i++) {
+      final l = look.slots[i];
+      if (catalogue.filters.any((f) => f.id == l.filterId)) {
+        _filters[i] = l.filterId;
+      }
+      _adjusts[i] = l.adjust;
+      _mirrored[i] = l.mirrored;
+    }
+    _showCaption = look.caption != '';
+    _useDate = look.caption == null;
+    _bgOverride = look.background == null ? null : parseHex(look.background!);
+    _captionColor =
+        look.captionColor == null ? null : parseHex(look.captionColor!);
+    final text = look.caption ?? '';
+    caption.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    notifyListeners();
   }
 
   void setTool(EditorTool t) {

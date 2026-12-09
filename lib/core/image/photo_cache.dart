@@ -22,7 +22,8 @@ class PhotoImageCache {
   static final PhotoImageCache shared = PhotoImageCache();
 
   Future<ui.Image> full(PhotoSource src, {required int maxEdge}) async {
-    final hit = _full[src.key];
+    final key = '${src.key}|$maxEdge';
+    final hit = _full[key];
     if (hit != null) return hit;
     final codec = await ui.instantiateImageCodec(await src.readBytes(),
         targetWidth: maxEdge);
@@ -34,15 +35,14 @@ class PhotoImageCache {
       _full.clear();
       _crop.clear();
     }
-    _full[src.key] = img;
+    _full[key] = img;
     return img;
   }
 
   Future<ui.Image> coverCrop(
       PhotoSource src, double aspect, SlotCrop crop,
       {required int maxEdge}) async {
-    final key =
-        '${src.key}|${aspect.toStringAsFixed(3)}|${crop.key}';
+    final key = '${src.key}|$maxEdge|${aspect.toStringAsFixed(3)}|${crop.key}';
     final hit = _crop[key];
     if (hit != null) return hit;
     final s = await full(src, maxEdge: maxEdge);
