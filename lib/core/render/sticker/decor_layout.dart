@@ -104,8 +104,11 @@ DecorPlacement? placeDecor(
     // dasar. Diukur: classic header_1 (y 84,75 h 129,5) -> puncak 20,0 vs
     // ref 20,5; landscape art 0,5 -> puncak 10,0 vs ref 16,6. Versi
     // jarak-dari-dasar menaruhnya di y = 600 - 857 = -257 (keluar kanvas).
+    // `layout.captionSpace` (unit design) menggeser seluruh artwork header
+    // turun: layout caption-atas menyediakan pita puncak untuk pill tanggal,
+    // jadi banner/script skin tidak lagi tertimpa pill.
     final yAbs = (item['y'] as num).toDouble();
-    ay = yAbs * art * scale;
+    ay = (yAbs * art + layout.captionSpace) * scale;
   }
   // The original draws decor at its authored size in canvas design units
   // (measured on trick_or_treat, pass_the_pie and happy_thanksgiving):

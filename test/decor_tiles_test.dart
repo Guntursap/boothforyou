@@ -67,4 +67,29 @@ void main() {
   test('band-wide header art tiles like the original ribbon', () {
     expect(tiles('trick_or_treat', 'header_1').length, greaterThan(1));
   });
+
+  test('captionSpace menurunkan artwork header sebesar nilainya', () {
+    final skin = skins['trick_or_treat']!;
+    final bands = skin.raw['bands'] as Map?;
+    final item = (skin.raw['decor'] as List).cast<Map>().firstWhere(
+        (m) => (m['asset'] as String? ?? '').contains('header_1'));
+    final base = layouts['strip_header_3']!;
+    expect(base.captionSpace, 0, reason: 'layout tanpa pita caption');
+
+    final tplRaw = (jsonDecode(File('assets/templates/templates.json')
+            .readAsStringSync()) as Map<String, dynamic>)['templates'] as List;
+    final raw = Map<String, dynamic>.from(tplRaw.firstWhere(
+        (e) => (e as Map)['id'] == 'strip_header_3') as Map);
+    raw['captionSpace'] = 120;
+    final shifted = LayoutTemplate.fromJson(raw);
+
+    DecorPlacement at(LayoutTemplate l) => placeDecor(item,
+        band: BandScale.fromSkin(skin, l),
+        layout: l,
+        scale: 1,
+        bands: bands)!;
+    expect(at(shifted).rect.top - at(base).rect.top, closeTo(120, 0.01));
+    expect(at(shifted).rect.top,
+        greaterThanOrEqualTo(base.caption!.y + base.caption!.h));
+  });
 }
