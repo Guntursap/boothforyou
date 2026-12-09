@@ -4,6 +4,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/repositories/project_photos.dart';
+
 const settingsStoreUrl =
     'https://play.google.com/store/apps/details?id=com.boothforyou.app';
 const settingsPrivacyUrl = 'https://anggastudio.dev/privacy/jembooth';
@@ -37,17 +39,57 @@ Future<int> _dirBytes(Directory dir) async {
   return total;
 }
 
-/// Pemakaian disk: dokumen + database + cache temporer.
-Future<String> storageUsedLabel() async {
+Future<Directory> _projectPhotosRoot() async =>
+    (await ProjectPhotos.open()).root;
+
+/// Flutter menaruh aset bundled (dan snapshot debug) di documents dir; itu
+/// bagian dari APK, bukan data pengguna, jadi tidak dihitung.
+bool _isFlutterInjected(String name) =>
+    name == 'flutter_assets' || name.startsWith('res_timestamp-');
+
+/// Byte isi [dir] minus entri yang disuntik Flutter (top-level saja).
+Future<int> _userDataBytes(Directory dir) async {
+  var total = 0;
   try {
-    final docs = await getApplicationDocumentsDirectory();
-    var total = await _dirBytes(docs);
+    await for (final e in dir.list()) {
+      if (_isFlutterInjected(e.path.split('/').last)) continue;
+      total += e is File
+          ? await e.length()
+          : await _dirBytes(Directory(e.path));
+    }
+  } catch (_) {}
+  return total;
+}
+
+/// Total byte data persisten aplikasi: dokumen (tanpa aset Flutter) +
+/// foto proyek (support directory) + databases. Cache temporer sengaja
+/// tidak dihitung karena OS dapat membersihkannya kapan saja.
+Future<int> appStorageUsedBytes({
+  Future<Directory> Function() documents = getApplicationDocumentsDirectory,
+  Future<Directory> Function() supportProjects = _projectPhotosRoot,
+}) async {
+  var total = 0;
+  Directory? docs;
+  try {
+    docs = await documents();
+    total += await _userDataBytes(docs);
+  } catch (_) {}
+  try {
+    total += await _dirBytes(await supportProjects());
+  } catch (_) {}
+  if (docs != null) {
     try {
       total += await _dirBytes(Directory('${docs.parent.path}/databases'));
     } catch (_) {}
-    try {
-      total += await _dirBytes(await getTemporaryDirectory());
-    } catch (_) {}
+  }
+  return total;
+}
+
+/// Pemakaian disk data persisten: dokumen + foto proyek (support) +
+/// databases.
+Future<String> storageUsedLabel() async {
+  try {
+    final total = await appStorageUsedBytes();
     if (total < 1024) return '$total B';
     if (total < 1024 * 1024) {
       return '${(total / 1024).toStringAsFixed(1)} KB';
