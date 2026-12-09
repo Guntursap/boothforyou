@@ -54,7 +54,18 @@ void main() {
         ),
       ),
     ));
-    await tester.pumpAndSettle();
+    // EditorPage hosts the repeating shadow animation, so pumpAndSettle
+    // never settles; pump a bounded number of frames for the async
+    // restore (real IO) to land instead.
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (find.byWidgetPredicate((w) =>
+              w is FilteredPhoto && w.crop.key == '2.00|0.10|0.00')
+          .evaluate()
+          .isNotEmpty) {
+        break;
+      }
+    }
 
     // Slot 0 filled from disk with its saved framing, slot 1 still empty.
     expect(
