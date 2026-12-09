@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../core/catalogue/models.dart';
+import '../../core/render/sticker/sticker_model.dart';
 
 /// Caption for the date pill. Theme skins define their own caption in
 /// `skin.raw['caption']` — (x, y) is the pill centre, y measured from
@@ -31,44 +32,38 @@ CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   final dyy = layout.canvasH / designH;
   final skinFont = (cap['fontSize'] as num?)?.toDouble();
   final skinSpacing = (cap['letterSpacing'] as num?)?.toDouble();
-  // The layout's font/spacing are authored in the skin's design
-  // units, so they scale by dyy to canvas units before the cap:
-  // min(layout, skin * dxx) left Polaroid's font at 43px (layout 46,
-  // skin 24 * 1.8) and its pill 79 design px too wide (311 vs 232 in
-  // the original), while Story's stayed 30 px too narrow (317 vs
-  // 347). With the dyy scale Polaroid resolves to 33px and Story to
-  // 38px, both within a few px of the original.
-  // The skin's font sets a floor for small layout fonts: grid_quad_card_4
-  // authors 32, which after dyy (0.68) is 21.7 design and drew a pill 21%
-  // narrower than the original's (179 vs 216 design). 0.74 * skin * dxx is
-  // 32 design, which leaves polaroid_1 untouched (33 by dyy) and lands
-  // grid_quad_card_4's pill at 42 against the original's 42. Larger layout
-  // fonts (Story) keep their own value through the min().
+  // Pill mengikuti skala artwork skin, bukan `dxx`/`dyy`: diukur di
+  // `ref_layout_themes` (trick_or_treat, 4 skin) lebar pill / font selalu
+  // ~8,4 dan tinggi band pill ~1,6 font, jadi font = skinFont * art.
+  //   classic   art 1,00 font 24  (pill 221,9x45,2)
+  //   duo       art 1,00 font 24  (203,7x38,5)  - dyy 0,67 sempat 17,8
+  //   polaroid  art 1,07 font 25,8 (218,4x38,4) - 0,74*dxx 33 terlalu besar
+  //   landscape art 0,50 font 12  ( 99,3x16,6)  - dxx 3,0 sempat 53
+  //   double_8  art 1,50 font 36  (304,1x57,5)
+  // `art` juga yang dipakai decor (lihat BandScale.artwork), jadi pill dan
+  // artwork skin tidak bisa berselisih skala lagi.
+  final art = BandScale.fromSkin(skin, layout).artwork;
+  final ww = w * art;
+  // Font layout hanya batas atas: skin tetap yang menentukan ukuran pill,
+  // layout yang lebih kecil (mis. strip_duo_2 font 26) tidak memotongnya
+  // karena ref-nya tetap 24 design.
   final resolvedFont = skinFont == null
       ? layoutCaption.fontSize * dyy
-      : math.max(
-          math.min(layoutCaption.fontSize * dyy, skinFont * dxx),
-          skinFont * dxx * 0.74,
-        );
+      : skinFont * art;
   // The pill must be tall enough for its own font: the skin's pill
-  // height (50 design px) was authored for the skin's 24px font, but
-  // a layout with a big font does not fit in it, so the date text
-  // rendered clipped. 1.5x lands polaroid_1 at 50 design units against
-  // the original's 49.
-  final resolvedH = math.max(h, resolvedFont * 1.5);
-  // The pill centre sits at 96.7% of the canvas height in the
-  // original app on every measured layout (Story 1857/1920,
-  // Polaroid 1248/1290, Grid 1305/1350, Duo 1160/1200), while
-  // (designH - footerB + cy) * dyy lands it at 97.6% — ~10-16
-  // design px too low. Correct by 0.85% of the canvas height.
-  // The pill is a small badge under the turkey, at the skin's *natural*
-  // design size: measured 235x49 design units on polaroid_1's 1080-wide
-  // canvas (the pill hugs its text, so the box only centres it). Scaling
-  // the width by dxx (1.8) drew a 425-wide plate over the turkey's head.
+  // height (52 design px) was authored for the skin's 24px font.
+  final resolvedH = math.max(h * art, resolvedFont * 1.5);
+  // Pill duduk di 178 design unit di atas dasar design skin
+  // (`bands.designHeight - (caption.y + designHeight - bands.footer)`);
+  // jarak itu diskalakan `art` seperti artwork footer. Diukur: classic
+  // dasar-185 (art 1,0), duo 166,5, landscape 84,8 (0,5), double_8 252,7
+  // (1,5), polaroid 180,5 (1,07) - selisih <=7 design unit, di dalam
+  // toleransi deteksi canvas_rect capture.
+  final bottomGap = (designH - (cy + designH - footerB)) * art;
   return CaptionDef(
-    x: cx * dxx - w / 2,
-    y: (designH - footerB + cy) * dyy - 0.0085 * layout.canvasH - resolvedH / 2,
-    w: w,
+    x: cx * dxx - ww / 2,
+    y: layout.canvasH - bottomGap - resolvedH / 2,
+    w: ww,
     h: resolvedH,
     defaultText: layoutCaption.defaultText,
     fontSize: resolvedFont,
@@ -77,6 +72,6 @@ CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
     useAccent: layoutCaption.useAccent,
     letterSpacing: skinSpacing == null
         ? layoutCaption.letterSpacing * dyy
-        : math.min(layoutCaption.letterSpacing * dyy, skinSpacing * dxx),
+        : math.min(layoutCaption.letterSpacing * dyy, skinSpacing * art),
   );
 }
