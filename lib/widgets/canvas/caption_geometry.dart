@@ -6,11 +6,16 @@ import '../../core/render/sticker/sticker_model.dart';
 /// Caption for the date pill. Theme skins define their own caption in
 /// `skin.raw['caption']` — (x, y) is the pill centre, y measured from
 /// the top of the footer band in design space — and that is what the
-/// original app renders: its pill sits at ~96.7% of the canvas height
-/// on every layout, while the layout caption puts it at ~95.1%. The
-/// layout caption stays the fallback (and the gate: no layout caption
-/// = no pill at all), and its size caps the skin size so wide canvases
-/// (grid/story) keep their measured pill size.
+/// original app renders: diukur di `ref_layout_themes` untuk 24 layout ×
+/// skin tema, pusat pill app asli selalu di posisi skin (86,2..90,1%
+/// tinggi kanvas), termasuk layout caption-atas seperti `strip_header_3`
+/// (layout caption 4,4%, ref pill 90,1%) dan `grid_frame_8` (tengah 50%,
+/// ref pill 86,2%). Slot caption-atas di ref dipakai teks decor skin.
+/// `layout.caption` menang hanya pada skin tanpa blok `caption` (skin
+/// legacy): ref `halloween`/`kawung_legacy` menaruh pill tepat di pusat
+/// `layout.caption` (strip_header_3 4,4%, single_magazine_1 8,5%). Layout
+/// caption tetap gerbang (tanpa layout caption = tanpa pill) dan tetap
+/// jadi fallback; ukuran/font selalu dari skin × `art`.
 CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   final layoutCaption = layout.caption;
   if (layoutCaption == null) return null;
