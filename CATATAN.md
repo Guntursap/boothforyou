@@ -3289,9 +3289,16 @@ Kanvas story 1080×1920: editor width 860 (≤ 2600/3, §20.4) supaya
 
 | audit | pasangan | cacat |
 |---|---|---|
-| 18 layout × 4 skin (`/tmp/hf-18`) | 104 | **0** |
-| sapu caption atas/tengah/tanpa caption (`/tmp/hf-sweep3`) | 45 | **0** |
+| 18 layout × 4 skin (`/tmp/hf-18/places`) | 72 | **0** |
+| baseline 4 layout × 8 skin (`/tmp/hf-final/places`: `polaroid_1`, `strip_classic_3`, `strip_portrait_3`, `strip_duo_2`) | 32 | **0** |
+| subtotal 22 layout (`/tmp/hf-final/places`, sama dengan 72 + 32) | 104 | **0** |
+| sapu caption atas/tengah/tanpa caption (`/tmp/hf-sweep3/places`) | 45 | **0** |
 | total | 149 | **0** |
+
+Angka 104 hanya keluar dari set 22 layout (`/tmp/hf-final/places`); set
+18 layout saja (`/tmp/hf-18/places`) menghasilkan 72 pasangan. Detail
+per pasangan: `/tmp/v18.json` (72), `/tmp/vfinal.json` (104),
+`/tmp/vsweep3.json` (45).
 
 Pengecekan posisi pill manual (band plate #FFD666 terluas di ±5% rect
 caption) pada 99 pasangan ber-caption: 0 beda >5%.
@@ -3300,9 +3307,18 @@ caption) pada 99 pasangan ber-caption: 0 beda >5%.
 
 **Tidak ada perbaikan kode pada sesi ini** — semua pasangan baru sesuai.
 Yang berubah hanya tool capture (`canvas_viewport`) dan capture ref baru;
-`lib/` tidak disentuh. Verifikasi: `flutter analyze lib test` 0 isu,
-`flutter test` 94 lulus, `legacy_layout_audit.py` subset 38 pasangan
-0 cacat (sama dengan main).
+`lib/` tidak disentuh.
+
+Verifikasi akhir (satu run, `git status` bersih di `2d7776f`):
+
+| cek | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` |
+| `flutter test` | 94 lulus |
+| `theme_layout_audit.py --ref ref_layout_themes --ours /tmp/hf-final/places` | 104 pasangan, 0 cacat |
+| `theme_layout_audit.py --ref ref_layout_themes --ours /tmp/hf-sweep3/places` | 45 pasangan, 0 cacat |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/hf-legacy-final/places` (branch) | 38 pasangan, 0 cacat |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/hf-mainbase/places` (main) | 38 pasangan, 0 cacat; 1052 entri, 0 beda status/baris vs branch |
 
 ### 21.5 Deviasi yang disengaja
 
