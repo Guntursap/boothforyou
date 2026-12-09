@@ -72,6 +72,8 @@ Widget buildPhotoContent({
   required double width,
   required double height,
   LiveSlotGesture? live,
+  int maxEdge = 2048,
+  VoidCallback? onReady,
 }) {
   Widget content = FilteredPhoto(
     photo: photo,
@@ -80,6 +82,8 @@ Widget buildPhotoContent({
     crop: crop,
     width: width,
     height: height,
+    maxEdge: maxEdge,
+    onReady: onReady,
   );
   if (mirrored) {
     content = Transform(

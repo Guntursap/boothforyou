@@ -37,6 +37,12 @@ class TemplateCanvasView extends StatelessWidget {
   /// Image loader override (golden tests pre-load assets); null = bundled.
   final AssetImageLoader? loader;
 
+  /// Batas decode foto: 2048 editor/export, 512 tile Home.
+  final int photoMaxEdge;
+
+  /// Foto satu slot selesai dimuat/decode (tile Home memakai ini).
+  final void Function(int slot)? onPhotoReady;
+
   /// Per-slot crop state (owned by the controller).
   final SlotGestureStore store;
 
@@ -61,6 +67,8 @@ class TemplateCanvasView extends StatelessWidget {
     this.backgroundOverride,
     this.captionColor,
     this.loader,
+    this.photoMaxEdge = 2048,
+    this.onPhotoReady,
     required this.store,
     this.onScaleStart,
     this.onScaleUpdate,
@@ -164,6 +172,8 @@ class TemplateCanvasView extends StatelessWidget {
             width: swPx,
             height: shPx,
             live: store.liveOf(i),
+            maxEdge: photoMaxEdge,
+            onReady: onPhotoReady == null ? null : () => onPhotoReady!(i),
           );
     return SlotTile(
       geometry: geometry,

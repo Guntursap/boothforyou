@@ -51,6 +51,12 @@ class TemplateCanvas extends StatefulWidget {
   /// Image loader override (golden tests pre-load assets); null = bundled.
   final AssetImageLoader? loader;
 
+  /// Batas decode foto: 2048 editor/export, 512 tile Home.
+  final int photoMaxEdge;
+
+  /// Foto satu slot selesai dimuat/decode (tile Home memakai ini).
+  final void Function(int slot)? onPhotoReady;
+
   const TemplateCanvas({
     super.key,
     required this.layout,
@@ -70,6 +76,8 @@ class TemplateCanvas extends StatefulWidget {
     this.backgroundOverride,
     this.captionColor,
     this.loader,
+    this.photoMaxEdge = 2048,
+    this.onPhotoReady,
   });
 
   @override
@@ -134,6 +142,8 @@ class TemplateCanvasState extends State<TemplateCanvas> {
       backgroundOverride: widget.backgroundOverride,
       captionColor: widget.captionColor,
       loader: widget.loader,
+      photoMaxEdge: widget.photoMaxEdge,
+      onPhotoReady: widget.onPhotoReady,
       store: _store,
       onScaleStart: _onScaleStart,
       onScaleUpdate: _onScaleUpdate,

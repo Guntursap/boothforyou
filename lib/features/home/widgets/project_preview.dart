@@ -2,14 +2,29 @@ import 'package:flutter/material.dart';
 
 import '../../../core/catalogue/models.dart';
 import '../../../core/image/image_loader.dart';
+import '../../../core/image/photo_source.dart';
+import '../../../core/render/photo_adjust.dart';
 import '../../../widgets/template_canvas.dart';
+import 'photos_ready_overlay.dart';
 
-/// Preview proyek: canvas template tanpa foto, memakai tanggal caption
-/// hari ini (sama seperti kartu home sebelumnya).
+/// Preview proyek di tile Home: canvas dengan foto, crop, grading, caption
+/// yang sama dengan editor.
+///
+/// [filters] wajib berisi satu [FilterDef] per slot bila ada foto yang
+/// terisi. [loading] menutup tile dengan indikator; indikator yang sama
+/// juga menutupi canvas sampai semua foto selesai dimuat.
 class ProjectPreview extends StatelessWidget {
   final LayoutTemplate template;
   final SkinDef skin;
-  final FilterDef filter;
+  final List<FilterDef> filters;
+  final List<PhotoAdjust> adjusts;
+  final List<bool> mirrored;
+  final List<SlotCrop> crops;
+  final List<PhotoSource?> photos;
+  final String captionText;
+  final Color? background;
+  final Color? captionColor;
+  final bool loading;
 
   /// Image loader override (golden/capture tests pre-load assets).
   final AssetImageLoader? loader;
@@ -18,43 +33,41 @@ class ProjectPreview extends StatelessWidget {
     super.key,
     required this.template,
     required this.skin,
-    required this.filter,
+    required this.captionText,
+    this.filters = const [],
+    this.adjusts = const [],
+    this.mirrored = const [],
+    this.crops = const [],
+    this.photos = const [],
+    this.background,
+    this.captionColor,
+    this.loading = false,
     this.loader,
   });
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.contain,
-      child: TemplateCanvas(
-        layout: template,
-        skin: skin,
-        filters: [filter],
-        photos: const [],
-        captionText: template.caption?.resolve(
-              DateTime.now(),
-              locale: Localizations.localeOf(context).languageCode,
-            ) ??
-            '',
-        displayWidth: template.canvasW,
-        loader: loader,
-      ),
-    );
-  }
-}
-
-/// Placeholder bila template proyek sudah tidak ada di katalog.
-class ProjectPreviewMissing extends StatelessWidget {
-  const ProjectPreviewMissing({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Icon(
-        Icons.broken_image_outlined,
-        color: scheme.onSurfaceVariant,
+    if (loading) return const TileLoading();
+    return PhotosReadyOverlay(
+      photos: photos,
+      builder: (onReady) => FittedBox(
+        fit: BoxFit.contain,
+        child: TemplateCanvas(
+          layout: template,
+          skin: skin,
+          filters: filters,
+          adjusts: adjusts,
+          mirrored: mirrored,
+          initialCrops: crops,
+          photos: photos,
+          captionText: captionText,
+          backgroundOverride: background,
+          captionColor: captionColor,
+          displayWidth: template.canvasW,
+          photoMaxEdge: 512,
+          onPhotoReady: onReady,
+          loader: loader,
+        ),
       ),
     );
   }
