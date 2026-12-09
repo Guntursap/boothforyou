@@ -3252,3 +3252,64 @@ portrait dan ≤ 2600/3 untuk story.
   mengklaim layout itu cocok.
 - Pill `film_roll`/`starry_night` tetap tanpa plate (skin tanpa `plate`) —
   capture ref juga tanpa pill.
+## 21. Sesi `perluasan header-footer` — story 4 layout + sapu 40 layout
+
+Prompt perluasan: audit `story_tilt_3` memberi 1 cacat `caption.pill`
+(ref False / ours True) walau pill ref kelihatan. Diverifikasi: itu artefak
+ukur, bukan cacat app.
+
+### 21.1 `story_tilt_3` rect rusak (perbaikan)
+
+`canvas_rect` yang ter-push dari capture lama = `[23, 622, 95, 753]`
+(72×131 px, aspect 0,5496) — itu thumbnail skin di carousel bawah, bukan
+kanvas (kanvas asli 334×593 di x 73..407, aspect 0,5629). Akibatnya audit
+mengukur thumbnail, bukan kanvas.
+
+Perbaikan di `tools/capture_ref_layouts.py` `canvas_viewport`: node kanvas
+selalu `content-desc` kosong dan lebar ≥ ¼ layar. Tanpa dua penjaga itu,
+layout lebar (`min_frac` 0,15) meloloskan thumbnail 72 px. Rekaman
+`story_tilt_3` di-reset lalu capture ulang → `[117, 143, 363, 580]`
+(aspect 0,5629 vs want 0,5625). Audit ulang 4 pasangan → 0 cacat
+(pill True/True, cy ref 1650,0 vs ours 1635,3).
+
+### 21.2 Capture: 18 layout × 4 skin lengkap + 40 layout sapu
+
+| kelompok | layout | hasil |
+|---|---|---|
+| story (18) | `story_tilt_3`, `story_round_3`, `story_hero_4`, `story_grid_8`, `story_strips_8` | 20 pasangan ok, rect terverifikasi |
+| pelengkap 18 | `collage_ring_7/ball_drop`, `single_magazine_1/ball_drop` | ok |
+| caption ATAS | `strip_header_3`, `strip_header_4`, `single_magazine_1`, `story_magazine_1`, `story_grid_4` | 12 pasangan |
+| caption TENGAH | `grid_frame_8` | 1 pasangan |
+| TANPA caption | `single_bleed_1`, `single_soft_1`, `single_square_bleed_1`, `collage_overlap_2`, `collage_venn_3`, `collage_pile_3`, `collage_steps_4`, semua grid (28) | 32 pasangan |
+
+Kanvas story 1080×1920: editor width 860 (≤ 2600/3, §20.4) supaya
+`editor.png` tidak terpotong viewport.
+
+### 21.3 Hasil audit (render dulu, tanpa perbaikan kode)
+
+| audit | pasangan | cacat |
+|---|---|---|
+| 18 layout × 4 skin (`/tmp/hf-18`) | 104 | **0** |
+| sapu caption atas/tengah/tanpa caption (`/tmp/hf-sweep3`) | 45 | **0** |
+| total | 149 | **0** |
+
+Pengecekan posisi pill manual (band plate #FFD666 terluas di ±5% rect
+caption) pada 99 pasangan ber-caption: 0 beda >5%.
+
+### 21.4 Kesimpulan
+
+**Tidak ada perbaikan kode pada sesi ini** — semua pasangan baru sesuai.
+Yang berubah hanya tool capture (`canvas_viewport`) dan capture ref baru;
+`lib/` tidak disentuh. Verifikasi: `flutter analyze lib test` 0 isu,
+`flutter test` 94 lulus, `legacy_layout_audit.py` subset 38 pasangan
+0 cacat (sama dengan main).
+
+### 21.5 Deviasi yang disengaja
+
+- Sapu pakai 1 skin (`trick_or_treat`) per layout, bukan 4: tujuannya
+  menutup kelas layout (caption atas/tengah/tanpa caption), bukan
+  kelas skin. 18 layout utama tetap 4 skin.
+- 2 capture gagal lalu diulang sampai ok: `collage_ring_7/ball_drop`
+  (app berhenti di sheet `Pilih layout` setelah layout sebelumnya, perlu
+  relaunch), `single_magazine_1/ball_drop` (PNG terpotong saat app
+  ditangkap mid-write, capture ulang).
