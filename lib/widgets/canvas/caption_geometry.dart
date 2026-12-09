@@ -13,9 +13,13 @@ import '../../core/render/sticker/sticker_model.dart';
 /// ref pill 86,2%). Slot caption-atas di ref dipakai teks decor skin.
 /// `layout.caption` menang hanya pada skin tanpa blok `caption` (skin
 /// legacy): ref `halloween`/`kawung_legacy` menaruh pill tepat di pusat
-/// `layout.caption` (strip_header_3 4,4%, single_magazine_1 8,5%). Layout
-/// caption tetap gerbang (tanpa layout caption = tanpa pill) dan tetap
-/// jadi fallback; ukuran/font selalu dari skin × `art`.
+/// `layout.caption` (strip_header_3 4,4%, single_magazine_1 8,5%). Satu
+/// pengecualian disengaja per kelas layout: (1) layout dengan
+/// `captionSpace` > 0 (>25% kanvas di puncak disediakan untuk pill, artwork
+/// header + `themeSlots` sudah diturunkan di JSON); (2) layout caption-
+/// TENGAH (`grid_frame_8`) menaruh pill di pusat lubang grid slot temanya.
+/// Ukuran/font tetap dari skin. Layout caption tetap gerbang (tanpa layout
+/// caption = tanpa pill) dan tetap jadi fallback.
 CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   final layoutCaption = layout.caption;
   if (layoutCaption == null) return null;
@@ -65,9 +69,54 @@ CaptionDef? resolveCaption(LayoutTemplate layout, SkinDef skin) {
   // (1,5), polaroid 180,5 (1,07) - selisih <=7 design unit, di dalam
   // toleransi deteksi canvas_rect capture.
   final bottomGap = (designH - (cy + designH - footerB)) * art;
+  // Dua kelas layout memakai rect caption layout alih-alih posisi footer
+  // skin, ukuran/font tetap dari skin supaya pill tidak berubah jadi
+  // selebar slot. 55 layout lain tetap di posisi skin (diukur di
+  // `ref_layout_themes`, CATATAN §22.3).
+  final layoutCx = layoutCaption.x + layoutCaption.w / 2;
+  final layoutCy = layoutCaption.y + layoutCaption.h / 2;
+  // Pill di puncak hanya untuk layout yang menyediakan pitanya di JSON
+  // (`captionSpace` > 0: artwork header + themeSlots sudah diturunkan).
+  // Tanpa pita itu pill di atas cuma menimpa banner header — hasil ukur
+  // 2026-12: strip_header_3/4 jadi ruang mati 0..140 dan jarak banner ke
+  // foto 16 design, jadi dua layout itu kembali ke posisi skin.
+  final topBand = layout.captionSpace > 0 && layoutCy < layout.canvasH * 0.25;
+  final midBand = layout.captionSpace <= 0 &&
+      layoutCy >= layout.canvasH * 0.25 &&
+      layoutCy < layout.canvasH * 0.75;
+  final double pillCx, pillCy;
+  if (topBand) {
+    pillCx = layoutCx;
+    pillCy = layoutCy;
+  } else if (midBand) {
+    // Pusat lubang = pusat bbox slot yang benar-benar digambar skin, bukan
+    // pusat `layout.caption`: grid tema di-deflate ke badan skin
+    // (grid_frame_8 themeSlots 93..984 x 192..828 -> lubang 538,5 / 510),
+    // sedangkan pusat caption layout (540 / 540) jatuh 30 design di bawah
+    // lubangnya. Untuk skin tanpa `themeSlots` tetap pusat layout caption.
+    final rects = layout.themeSlots;
+    if (rects != null && rects.isNotEmpty) {
+      var x0 = rects.first.x, x1 = rects.first.x + rects.first.w;
+      var y0 = rects.first.y, y1 = rects.first.y + rects.first.h;
+      for (final r in rects.skip(1)) {
+        x0 = math.min(x0, r.x);
+        x1 = math.max(x1, r.x + r.w);
+        y0 = math.min(y0, r.y);
+        y1 = math.max(y1, r.y + r.h);
+      }
+      pillCx = (x0 + x1) / 2;
+      pillCy = (y0 + y1) / 2;
+    } else {
+      pillCx = layoutCx;
+      pillCy = layoutCy;
+    }
+  } else {
+    pillCx = cx * dxx;
+    pillCy = layout.canvasH - bottomGap;
+  }
   return CaptionDef(
-    x: cx * dxx - ww / 2,
-    y: layout.canvasH - bottomGap - resolvedH / 2,
+    x: pillCx - ww / 2,
+    y: pillCy - resolvedH / 2,
     w: ww,
     h: resolvedH,
     defaultText: layoutCaption.defaultText,

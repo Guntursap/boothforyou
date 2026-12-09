@@ -22,22 +22,27 @@ void main() {
   ({double x, double y}) center(CaptionDef c) =>
       (x: c.x + c.w / 2, y: c.y + c.h / 2);
 
-  test('strip_header_3 caption-atas tetap di pill skin (bawah)', () {
-    final c = resolve('strip_header_3', 'trick_or_treat');
-    expect(c.w, 230);
-    expect(c.fontSize, 24);
-    // Pusat pill = canvasH - bottomGap = 1800 - 178 = 1622 (ref 1621,2).
-    expect(center(c).y, closeTo(1622, 1));
-    expect(center(c).x, closeTo(300, 1));
+  test('strip_header_3/4 tanpa captionSpace: pill ikut skin (bawah)', () {
+    final c3 = resolve('strip_header_3', 'trick_or_treat');
+    expect(c3.w, 230);
+    expect(c3.fontSize, 24);
+    // captionSpace 0 -> posisi footer skin: 1800 - 178 = 1622.
+    expect(center(c3).x, closeTo(300, 1));
+    expect(center(c3).y, closeTo(1622, 1));
+
+    final c4 = resolve('strip_header_4', 'trick_or_treat');
+    expect(center(c4).x, closeTo(300, 1));
+    expect(center(c4).y, closeTo(1622, 1));
   });
 
-  test('grid_frame_8 (layout caption di tengah) pakai pill skin', () {
+  test('grid_frame_8 (slot caption di tengah) pill di lubang tengah', () {
     final c = resolve('grid_frame_8', 'trick_or_treat');
-    // art 0,9: pill 230x0,9, pusat 1080 - 178x0,9 = 919,8 (ref 931,4).
+    // Pusat lubang grid tema: bbox themeSlots 93..984,1 x 192..828,1 ->
+    // (538,6 / 510,1). Ukuran tetap dari skin (art 0,9).
     expect(c.w, closeTo(207, 0.1));
     expect(c.fontSize, closeTo(21.6, 0.01));
-    expect(center(c).y, closeTo(919.8, 1));
-    expect(center(c).x, closeTo(540, 1));
+    expect(center(c).x, closeTo(538.6, 1));
+    expect(center(c).y, closeTo(510.1, 1));
   });
 
   test('landscape_strip_3 menskalakan pill dengan art 0,5', () {

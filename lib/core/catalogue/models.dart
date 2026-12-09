@@ -151,6 +151,12 @@ class LayoutTemplate {
   /// secara bergilir. Kosong = jalur lama (anchor + jitter acak).
   final List<Map<String, dynamic>> stickerSlots;
 
+  /// Ruang di puncak kanvas yang disediakan untuk pill caption (unit design,
+  /// JSON `captionSpace`). Skin tema menarik artwork band header turun
+  /// sebesar ini supaya pill tanggal di layout caption-atas tidak menimpa
+  /// banner/script header skin. 0 = perilaku lama.
+  final double captionSpace;
+
   const LayoutTemplate({
     required this.id,
     required this.name,
@@ -165,6 +171,7 @@ class LayoutTemplate {
     required this.caption,
     this.themeSlots,
     this.stickerSlots = const [],
+    this.captionSpace = 0,
   });
   factory LayoutTemplate.fromJson(Map<String, dynamic> j) => LayoutTemplate(
         id: j['id'] as String,
@@ -192,6 +199,7 @@ class LayoutTemplate {
         caption: j['caption'] == null
             ? null
             : CaptionDef.fromJson(j['caption'] as Map<String, dynamic>),
+        captionSpace: (j['captionSpace'] as num?)?.toDouble() ?? 0,
       );
 }
 
