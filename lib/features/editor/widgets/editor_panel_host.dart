@@ -57,30 +57,24 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
   /// Batas atas tinggi panel sebagai bagian dari tinggi layar.
   static const _maxScreenFraction = 0.45;
 
-  /// Tinggi pilihan user lewat handle; null = ikut tinggi isi tool.
-  double? _panelHeight;
-
-  /// Tool yang tingginya dipin; pindah tool kembali ke tinggi isi.
-  EditorTool? _pinnedTool;
-
-  /// Tinggi konten tiap tool, dihitung dari tinggi widget yang dipakai
-  /// panelnya. `Column`/`ListView` fill tidak memberi tinggi intrinsik,
-  /// jadi angkanya ditulis di sini.
-  static double _contentHeight(EditorController c) => switch (c.tool) {
-        // fotoHint 1 baris (13sp) 18 + 8 + tombol + pad list 12*2.
-        EditorTool.foto => c.hasSelection
-            ? 12 + 18 + 8 + 56 + 12 // ikon 24 + 2 + label 14 + pad 8
-            : 12 + 18 + 8 + 48 + 12, // OutlinedButton 48
+  /// Tinggi panel per tool. Baris opsional ikut menentukan tinggi (baris
+  /// warna tanggal hilang pada layout tanpa caption, isi Teks memendek saat
+  /// toggle show mati); memilih/menghapus foto tidak mengubahnya.
+  static double _panelHeight(EditorController c) => switch (c.tool) {
+        // hint 18 + 8 + tombol 5 ikon + pad list 12*2.
+        EditorTool.foto => 120,
         // pad 10 + judul 21 + pad 8 + tile 100 + 4 + teks 18 + pad 10.
-        EditorTool.layout => 10 + 21 + 8 + 100 + 4 + 18 + 10,
-        // carousel 144 + baris warna (27 + 6 + 36) x2 + pad bawah 12.
-        EditorTool.bingkai => 144 + 69 + 69 + 12 + 16,
+        EditorTool.layout => 171,
+        // carousel 140 + 2 baris warna (80 + 87) + pad bawah 12; tanpa
+        // caption baris warna tanggal hilang.
+        EditorTool.bingkai => c.layout.caption != null ? 319 : 232,
         // strip 84 + 2 + label 18 + pad 8/4 + slider row 48 + bottom pad 8.
-        EditorTool.filter => 8 + 84 + 2 + 18 + 4 + 48 + 6,
-        // SelectHint (ikon 40 + 12 + teks 18) atau strip 64 + slider 48.
-        EditorTool.atur => c.hasSelection ? 64 + 48 + 4 : 70,
-        // pad 12 + judul 18 + 2 toggle 48 + 4 + TextField 56 + pad 12.
-        EditorTool.teks => 12 + 18 + 48 + 48 + 4 + 56 + 12,
+        EditorTool.filter => 170,
+        // strip 64 + slider 48 + pad 4.
+        EditorTool.atur => 116,
+        // pad 12 + judul 19 + 2 toggle 48 + 4 + TextField 48 + pad 12; tanpa
+        // toggle tanggal dan TextField isinya 91 (dipangkas ke minPanel).
+        EditorTool.teks => c.showCaption ? 198 : 91,
       };
 
   Widget _panel(BuildContext context) {
@@ -178,10 +172,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
     final c = widget.controller;
     final maxPanel = MediaQuery.sizeOf(context).height * _maxScreenFraction;
     final minPanel = _minPanelHeight.clamp(0.0, maxPanel).toDouble();
-    final pinned = _pinnedTool == c.tool && _panelHeight != null;
-    final panelH = (pinned ? _panelHeight! : _contentHeight(c))
-        .clamp(minPanel, maxPanel)
-        .toDouble();
+    final panelH = _panelHeight(c).clamp(minPanel, maxPanel).toDouble();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -194,14 +185,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _PanelDragHandle(
-                key: const ValueKey('panelHandle'),
-                onDragUpdate: (dy) => setState(() {
-                  // Drag ke atas (dy < 0) menambah tinggi panel.
-                  _pinnedTool = c.tool;
-                  _panelHeight = (panelH - dy).clamp(minPanel, maxPanel);
-                }),
-              ),
+              const _PanelHandle(key: ValueKey('panelHandle')),
               SizedBox(
                 key: const ValueKey('panelContent'),
                 height: panelH,
@@ -216,28 +200,22 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
   }
 }
 
-/// Grip untuk mengubah tinggi panel; `onDragUpdate` menerima delta dy
-/// (negatif = ke atas).
-class _PanelDragHandle extends StatelessWidget {
-  final ValueChanged<double> onDragUpdate;
-
-  const _PanelDragHandle({super.key, required this.onDragUpdate});
+/// Grip visual sheet. Tinggi panel tetap per tool, jadi grip ini tidak
+/// lagi menerima gesture.
+class _PanelHandle extends StatelessWidget {
+  const _PanelHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onVerticalDragUpdate: (d) => onDragUpdate(d.delta.dy),
-      child: SizedBox(
-        height: 20,
-        child: Center(
-          child: Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
-            ),
+    return SizedBox(
+      height: 20,
+      child: Center(
+        child: Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.outlineVariant,
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
       ),
