@@ -44,12 +44,43 @@ DecorPlacement? placeDecor(
   final footerB = (bands?['footer'] as num?)?.toDouble() ?? 0;
   final ww = (item['width'] as num).toDouble() * art * scale;
   final hh = (item['height'] as num).toDouble() * art * scale;
-  // Anchor x juga skala artwork: ref landscape menaruh pumpkin di x0=57,5
-  // (authored 98,5·0,5 = 49,2) dan footer_2 di 1710 (authored 510,25·0,5 =
-  // 255 dari kiri untuk anchor right -> 1800-255+63 = 1608... diukur
-  // 1709,6 = 1800 - 90,4 = 1800 - (126,5·0,5 + 27)). Yang cocok di semua
-  // layout: tepi canvas jadi acuan, `art` jadi skala jarak.
-  final ax = (item['x'] as num).toDouble() * art * scale;
+  // Anchor x mengikuti tepi kanvas untuk skin ber-`bands`: `x` authored di
+  // kanvas design skin (600 wide), sementara kanvas layout bisa jauh lebih
+  // lebar (landscape 1800). `x * art` menumpuk semua artwork skin 600-wide
+  // di seperenam kiri — terukur di `ref_layout_themes`: script
+  // `happy_thanksgiving` duduk di x 46..260 padahal ref 797..1010, turkey
+  // footer di 68..232 padahal ref 818..982. Ref menaruh item anchor kiri
+  // dari tepi kiri, anchor kanan dari tepi kanan, anchor tengah di pusat
+  // kanvas; `art` hanya menskalakan jaraknya. Kanvas selebar design skin
+  // (strip 600-wide) menghasilkan angka yang sama seperti sebelumnya, dan
+  // `strip_double_8`/`story_*` (lebih lebar dari 600) ikut terpusat.
+  final designW = (bands?['designWidth'] as num?)?.toDouble();
+  final itemX = (item['x'] as num).toDouble();
+  final anchorName = item['anchor'] as String?;
+  // `x` authored adalah PUSAT item (bukan tepi): ref menaruh item ber-anchor
+  // kiri sejauh `x` dari tepi kiri, item ber-anchor kanan sejauh
+  // `designW - x` dari tepi kanan, dan item tengah di pusat kanvas — lalu
+  // badannya digeser setengah lebarnya. Diukur ulang di `ref_layout_themes`
+  // setelah aturan tepi dipasang: bbox band `strip_header_3` footer
+  // 4..596 vs 4..574 (varian tepi 98..510), `landscape_strip_3` footer
+  // 33..1796 vs 40..1760, `story_tilt_3` footer 4..1076 vs 6..1038.
+  final double left;
+  if (bands == null || designW == null || designW <= 0) {
+    final ax = itemX * art * scale;
+    left = switch (anchorName) {
+      'right' => ax - ww,
+      'left' => ax,
+      _ => ax - ww / 2,
+    };
+  } else {
+    final canvasW = layout.canvasW * scale;
+    final centerX = switch (anchorName) {
+      'left' => itemX * art * scale,
+      'right' => canvasW - (designW - itemX) * art * scale,
+      _ => canvasW / 2 + (itemX - designW / 2) * art * scale,
+    };
+    left = centerX - ww / 2;
+  }
   double ay;
   if (bands == null) {
     ay = (item['y'] as num).toDouble() * scale;
@@ -79,16 +110,7 @@ DecorPlacement? placeDecor(
   // The original draws decor at its authored size in canvas design units
   // (measured on trick_or_treat, pass_the_pie and happy_thanksgiving):
   // no height-fraction scaling and no per-band capping.
-  var left = ax;
   final top = ay - hh / 2;
-  switch (item['anchor'] as String?) {
-    case 'left':
-      break;
-    case 'right':
-      left -= ww;
-    default:
-      left -= ww / 2;
-  }
   final shape = item['shape'] as String?;
   final asset = item['asset'] as String?;
   if (shape == null && asset == null) return null;
