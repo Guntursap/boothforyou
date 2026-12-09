@@ -63,6 +63,13 @@ def resolved_caption(layout, skin):
     atas band footer, dan rect-nya dipakai apa adanya; `layout.caption` hanya
     fallback + gerbang. Tanpa ini metrik pill mengukur rect layout dan
     melewatkan sebagian pill.
+
+    `anchor` + `layout_cx/cy` + `skin_cx/cy` (unit design) melaporkan
+    perbedaan dua acuan itu: verdict `caption.pill_pos_*` memakai piksel
+    ref, sedangkan `caption.anchor` menunjukkan acuan mana yang dipakai
+    render. Diukur di `ref_layout_themes`: pill app asli selalu di posisi
+    skin (83,0..90,1% tinggi kanvas) walau `layout.caption` di atas/tengah,
+    dan `layout.caption` menang hanya pada skin tanpa blok `caption`.
     """
     lc = layout.get("caption")
     cap = skin.get("caption")
@@ -96,6 +103,11 @@ def resolved_caption(layout, skin):
         "y": canvas_h - bottom_gap - height / 2,
         "width": w * art,
         "height": height,
+        "anchor": "skin",
+        "layout_cx": float(lc["x"]) + float(lc["width"]) / 2,
+        "layout_cy": float(lc["y"]) + float(lc["height"]) / 2,
+        "skin_cx": cx * dxx,
+        "skin_cy": canvas_h - bottom_gap - height / 2,
     }
 
 
@@ -166,8 +178,151 @@ def _pill_rows(mask, min_span):
     return max(runs, key=lambda r: r[1] - r[0] + 1)
 
 
-def caption_metrics(px, k, skin, caption):
+def _row_runs(row):
+    """Run horizontal `(x0, x1)` inklusif dari satu baris mask."""
+    idx = np.nonzero(row)[0]
+    if idx.size == 0:
+        return []
+    breaks = np.nonzero(np.diff(idx) > 1)[0]
+    starts = [int(idx[0])] + [int(idx[b + 1]) for b in breaks]
+    ends = [int(idx[b]) for b in breaks] + [int(idx[-1])]
+    return list(zip(starts, ends))
+
+
+def _row_runs(row):
+    """Run horizontal `(x0, x1)` inklusif dari satu baris mask."""
+    idx = np.nonzero(row)[0]
+    if idx.size == 0:
+        return []
+    breaks = np.nonzero(np.diff(idx) > 1)[0]
+    starts = [int(idx[0])] + [int(idx[b + 1]) for b in breaks]
+    ends = [int(idx[b]) for b in breaks] + [int(idx[-1])]
+    return list(zip(starts, ends))
+
+
+def pill_position(px, k, skin, expected_w, expected_h, pos_hint=None):
+    """Bbox pill (pusat + ukuran, unit design) dari SELURUH kanvas.
+
+    Kalau jendela `caption_metrics` ikut rect hitungan sendiri, verdict
+    posisi tidak bisa menangkap bug kelas "pill ada di tempat lain": rect
+    yang salah memindahkan jendelanya. Deteksi karena itu penuh kanvas, lalu
+    penyaringnya per RUN baris (bukan bentang baris): `grid_frame_8` punya
+    bingkai slot berwarna plate pada baris yang sama dengan pill, sehingga
+    bentang baris melompat 400 px dan pill-nya sendiri hilang. Run yang
+    panjangnya dekat lebar pill dikelompokkan per kolom (overlap x, gap
+    baris <= 2) lalu dinilai bentuk.
+
+    Kandidat di dalam jendela `pos_hint` (2 lebar x 2 tinggi pill, ditaksir
+    dari dua acuan posisi) dipilih lebih dulu; tanpa kandidat di sana
+    deteksinya jatuh ke seluruh kanvas. Dengan urutan itu pill yang
+    dipindahkan jauh oleh kode tetap tertangkap (jendela kosong -> kandidat
+    global), sedangkan artwork kuning yang bentuknya mirip pill tidak
+    menang hanya karena ukurannya lebih dekat angka harapan.
+    """
+    plate = (skin.get("plate") or {}).get("color")
+    if not plate:
+        return None
+    plate_rgb = base.hex_rgb(plate, (255, 255, 255))
+    mask = np.abs(px - plate_rgb).max(axis=2) <= PILL_RGB
+    if not mask.any():
+        return None
+    exp_w, exp_h = expected_w / k, expected_h / k
+    lo, hi = 0.6 * exp_w, 1.5 * exp_w
+    blocks = []  # [x0, x1, last_row, first_row]
+    for i, row in enumerate(mask):
+        for x0, x1 in _row_runs(row):
+            if not (lo <= x1 - x0 + 1 <= hi):
+                continue
+            for b in blocks:
+                if b[2] >= i - 2 and x0 <= b[1] + 2 and x1 >= b[0] - 2:
+                    b[0], b[1] = min(b[0], x0), max(b[1], x1)
+                    b[2] = i
+                    break
+            else:
+                blocks.append([x0, x1, i, i])
+    cands = []
+    for x0, x1, last, first in blocks:
+        w, h = x1 - x0 + 1, last - first + 1
+        if not (1.0 <= h <= 2.2 * exp_h):
+            continue
+        score = abs(w - exp_w) / exp_w + 0.5 * abs(h - exp_h) / exp_h
+        cands.append([score, x0, first, x1, last])
+    if not cands:
+        return None
+    pool = cands
+    if pos_hint is not None:
+        hx, hy = pos_hint
+        near = [c for c in cands
+                if abs((c[1] + c[3] + 1) / 2.0 * k - hx) <= expected_w
+                and abs((c[2] + c[4] + 1) / 2.0 * k - hy) <= expected_h]
+        if near:
+            pool = near
+    score, bx0, by0, bx1, by1 = min(pool, key=lambda c: c[0])
+    return {
+        "pos_cx": round((bx0 + bx1 + 1) / 2.0 * k, 1),
+        "pos_cy": round((by0 + by1 + 1) / 2.0 * k, 1),
+        "pos_w": round((bx1 - bx0 + 1) * k, 1),
+        "pos_h": round((by1 - by0 + 1) * k, 1),
+        "pos_n_cand": len(cands),
+        "pos_score": round(score, 3),
+    }
+
+
+def band_bbox(px, k, rect, color, skip=None, canvas=None):
+    """Bbox piksel non-background di strip band (unit design), atau None.
+
+    Satu piksel tepi kanvas dipotong di sisi yang benar-benar menyentuh tepi
+    kanvas: capture ref menggambar garis gelap 1 px di tepi kanvas
+    (`happy_thanksgiving` baris 0 = (64,18,24) di seluruh lebar), sehingga
+    tanpa inset bbox ref selalu 0..lebar penuh dan verdict x hanya mengukur
+    artefak capture. Sisi strip yang di tengah kanvas TIDAK dipotong: strip
+    tipis (`strip_classic_3` header 31,5 design) isinya cuma puncak glyph,
+    dan memotong 1 px di situ membuang seluruh isi ref.
+    """
+    if rect is None:
+        return None
+    x0, y0, x1, y1 = _clip(rect, k)
+    h, w = px.shape[:2]
+    x0, x1 = max(x0, 0), min(x1, w)
+    y0, y1 = max(y0, 0), min(y1, h)
+    if canvas is not None:
+        cw, ch = float(canvas[0]), float(canvas[1])
+        if abs(float(rect[0])) < 0.5:
+            x0 += 1
+        if abs(float(rect[2]) - cw) < 0.5:
+            x1 -= 1
+        if abs(float(rect[1])) < 0.5:
+            y0 += 1
+        if abs(float(rect[3]) - ch) < 0.5:
+            y1 -= 1
+    if x1 <= x0 or y1 <= y0:
+        return None
+    m = np.abs(px[y0:y1, x0:x1] - color).max(axis=2) > base.COLOR_TOL
+    if skip is not None:
+        sx0, sy0, sx1, sy1 = _clip(skip, k)
+        m[max(sy0 - y0, 0):max(sy1 - y0, 0),
+          max(sx0 - x0, 0):max(sx1 - x0, 0)] = False
+    ys, xs = np.nonzero(m)
+    if ys.size == 0:
+        return None
+    bx0, bx1 = x0 + int(xs.min()), x0 + int(xs.max())
+    by0, by1 = y0 + int(ys.min()), y0 + int(ys.max())
+    return {
+        "x0": round(bx0 * k, 1),
+        "y0": round(by0 * k, 1),
+        "x1": round((bx1 + 1) * k, 1),
+        "y1": round((by1 + 1) * k, 1),
+        "w": round((bx1 - bx0 + 1) * k, 1),
+        "h": round((by1 - by0 + 1) * k, 1),
+    }
+
+
+def caption_metrics(px, k, skin, caption, pos=None):
     """Kehadiran pill, pusat/tinggi piksel teks, dan warnanya.
+
+    `pos` = hasil `pill_position` (posisi pill dari seluruh kanvas): dipakai
+    verdict `caption.pill_pos_x/y`, bukan `cy`/`pill_cy` yang ikut metrik
+    font/window rect.
 
     Fill-fraction pill tidak sebanding antar sisi: render test memakai Ahem
     (glyph kotak penuh) sehingga pill kita hampir tertutup teks. Karena itu
@@ -186,6 +341,8 @@ def caption_metrics(px, k, skin, caption):
     plate = (skin.get("plate") or {}).get("color")
     plate_rgb = base.hex_rgb(plate, (255, 255, 255)) if plate else None
     out = {"pill": 0.0, "pill_w": 0.0, "pill_h": 0.0, "present": False}
+    if pos:
+        out.update(pos)
     if plate_rgb is not None:
         mask = np.abs(win - plate_rgb).max(axis=2) <= PILL_RGB
         # Ahem menutup pill hampir penuh: sisa plate hanya garis tepi tipis,
@@ -250,14 +407,33 @@ def pair_metrics(ref_px, our_px, k_ref, k_our, design, layout, skin):
         skip = (caption["x"], caption["y"],
                 caption["x"] + caption["width"],
                 caption["y"] + caption["height"])
-    out = {"sticker": {}, "caption": {}}
+    out = {"sticker": {}, "caption": {}, "frame": {}, "frame_share": {}}
     sides = (("ref", ref_px, k_ref), ("ours", our_px, k_our))
     for name, rect in (("header", header), ("footer", footer)):
         for side, px, k in sides:
             out["sticker"].setdefault(name, {})[side] = foreign_share(
                 px, k, rect, band_rgb, skip)
+    pos_hint = None
+    if caption:
+        pos_hint = (caption["x"] + caption["width"] / 2,
+                    caption["y"] + caption["height"] / 2)
     for side, px, k in sides:
-        out["caption"][side] = caption_metrics(px, k, skin, caption)
+        pos = None
+        if caption and caption.get("width") and caption.get("height"):
+            pos = pill_position(px, k, skin, caption["width"],
+                                caption["height"], pos_hint)
+        out["caption"][side] = caption_metrics(px, k, skin, caption, pos)
+    window_h, window_f = band_windows(design, layout, skin)
+    for name, rect in (("header", window_h), ("footer", window_f)):
+        for side, px, k in sides:
+            # Tanpa `skip`: bbox band yang dipotong rect caption berubah
+            # jadi sliver (artwork footer skin tema duduk di bawah pill),
+            # sehingga verdict frame ikut goyang oleh posisi pill. Posisi
+            # pill dinilai terpisah oleh `caption.pill_pos_*`.
+            out["frame"].setdefault(name, {})[side] = band_bbox(
+                px, k, rect, band_rgb, canvas=design)
+            out["frame_share"].setdefault(name, {})[side] = foreign_share(
+                px, k, rect, band_rgb)
     return out
 
 
@@ -273,7 +449,86 @@ def compare_row(name, r, o, tol):
     }
 
 
-def rows_for(metrics, caption_rect=None):
+def band_windows(design, layout, skin):
+    """Rect jendela artwork band: setebal band authored skin, bukan celah slot.
+
+    `band_rects` mengikuti celah antar slot (untuk metrik piksel asing yang
+    lama) — di layout wide celah itu cuma 29,6 design sementara artwork
+    header-nya 185 design × art 0,5 = 92,5, jadi bbox band terpotong di
+    tengah artwork dan verdict x hanya mengukur 1-2 piksel teratas. Jendela
+    di sini memakai tebal band authored (`bands.header`/`bands.footer` ×
+    `art`), yaitu wilayah tempat artwork band benar-benar digambar.
+    """
+    bands = skin.get("bands")
+    if not isinstance(bands, dict):
+        return None, None
+    width, height = float(design[0]), float(design[1])
+    dw = float(bands.get("designWidth") or width)
+    dh = float(bands.get("designHeight") or height)
+    dxx, dyy = width / dw, height / dh
+    art = min(dxx, 1.5 * dyy)
+    header_b = float(bands.get("header") or 0) * art
+    footer_b = float(bands.get("footer") or 0) * art
+    header = (0.0, 0.0, width, min(height, header_b)) if header_b > 0 else None
+    footer = ((0.0, max(0.0, height - footer_b), width, height)
+              if footer_b > 0 else None)
+    return header, footer
+
+
+def frame_rows(metrics, design):
+    """Baris verdict frame band: defisit piksel + bbox artwork per sisi.
+
+    `sticker.foreign_<band>` lama hanya menangkap render yang MENAMBAH
+    artwork (surplus). Kelas cacat wide yang lolos di §20/§21 justru
+    kebalikannya: artwork band tidak tergambar / tergeser keluar kanvas,
+    jadi strip kita kosong. `frame.<band>_deficit` = share ref - share
+    render (cermin surplus), dan `frame.<band>.<axis>` membandingkan bbox
+    piksel non-background strip itu di unit design.
+    """
+    rows = []
+    if not design:
+        return rows
+    cw, ch = float(design[0]), float(design[1])
+    for name, pair in (metrics.get("frame_share") or {}).items():
+        r, o = pair.get("ref"), pair.get("ours")
+        deficit = None if r is None or o is None else round(r - o, 4)
+        rows.append({
+            "metric": f"frame.{name}_deficit",
+            "ref": r,
+            "ours": o,
+            "delta": deficit,
+            "tol": FOREIGN_TOL,
+            "ok": deficit is None or deficit <= FOREIGN_TOL,
+        })
+    for name, pair in (metrics.get("frame") or {}).items():
+        r, o = pair.get("ref"), pair.get("ours")
+        if r is None and o is None:
+            rows.append({"metric": f"frame.{name}", "ref": None, "ours": None,
+                         "delta": None, "tol": None, "ok": True})
+            continue
+        for axis in ("x0", "x1", "w"):
+            rows.append(_axis_row(f"{name}.{axis}",
+                                  None if r is None else r[axis],
+                                  None if o is None else o[axis],
+                                  round(0.05 * cw, 1)))
+        for axis in ("y0", "y1", "h"):
+            rows.append(_axis_row(f"{name}.{axis}",
+                                  None if r is None else r[axis],
+                                  None if o is None else o[axis],
+                                  round(0.05 * ch, 1)))
+    return rows
+
+
+def _axis_row(name, r, o, tol):
+    if r is None or o is None:
+        # Satu sisi punya artwork band, satunya tidak: strip hilang seluruhnya
+        # (mis. footer wide yang tergambar di luar kanvas).
+        return {"metric": f"frame.{name}", "ref": r, "ours": o,
+                "delta": None, "tol": tol, "ok": False}
+    return compare_row(f"frame.{name}", r, o, tol)
+
+
+def rows_for(metrics, caption_rect=None, design=None):
     """Baris metrik: strip band dinilai; caption relatif yang jadi verdict."""
     rows = []
     for name, pair in metrics["sticker"].items():
@@ -293,6 +548,7 @@ def rows_for(metrics, caption_rect=None):
             "tol": FOREIGN_TOL,
             "ok": surplus is None or surplus <= FOREIGN_TOL,
         })
+    rows.extend(frame_rows(metrics, design))
     cr, co = metrics["caption"].get("ref"), metrics["caption"].get("ours")
     if cr is None or co is None:
         rows.append({"metric": "caption",
@@ -315,6 +571,25 @@ def rows_for(metrics, caption_rect=None):
         rows.append({"metric": f"caption.{key}", "ref": r, "ours": o,
                      "delta": None if not r and not o
                      else round(abs(r - o), 1), "tol": None, "ok": True})
+    # Verdict posisi pill: bbox dari seluruh kanvas, bukan `cy`/`pill_cy`
+    # yang ikut metrik font/window rect. Skin tanpa `plate` tidak punya pill
+    # di kedua sisi, jadi barisnya dinonaktifkan (ok=True) secara eksplisit.
+    for key, tol in (("pos_cy", round(0.05 * float(design[1]), 1)
+                      if design else None),
+                     ("pos_cx", round(0.05 * float(design[0]), 1)
+                      if design else None)):
+        metric = "caption.pill_pos_y" if key == "pos_cy" else "caption.pill_pos_x"
+        r, o = cr.get(key), co.get(key)
+        if r is None and o is None:
+            rows.append({"metric": metric, "ref": None, "ours": None,
+                         "delta": None, "tol": tol, "ok": True})
+        elif r is None or o is None:
+            rows.append({"metric": metric,
+                         "ref": "tidak terdeteksi" if r is None else r,
+                         "ours": "tidak terdeteksi" if o is None else o,
+                         "delta": None, "tol": tol, "ok": False})
+        else:
+            rows.append(compare_row(metric, r, o, tol))
     # Posisi absolut `cy` ikut metrik font (ref memakai font app, render test
     # memakai Ahem): informasi saja. Verdict dipindah ke posisi RELATIF
     # terhadap pusat rect caption yang sama di kedua sisi.
@@ -326,6 +601,19 @@ def rows_for(metrics, caption_rect=None):
         rows.append({"metric": "caption.cy", "ref": cr.get("cy"),
                      "ours": co.get("cy"), "delta": None, "tol": None,
                      "ok": True})
+    if caption_rect and "layout_cy" in caption_rect:
+        # Informasi, bukan verdict: dua acuan posisi pill (layout vs skin)
+        # dilaporkan berdampingan. Konfliknya diukur di CATATAN; yang
+        # mengikat tetap `caption.pill_pos_*` (ref vs render).
+        rows.append({
+            "metric": "caption.anchor",
+            "ref": round(float(caption_rect["layout_cy"]), 1),
+            "ours": round(float(caption_rect["skin_cy"]), 1),
+            "delta": round(abs(float(caption_rect["layout_cy"])
+                               - float(caption_rect["skin_cy"])), 1),
+            "tol": None,
+            "ok": True,
+        })
     if caption_rect:
         # Posisi absolut pill app asli TIDAK dapat direproduksi oleh satu
         # aturan: `cy − base` (base = (designH − footer + caption.y) · dyy)
@@ -420,7 +708,7 @@ def main(argv=None):
             our_px, k_our = legacy.crop_canvas(our_file, design)
             metrics = pair_metrics(ref_px, our_px, k_ref, k_our, design,
                                    layout, skin)
-            rows = rows_for(metrics, resolved_caption(layout, skin))
+            rows = rows_for(metrics, resolved_caption(layout, skin), design)
             fails = [r["metric"] for r in rows if not r["ok"]]
             report["pairs"][f"{layout_id}/{sid}"] = {
                 "status": "ok",
