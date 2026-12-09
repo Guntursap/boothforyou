@@ -4,7 +4,6 @@ import '../../../core/render/photo_adjust.dart';
 import '../../../l10n/strings.dart';
 import 'adjust/adjust_tool_strip.dart';
 import 'adjust/adjust_tools.dart';
-import 'common/select_hint.dart';
 import 'common/slider_action_row.dart';
 
 /// Atur panel: 6 tool icons, one slider for the active tool,
@@ -34,20 +33,24 @@ class _AdjustPanelState extends State<AdjustPanel> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.hasSelection) return const SelectHint();
+    // Tanpa seleksi panel tetap memakai geometri yang sama; hanya control
+    // yang dinonaktifkan supaya tinggi panel tidak ikut berubah.
+    final enabled = widget.hasSelection;
     final tool = adjustTools[_tool];
     return Column(
       children: [
         AdjustToolStrip(
           active: _tool,
-          onPick: (i) => setState(() => _tool = i),
+          onPick: enabled ? (i) => setState(() => _tool = i) : (_) {},
         ),
         SliderActionRow(
           value: tool.read(widget.adjust),
           min: -1,
           max: 1,
           padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
-          onChanged: (v) => widget.onChanged(tool.write(widget.adjust, v)),
+          onChanged: enabled
+              ? (v) => widget.onChanged(tool.write(widget.adjust, v))
+              : (_) {},
           actions: [
             TextButton(
               onPressed: widget.onReset,

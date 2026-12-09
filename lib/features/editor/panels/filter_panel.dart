@@ -4,7 +4,6 @@ import '../../../core/catalogue/models.dart';
 import '../../../core/image/photo_source.dart';
 import '../../../core/render/photo_adjust.dart';
 import '../../../l10n/strings.dart';
-import 'common/select_hint.dart';
 import 'common/slider_action_row.dart';
 import 'filter/filter_strip.dart';
 
@@ -37,7 +36,9 @@ class FilterPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!hasSelection) return const SelectHint();
+    // Tanpa seleksi panel tetap memakai geometri yang sama; hanya control
+    // yang dinonaktifkan supaya tinggi panel tidak ikut berubah.
+    final enabled = hasSelection;
     return Column(
       children: [
         Expanded(
@@ -46,12 +47,12 @@ class FilterPanel extends StatelessWidget {
             activeId: activeId,
             photo: photo,
             crop: crop,
-            onPick: onPick,
+            onPick: enabled ? onPick : (_) {},
           ),
         ),
         SliderActionRow(
           value: intensity,
-          onChanged: onIntensity,
+          onChanged: enabled ? onIntensity : (_) {},
           leading: Text(
             tr(context, 'intensity'),
             style: TextStyle(
