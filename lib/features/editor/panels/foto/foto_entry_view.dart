@@ -64,6 +64,10 @@ class FotoEntryView extends StatelessWidget {
             ],
           ],
         ),
+        // Toolbar terpilih memakai baris tombol yang 2px lebih tinggi;
+        // spacer ini menyamakan total tinggi isi supaya tinggi panel tidak
+        // berubah saat foto dipilih.
+        const SizedBox(height: 2),
       ],
     );
   }
