@@ -8,6 +8,11 @@ Color parseHex(String? hex, [Color fallback = Colors.white]) {
   return Color(int.tryParse(h, radix: 16) ?? 0xFFFFFFFF);
 }
 
+/// `#RRGGBB` (alpha dibuang) — pasangan [parseHex] untuk menyimpan
+/// pilihan warna di baris proyek.
+String hexOf(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
  class SlotRect {
    final double x, y, w, h;
    final double cornerRadius;

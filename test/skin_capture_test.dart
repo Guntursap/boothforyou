@@ -124,7 +124,7 @@ void main() {
                   child: ProjectPreview(
                     template: layout,
                     skin: skin,
-                    filter: filter,
+                    captionText: captionText(layout),
                     loader: loader,
                   ),
                 ),

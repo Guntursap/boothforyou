@@ -1,6 +1,9 @@
+import 'project_look.dart';
+
 /// Saved booth project. Persists id/name/template plus the per-slot photo
 /// file names kept in the project's own folder (see [ProjectPhotos]).
 /// photoCount/updatedAt feed the home tile subtitle ("N · Diedit hari ini").
+
 class Project {
   final String id;
   final String name;
@@ -17,6 +20,9 @@ class Project {
   /// Per-slot framing as `SlotCrop.key` (`scale|dx|dy`).
   final List<String> crops;
 
+  /// Grading/caption hasil edit; lihat [ProjectLook].
+  final ProjectLook look;
+
   const Project({
     required this.id,
     required this.name,
@@ -28,6 +34,7 @@ class Project {
     this.photoCount = 0,
     this.photoNames = const [],
     this.crops = const [],
+    this.look = ProjectLook.empty,
   }) : updatedAt = updatedAt ?? createdAt;
   factory Project.create({
     required String name,
@@ -54,6 +61,7 @@ class Project {
         photoCount: photoCount,
         photoNames: photoNames,
         crops: crops,
+        look: look,
       );
   factory Project.fromJson(Map<String, dynamic> j) {
     final created =
@@ -76,6 +84,7 @@ class Project {
       crops: [
         for (final c in (j['crops'] as List?) ?? const []) '$c',
       ],
+      look: ProjectLook.fromJson(j['look']),
     );
   }
 
@@ -90,6 +99,7 @@ class Project {
         'photoCount': photoCount,
         'photos': photoNames,
         'crops': crops,
+        'look': look.toJson(),
       };
   Project renamed(String name) => Project(
         id: id,
@@ -102,9 +112,15 @@ class Project {
         photoCount: photoCount,
         photoNames: photoNames,
         crops: crops,
+        look: look,
       );
 
-  Project touched({int? photoCount, List<String>? photoNames, List<String>? crops}) => Project(
+  Project touched(
+          {int? photoCount,
+          List<String>? photoNames,
+          List<String>? crops,
+          ProjectLook? look}) =>
+      Project(
         id: id,
         name: name,
         templateId: templateId,
@@ -115,6 +131,7 @@ class Project {
         photoCount: photoCount ?? this.photoCount,
         photoNames: photoNames ?? this.photoNames,
         crops: crops ?? this.crops,
+        look: look ?? this.look,
       );
 
   Project copyWithSkin(String skinId) =>
@@ -134,5 +151,6 @@ class Project {
         photoCount: photoCount,
         photoNames: photoNames,
         crops: crops,
+        look: look,
       );
 }

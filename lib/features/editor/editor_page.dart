@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -61,17 +63,25 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   /// Serialises the photo-folder writes so a later sync always wins.
   Future<void> _persist = Future.value();
 
+  /// JSON look terakhir yang sudah disimpan/dijadwalkan; dipakai sebagai
+  /// penjaga supaya notifikasi seleksi/tool tidak ikut menulis.
+  String _savedLook = '';
+  Timer? _lookTimer;
+  late final ProjectsNotifier _projects;
+
   @override
   void initState() {
     super.initState();
     // Restore the project's saved skin (the picker stores the seasonal
     // pick here); fall back to the template default for old projects.
     SkinDef? savedSkin;
+    Project? project;
     try {
       final projects = ref.read(projectsProvider);
       for (final p in projects) {
         if (p.id == widget.projectId) {
           savedSkin = widget.catalogue.skinById(p.skinId);
+          project = p;
           break;
         }
       }
@@ -81,6 +91,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       template: widget.template,
       initialSkin: savedSkin,
     );
+    _projects = ref.read(projectsProvider.notifier);
+    if (project != null) _c.restoreLook(project.look);
+    _savedLook = jsonEncode(_c.projectLook.toJson());
+    // Listener after the restore: restoring must not count as an edit.
+    _c.addListener(_onLookEdited);
     _photoStore = widget.photos;
     _booth = BoothPhotoCapture(
       openBooth: (frames) => context.push<List<File>>('/booth?frames=$frames'),
@@ -90,8 +105,36 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   @override
   void dispose() {
+    _lookTimer?.cancel();
+    _c.removeListener(_onLookEdited);
+    final look = _c.projectLook;
+    final dirty = jsonEncode(look.toJson()) != _savedLook;
     _c.dispose();
+    if (dirty) {
+      _persist = _persist
+          .then((_) => _projects.touch(widget.projectId, look: look))
+          .catchError((Object _) {});
+    }
     super.dispose();
+  }
+
+  /// Notifikasi controller: tulis look hanya bila isinya berubah.
+  void _onLookEdited() {
+    final json = jsonEncode(_c.projectLook.toJson());
+    if (json == _savedLook) return;
+    _lookTimer?.cancel();
+    _lookTimer = Timer(const Duration(milliseconds: 300), _writeLook);
+  }
+
+  /// Debounce: slider/ketikan tidak menulis SharedPreferences tiap frame.
+  void _writeLook() {
+    _lookTimer = null;
+    final look = _c.projectLook;
+    _savedLook = jsonEncode(look.toJson());
+    _persist = _persist.then((_) async {
+      if (!mounted) return;
+      await _projects.touch(widget.projectId, look: look);
+    }).catchError((Object _) {});
   }
 
   Future<ProjectPhotos> _photos() async =>
