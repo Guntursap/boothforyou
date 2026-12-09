@@ -3329,3 +3329,208 @@ Verifikasi akhir (satu run, `git status` bersih di `2d7776f`):
   (app berhenti di sheet `Pilih layout` setelah layout sebelumnya, perlu
   relaunch), `single_magazine_1/ball_drop` (PNG terpotong saat app
   ditangkap mid-write, capture ulang).
+
+## 22. Sesi `header-footer-caption` — verdict pill & frame dari ukur ref
+
+Sesi ini tidak menambah layout/skin baru. Yang dibuka: audit yang tidak
+punya verdict posisi pill maupun bbox frame band, sehingga 104 pasangan
+"0 cacat" bisa lolos walau artwork band skin tema menumpuk di kiri kanvas
+lebar. Semua angka di bawah dari capture `ref_layout_themes` (84 entri)
+dibandingkan render `MATRIX_MODE=places` (`test/skin_capture_test.dart`).
+
+`MATRIX_EDITOR_W=438` dipakai untuk semua render bukti sesi ini: kanvas ref
+wide 436..438 px, jadi pill wide (115x26 design = 28x6 px) dan tile banner
+terbaca sebagai beberapa piksel, bukan sub-piksel seperti pada 146.
+
+### 22.1 Empat kebutaan audit lama
+
+1. `caption.cy`, `caption.pill_w/h`, `caption.cx/h` semuanya `tol: None`
+   (informasi). Posisi absolut pill tidak pernah jadi verdict, jadi pill
+   yang duduk di acuan salah tidak pernah cacat.
+2. `caption.rel` membandingkan teks dengan pusat pill **sisi itu sendiri**
+   (ref vs ref, render vs render). Pill yang salah tempat tetap lolos: di
+   kedua sisi teks memang di tengah pill-nya.
+3. `sticker.foreign_<band>` hanya menilai **surplus** (render menambah
+   piksel asing, tol 0.15). Artwork band yang hilang / tergeser keluar
+   kanvas (defisit) tidak punya baris verdict.
+4. Tidak ada bbox band. Artwork yang menumpuk di seperenam kiri kanvas
+   lebar karena itu tidak terlihat sama sekali.
+
+Buktinya terukur: audit baru dijalankan pada render kode lama (7 layout,
+27 pasangan) → **10 cacat**, semuanya di kelas frame band (`frame.header.x1`,
+`frame.header.w`, `frame.footer.x1`, `frame.footer.w`) pada
+`landscape_*`/`story_*`/`strip_double_8` × `happy_thanksgiving`/`ball_drop`.
+Audit lama pada render yang sama: **0 cacat**.
+
+### 22.2 Metrik baru + toleransi (`tools/theme_layout_audit.py`)
+
+| baris | isi | tol | verdict |
+|---|---|---|---|
+| `caption.pill_pos_y` | pusat bbox pill dari seluruh kanvas | 5% tinggi kanvas | ya |
+| `caption.pill_pos_x` | pusat bbox pill dari seluruh kanvas | 5% lebar kanvas | ya |
+| `caption.anchor` | `layout_cy` vs `skin_cy` (dua acuan) | None | info |
+| `frame.<band>_deficit` | share ref − share render di jendela band | 0.15 | ya |
+| `frame.<band>.x0/x1/w` | bbox piksel non-background strip band | 5% lebar kanvas | ya |
+| `frame.<band>.y0/y1/h` | idem, sumbu y | 5% tinggi kanvas | ya |
+
+Metrik lama tidak diubah (`sticker.foreign_*`, `caption.pill/rel/cy/cx/h`).
+Tiga keputusan teknis yang menentukan angkanya:
+
+- **Jendela band** = tebal band authored (`bands.header/footer × art`), bukan
+  celah antar slot. Di landscape celah itu cuma 29,6 design sementara
+  artwork header 185×0,5 = 92,5, jadi bbox band terpotong di tengah artwork.
+- **1 px tepi kanvas dipotong**, dan hanya di sisi yang menyentuh tepi:
+  capture ref menggambar garis gelap 1 px di tepi kanvas
+  (`happy_thanksgiving` baris 0 = (64,18,24) selebar kanvas), sehingga tanpa
+  inset ref selalu 0..lebar penuh. Sisi strip di tengah kanvas tidak
+  dipotong — `strip_classic_3` header cuma 31,5 design, memotong 1 px di
+  situ membuang seluruh isi ref.
+- **Deteksi pill full-canvas** dengan penyaring per-run baris (bukan bentang
+  baris): `grid_frame_8` punya bingkai slot berwarna plate pada baris yang
+  sama, sehingga bentang baris melompat 400 px dan pill-nya hilang.
+  Kandidat di dalam jendela 2×lebar × 2×tinggi pill dipilih dulu, tanpa
+  kandidat di sana deteksinya jatuh ke seluruh kanvas — pill yang dipindah
+  jauh oleh kode tetap tertangkap.
+- Skin tanpa `plate` (`film_roll`, `starry_night`, `boo`): tidak ada pill di
+  kedua sisi, baris `pill_pos_*` dibuat eksplisit `ok: True`.
+
+### 22.3 Posisi pill: angka ref dulu, baru aturan
+
+Pusat pill (bbox plate) di ref vs dua acuan, skin `trick_or_treat`:
+
+| layout | kanvas | pusat `layout.caption` | pusat pill skin | pusat pill ref | selisih ref−skin |
+|---|---|---|---|---|---|
+| `strip_header_3` | 600x1800 | 50,0/4,4% | 50,0/90,1% | 50,0/90,1% | 0,0% |
+| `landscape_strip_3` | 1800x600 | 50,0/91,0% | 50,0/85,2% | 49,5/86,3% | 1,1% |
+| `landscape_hero_3` | 1800x600 | 78,4/90,0% | 50,0/85,2% | 49,5/86,3% | 1,1% |
+| `story_tilt_3` | 1080x1920 | 50,0/96,1% | 50,0/85,2% | 50,0/86,4% | 1,2% |
+| `strip_classic_3` | 600x1800 | 50,0/96,0% | 50,0/90,1% | 50,0/90,1% | 0,0% |
+| `grid_frame_8` | 1080x1080 | 50,0/50,0% | 50,0/85,2% | 49,8/86,2% | 1,0% |
+
+Kesimpulan terukur: pill app asli **selalu di posisi skin** (86,2..90,1%
+tinggi kanvas), termasuk 5 layout caption-atas — slot atas di ref dipakai
+teks decor skin (`TRICK OR TREAT!`, `Happy Thanksgiving`).
+
+Uji pembeda: skin yang **tidak punya blok `caption`** (legacy `halloween`,
+`kawung_legacy`) di ref menaruh pill tepat di pusat `layout.caption`
+(`strip_header_3` 4,4%, `strip_header_4` 4,2%, `single_magazine_1` 8,7%,
+`story_grid_4` 6,6%) dengan lebar penuh rect layout. Jadi aturan app:
+skin menang bila punya `caption`, `layout.caption` jadi fallback + gerbang.
+
+Keputusan pemilik produk di sesi ini: **pill ikut skin** (paritas ref).
+Rencana awal ("pill ikut `layout.caption` untuk kelas atas/tengah")
+dibatalkan oleh angka di atas, jadi `lib/widgets/canvas/caption_geometry.dart`
+tidak berubah perilaku — hanya docstring-nya yang salah ("~96,7% di setiap
+layout") diganti angka ukur ini, dan perilakunya dikunci
+`test/caption_geometry_test.dart`.
+
+### 22.4 Akar masalah frame wide
+
+Bukan tiling yang salah, tapi **acuan x**: `ax = x × art` memetakan `x`
+authored (kanvas design skin 600 wide) apa adanya, jadi di kanvas 1800
+semua artwork skin 600-wide duduk di seperenam kiri. Terukur (design unit,
+ref vs render kode lama):
+
+| pasangan | band | ref x0..x1 | render lama | render sekarang |
+|---|---|---|---|---|
+| `landscape_strip_3/happy_thanksgiving` | header | 41..1796 | 49..263 | 37..1767 |
+| `landscape_hero_3/happy_thanksgiving` | header | 41..1796 | 49..263 | 37..1767 |
+| `strip_double_8/happy_thanksgiving` | header | 119..1106 | 140..792 | 112..1112 |
+| `story_tilt_3/happy_thanksgiving` | header | 127..979 | 148..843 | 121..986 |
+| `landscape_strip_3/happy_thanksgiving` | footer | x0 33 | 49 | 41 |
+
+Perbaikannya satu aturan di `placeDecor` (skin ber-`bands`): `x` authored
+adalah **pusat** item; item ber-anchor kiri sejauh `x × art` dari tepi
+kiri, ber-anchor kanan sejauh `(designW − x) × art` dari tepi kanan, tengah
+di pusat kanvas — `art` hanya menskalakan jarak. Kanvas yang selebar design
+skin (strip 600) menghasilkan angka yang sama seperti sebelumnya, jadi
+kontrol `strip_classic_3`/`story_tilt_3`/`strip_double_8` tidak berubah.
+
+Kandidat yang dicoba dan gagal: (a) bbox ref dipotong 1 px di semua sisi
+(membuang isi strip tipis `strip_classic_3` 31,5 design), (b) `x` authored
+diperlakukan sebagai tepi item untuk anchor kiri/kanan (header
+`strip_header_3` footer jadi 98..510 padahal ref 4..596). Keduanya
+ditinggalkan; angka di atas yang dipakai.
+
+### 22.5 Perubahan kode
+
+| berkas | perubahan |
+|---|---|
+| `tools/theme_layout_audit.py` | `pill_position` (deteksi full-canvas, run baris, jendela hint), `band_bbox`, `band_windows`, `frame_rows` + `_axis_row`; `resolved_caption` menambah `anchor/layout_cx/cy/skin_cx/cy`; `caption_metrics(pos)`; `pair_metrics` menambah `frame`/`frame_share`; `rows_for(design)` |
+| `lib/core/render/sticker/decor_layout.dart` | acuan x band-local ke tepi/pusat kanvas, `x` authored = pusat item |
+| `lib/widgets/canvas/caption_geometry.dart` | docstring saja (angka ref + aturan skin-menang); perilaku tidak berubah |
+| `test/caption_geometry_test.dart` | baru, 6 test: posisi pill 4 layout + fallback skin tanpa caption + layout tanpa caption |
+
+### 22.6 Bukti per layout (24 layout, 83 pasangan terukur)
+
+Sheet berdampingan (ref kiri, render kanan, tinggi 900 px):
+`/tmp/hf2/sheets/<layout>_<skin>.png`; montase review di
+`/tmp/hf2/montage/`. Deskripsi ditulis dari melihat sheet, angka dari
+`/tmp/hf2/audit-baru-full.json`.
+
+| layout | pasangan | frame terlihat | caption terlihat | Δ `pill_pos_y` (design) | cacat |
+|---|---|---|---|---|---|
+| `strip_header_3` | 3 | sama — banner atas, cek di band footer + tepi slot | pill bawah, ref & render | 0/29/27 | — |
+| `strip_header_4` | 1 | sama — banner atas, checker footer | pill bawah | 0 | — |
+| `strip_tilt_4` | 4 | sama — banner + 3 slot board | pill bawah | 0/29/27 | — |
+| `landscape_strip_3` | 4 | sama — tile banner penuh lebar, checker | pill kecil tengah bawah | 8/4/2 | — |
+| `landscape_hero_3` | 4 | sama — banner + slot hero | pill kecil | 8/4/2 | — |
+| `landscape_strip_4` | 4 | sama — banner + 4 slot | pill kecil | 8/4/2 | — |
+| `strip_five_5` | 4 | sama — banner + strip 5 | pill bawah | 0/29/27 | — |
+| `strip_double_8` | 4 | sama — banner + grid 8 | pill bawah | 18/47/4 | — |
+| `strip_twin_8` | 4 | sama — banner + grid 8 (dua kolom) | pill bawah | 0/29/27 | — |
+| `collage_scatter_4` | 4 | sama — 4 slot miring, glow film | tidak ada pill di ref maupun render (layout tanpa caption) | — | — |
+| `collage_center_5` | 4 | sama kecuali footer `happy_thanksgiving` (bbox ref 78 design lebih lebar) | tidak ada pill | — | 1 |
+| `collage_circle_mix_5` | 4 | sama — 1 slot besar + 4 bulat | tidak ada pill | — | — |
+| `collage_scatter_5` | 4 | sama — 5 slot miring | tidak ada pill | — | — |
+| `collage_wall_6` | 4 | sama — 6 slot grid | tidak ada pill | — | — |
+| `collage_ring_7` | 4 | sama kecuali footer `happy_thanksgiving` | tidak ada pill | — | 1 |
+| `story_round_3` | 4 | sama — 3 slot bulat, checker | pill bawah | 67/52/6 | 1 (`film_roll`) |
+| `story_hero_4` | 4 | sama — slot hero + 7 kecil | pill bawah | 67/52/6 | 1 |
+| `story_grid_8` | 4 | sama — grid 8 | pill bawah | 67/52/6 | 1 |
+| `story_strips_8` | 4 | sama — 8 strip | pill bawah | 67/52/6 | — |
+| `single_magazine_1` | 4 | sama kecuali film frame (`film_roll`) | pill bawah | 44/36/5 | 1 (`film_roll`) |
+| `story_magazine_1` | 1 | sama — header + slot besar | pill bawah | 64 | — |
+| `story_grid_4` | 1 | sama — 4 slot story | pill bawah | 67 | — |
+| `grid_frame_8` | 1 | sama — 8 slot + checker | pill tengah-bawah | 33 | — |
+
+Total: 83 pasangan terukur, **6 cacat**: 4 pasangan `happy_thanksgiving`
+(`frame.footer.x0/x1/w` pada `collage_center_5`, `collage_ring_7`,
+`story_hero_4`, `story_grid_8`) dan 2 pasangan `film_roll`
+(`story_round_3`, `single_magazine_1`). `caption.pill_pos_*`: 0 cacat.
+
+### 22.7 Regresi
+
+| cek | hasil |
+|---|---|
+| `flutter analyze lib test` | `No issues found!` (baseline sesi: `No issues found!`) |
+| `flutter test` | 100 lulus (baseline 94; +6 test `caption_geometry_test.dart`) |
+| `theme_layout_audit.py` baru, render final 24 layout | 83 pasangan terukur, 6 cacat |
+| `theme_layout_audit.py` baru, render kode lama | 27 pasangan, 10 cacat → 0 pada render final |
+| metrik lama saja (`sticker.*`, `caption.rel`, `caption.pill`) pada render final | 0 cacat dari 83 pasangan |
+| `legacy_layout_audit.py --ref ref_layouts --ours /tmp/hf2-legacy/places` | 1012 pasangan terukur, 25 cacat |
+| subset legacy dicek ulang dari `HEAD` tanpa perubahan sesi ini | 20 pasangan, 8 cacat, **0 beda** baris vs render sesi ini |
+
+25 cacat legacy itu kelas lama (`caption.rel` pada
+`polaroid_mini_1/*`, `sticker.margin`), bukan dari sesi ini: skin legacy
+tidak punya `bands`, jadi jalur `placeDecor` yang berubah tidak terpakai.
+
+### 22.8 Deviasi yang disengaja
+
+- **Posisi pill tidak diubah** dari rencana awal. Ref mengukur pill di
+  posisi skin untuk 24 layout; layout caption hanya menang pada skin tanpa
+  `caption`. Karena itu klaim "caption seharusnya di atas" tidak diterapkan
+  dan tidak ada divergensi baru dari ref.
+- 3 pasangan `story_*`/`collage_*` × `happy_thanksgiving` masih beda bbox
+  footer 54..114 design (1..3 px di capture ref 436..438 px). Item yang
+  menentukan bbox adalah ornamen 20..30 design (1 px di ref), jadi selisih
+  ini di batas resolusi capture; posisi pill dan komposisi besar sesuai.
+- `film_roll`: sprocket hole digambar mulai `y = 10 design` (nilai authored
+  `lib/core/render/skin_painter.dart`), sedangkan ref mulai 25..53 design
+  tergantung kanvas (600 short side: 25..29, 1080: 45..48, 1200: 50..53).
+  Perubahan sesi ini tidak menyentuh painter; 2 pasangan `film_roll`
+  (`story_round_3`, `single_magazine_1`) karena itu masih cacat di
+  `frame.header.x0/x1` dan dilaporkan apa adanya.
+- `MATRIX_EDITOR_W=438` untuk bukti sesi ini (bukan 146 seperti §20/§21):
+  canvas ref wide 436..438 px, tanpa itu pill wide 115x26 design hanya
+  9x2 px di render dan deteksi pill jadi lotre.
