@@ -50,7 +50,8 @@ dependencies:
   shared_preferences: ^2.5.6
   control_style: 0.1.2
   gal: ^3.0.1
-  in_app_review: ^2.0.12
+  in_app_review:
+    path: packages/in_app_review
   image_cropper: ^12.2.1
   package_info_plus: ^10.2.2
   material_ui: ^1.13.0

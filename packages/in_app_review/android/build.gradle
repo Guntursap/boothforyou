@@ -1,0 +1,35 @@
+plugins {
+    id "com.android.library"
+}
+
+group = "dev.britannio.in_app_review"
+version = "1.0-SNAPSHOT"
+
+// Built-in Kotlin (AGP 9+): no kotlin-android plugin, no KGP classpath.
+android {
+    namespace = "dev.britannio.in_app_review"
+
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // Release notes: https://developer.android.com/reference/com/google/android/play/core/release-notes-in_app_reviews
+    implementation 'com.google.android.play:review:2.0.2'
+    implementation 'com.google.android.play:review-ktx:2.0.2'
+    implementation 'com.google.android.gms:play-services-base:18.7.2'
+}
