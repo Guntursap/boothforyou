@@ -77,4 +77,18 @@ void main() {
     expect(_painted(t).boxShadow, isEmpty);
     expect(_paintedScale(t), 1);
   });
+
+  testWidgets('style dan borderRadius diteruskan', (t) async {
+    await t.pumpWidget(
+      _wrap(LibraryGlowingButton(
+        label: 'Go',
+        onPressed: () {},
+        borderRadius: BorderRadius.circular(28),
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+      )),
+    );
+    // Tema 60 px kalah dari `style` pemanggil; tap target M3 ikut menaikkan.
+    expect(t.getSize(find.byType(FilledButton)).height, lessThan(60));
+    expect(_painted(t).borderRadius, BorderRadius.circular(28));
+  });
 }

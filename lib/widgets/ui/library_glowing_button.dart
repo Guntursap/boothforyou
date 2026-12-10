@@ -9,17 +9,23 @@ import '../../core/theme/app_tokens.dart';
 /// CTA: `FilledButton` berlatar gradasi dengan glow yang menyala saat
 /// ditekan, diadaptasi dari Glowing Button fluttercomponentlibrary.com.
 ///
-/// Warna dari `colorScheme`; label dan aksi milik pemanggil. Ukuran diatur
-/// dari luar (mis. `SizedBox(width: 260)`); tema `FilledButton` menentukan
-/// tinggi/teks. `onPressed == null` = nonaktif, tanpa glow/skala.
+/// Warna dari `colorScheme`; label, ikon (18 px + jarak 8), dan aksi milik
+/// pemanggil. Ukuran dari `style` pemanggil (mis. `minimumSize`);
+/// `borderRadius` mengatur sudut glow + tombol. `onPressed == null` = mati.
 class LibraryGlowingButton extends StatefulWidget {
   final String label;
+  final IconData? icon;
   final VoidCallback? onPressed;
+  final ButtonStyle? style;
+  final BorderRadius? borderRadius;
 
   const LibraryGlowingButton({
     super.key,
     required this.label,
+    this.icon,
     this.onPressed,
+    this.style,
+    this.borderRadius,
   });
 
   @override
@@ -43,6 +49,8 @@ class _LibraryGlowingButtonState extends State<LibraryGlowingButton> {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final radius =
+        widget.borderRadius ?? BorderRadius.circular(AppTokens.radiusCard);
     return AnimatedScale(
       scale: glow && !reduceMotion ? 1.03 : 1,
       duration: duration,
@@ -50,7 +58,7 @@ class _LibraryGlowingButtonState extends State<LibraryGlowingButton> {
       child: AnimatedContainer(
         duration: duration,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+          borderRadius: radius,
           gradient: LinearGradient(
             colors: [base, Color.lerp(base, scheme.onPrimary, 0.28)!],
           ),
@@ -70,8 +78,20 @@ class _LibraryGlowingButtonState extends State<LibraryGlowingButton> {
           onPointerCancel: (_) => _setPressed(false),
           child: FilledButton(
             onPressed: widget.onPressed,
-            style: FilledButton.styleFrom(backgroundColor: Colors.transparent),
-            child: Text(widget.label),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shape: RoundedRectangleBorder(borderRadius: radius),
+            ).merge(widget.style),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 18),
+                  const SizedBox(width: 8),
+                ],
+                Text(widget.label),
+              ],
+            ),
           ),
         ),
       ),

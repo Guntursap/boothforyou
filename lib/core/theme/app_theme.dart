@@ -45,10 +45,6 @@ ThemeData buildAppTheme(Brightness brightness) {
         ),
       ),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: scheme.primary,
-      foregroundColor: scheme.onPrimary,
-    ),
     chipTheme: ChipThemeData(
       backgroundColor: scheme.surfaceContainer,
       selectedColor: scheme.surfaceContainerHighest,
