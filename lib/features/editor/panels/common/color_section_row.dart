@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Horizontally scrollable color row with a title and optional trailing
 /// preview — matches the original Bingkai rows (`ref_colour_panel/README.md`):

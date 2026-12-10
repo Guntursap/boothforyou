@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
 import 'package:boothforyou/core/catalogue/models.dart';

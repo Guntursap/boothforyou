@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact PRO marker for panel minis.
 class ProBadge extends StatelessWidget {
