@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Judul grup huruf besar + kartu berisi baris pengaturan.
 class SettingsGroup extends StatelessWidget {

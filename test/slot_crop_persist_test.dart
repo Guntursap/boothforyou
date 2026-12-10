@@ -7,7 +7,7 @@ import 'package:boothforyou/core/filter/lut_filter.dart';
 import 'package:boothforyou/core/image/photo_source.dart';
 import 'package:boothforyou/core/render/photo_adjust.dart';
 import 'package:boothforyou/widgets/template_canvas.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _png = base64Decode(

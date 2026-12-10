@@ -8,7 +8,7 @@ import 'package:boothforyou/data/models/project.dart';
 import 'package:boothforyou/data/repositories/project_photos.dart';
 import 'package:boothforyou/data/repositories/project_store.dart';
 import 'package:boothforyou/features/editor/editor_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

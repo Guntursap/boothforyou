@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pill preview for the "Warna tanggal" row: plate-coloured pill with the
 /// applied date colour, measured on the original panel.

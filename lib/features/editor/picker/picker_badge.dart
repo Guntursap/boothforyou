@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Badge "PRO" di sudut kartu picker.
 class ProBadge extends StatelessWidget {

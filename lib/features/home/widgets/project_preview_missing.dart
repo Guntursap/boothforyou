@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Placeholder bila template proyek sudah tidak ada di katalog.
 class ProjectPreviewMissing extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Baris pengaturan yang bisa ditekan: ikon primary, judul, subjudul
 /// opsional, chevron.

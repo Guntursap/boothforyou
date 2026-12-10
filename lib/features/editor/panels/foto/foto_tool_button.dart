@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Icon + label button used by the Foto toolbar.
 class FotoToolButton extends StatelessWidget {
