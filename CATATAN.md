@@ -3640,3 +3640,49 @@ apa adanya di tabel.
   muncul); asersi tidak berubah. Ini berkas ke-7 di luar daftar scope
   semula (6 berkas), terpaksa demi suite hijau; tidak ada cara lain tanpa
   menghentikan animasi produksi.
+
+### 23.5 Komponen kedua: Glowing Button di CTA empty state Home
+
+Verdict pilot: dipertahankan. Perilaku tombol Ekspor identik (tap mati saat
+`busy`, spinner 16 px menggantikan ikon), gradasi/bayangan hanya visual.
+Dua biaya yang tercatat dan **tidak** diperbaiki sesi ini: tombol memutar
+gradasi `repeat()` 3 detik tanpa cek `MediaQuery.disableAnimationsOf`, dan
+`AnimatedBuilder` membangun ulang subtree `TextButton` tiap frame.
+
+Komponen berikutnya dipilih Glowing Button (bukan Tabbar/Rolling
+Switch/Chip Builder): satu-satunya kandidat tanpa dependency baru, sasaran
+CTA polos tanpa state pemilihan, dan satu berkas murni
+(`lib/components/empty_state.dart`) — bukan rail/nav editor yang terikat
+paritas 67 px dan test tinggi panel.
+
+- File baru `lib/widgets/ui/library_glowing_button.dart` (80 baris, < 100):
+  `FilledButton` berlatar `AnimatedContainer` gradasi
+  `primary → lerp(primary, onPrimary, 0.28)`, radius `AppTokens.radiusCard`,
+  glow `primary` alpha 0.5 (blur 22, spread 3) + skala 1.03 saat ditekan,
+  keduanya 180 ms. `Listener` (bukan `GestureDetector`) menyalakan/memadamkan
+  glow supaya arena gesture milik `FilledButton` tidak diambil; `onPressed`
+  null = nonaktif, gradasi diredupkan alpha 0.45, tanpa glow.
+- Tinggi/teks/foreground tetap dari `filledButtonTheme` (60 px, 19 px bold),
+  jadi `EmptyState` hanya menukar `FilledButton` dengan
+  `LibraryGlowingButton(label: actionLabel, onPressed: onAction)`; FAB Home,
+  `ProjectTile`, dan panel editor tidak disentuh.
+- `MediaQuery.maybeDisableAnimationsOf` mematikan skala dan animasi;
+  glow tetap muncul instan.
+- Test baru `test/library_glowing_button_test.dart` (3 test) memeriksa
+  **hasil cat**, bukan nilai target: `DecoratedBox` di dalam
+  `AnimatedContainer` (bayangan kosong ↔ terisi) dan `ScaleTransition`
+  di dalam `AnimatedScale` (1 ↔ 1.03), setelah animasi diselesaikan
+  (`pump()` lalu `pump(250 ms)`); plus label tampil/tap diteruskan dan
+  `onPressed` null tidak meneruskan tap.
+- Bukti: `flutter analyze lib test` = 1 isu lama (`image_loader.dart:28`
+  `unawaited_return_in_try_block`, berkas tidak disentuh). Test
+  `library_glowing_button_test` + `home_screen_test` + `app_smoke_test`
+  lulus (6 test). `editor_panel_height_test`/`editor_restore_test` tidak
+  tersentuh perubahan ini.
+- Deviasi: `adb screencap` di device sesi ini selalu gagal (rc=1, berkas
+  0 byte, `mScreenState=ON`), jadi bukti visual diambil dari render
+  `RepaintBoundary` test pada 340x140 (`/tmp/glow-idle.png`,
+  `/tmp/glow-pressed.png`): pill 260x60 radius 16, gradasi vertikal, glow
+  terang saat ditekan, tidak terpotong. Font render test memakai Ahem
+  (glyph tidak terbaca) — yang diverifikasi bentuk/warna/glow, bukan teks.
+  Screenshot device perlu diulang saat `screencap` normal.
