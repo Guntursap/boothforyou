@@ -5,10 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
-import '../../widgets/strip_thumb.dart';
+import 'welcome_dots.dart';
+import 'welcome_hero.dart';
+import 'welcome_page_text.dart';
+import 'welcome_strip_carousel.dart';
 
 /// 4-page welcome pager. Copy is verbatim from the original app;
-/// artwork renders real bundled templates as preview cards.
+/// artwork: hero brand transparan (idle float) + pita strip template
+/// yang mengalir pelan, dengan judul blur-in.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -40,106 +44,51 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget build(BuildContext context) {
     final (titleKey, subKey) = _pages[_index];
     final last = _index == _pages.length - 1;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.pad),
-          child: Column(
-            children: [
-              Spacer(flex: 2),
-              _WelcomeArt(index: _index),
-              SizedBox(height: 32),
-              Text(
-                tr(context, titleKey),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.7),
+                  radius: 0.9,
+                  colors: [
+                    scheme.primary.withValues(alpha: 0.12),
+                    Colors.transparent,
+                  ],
                 ),
               ),
-              SizedBox(height: 12),
-              Text(
-                tr(context, subKey),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Spacer(flex: 3),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(AppTokens.pad),
+              child: Column(
                 children: [
-                  for (var i = 0; i < _pages.length; i++)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: i == _index ? 22 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == _index
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.outline,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
+                  const Spacer(flex: 2),
+                  const WelcomeHero(),
+                  const SizedBox(height: 24),
+                  WelcomePageText(
+                    index: _index,
+                    titleKey: titleKey,
+                    subKey: subKey,
+                  ),
+                  const SizedBox(height: 20),
+                  const WelcomeStripCarousel(),
+                  const Spacer(flex: 3),
+                  WelcomeDots(count: _pages.length, index: _index),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _next,
+                    child: Text(tr(context, last ? 'mulai' : 'lanjut')),
+                  ),
                 ],
               ),
-              SizedBox(height: 20),
-              FilledButton(
-                onPressed: _next,
-                child: Text(tr(context, last ? 'mulai' : 'lanjut')),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bundled template rendered as the page illustration.
-class _WelcomeArt extends ConsumerWidget {
-  final int index;
-  const _WelcomeArt({required this.index});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      width: 220,
-      height: 220,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(32),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: FittedBox(
-        fit: BoxFit.cover,
-        child: Builder(
-          builder: (_) {
-            final templates = ref
-                    .watch(catalogueProvider)
-                    .asData
-                    ?.value
-                    .templates ??
-                const [];
-            if (templates.isEmpty) {
-              return SizedBox(
-                  width: 200,
-                  height: 200,
-                  child: Icon(Icons.photo_library_outlined,
-                      size: 110,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary));
-            }
-            final t = templates[index % templates.length];
-            return StripThumb(
-                template: t,
-                width: 200,
-                mode: StripThumbMode.dressed);
-          },
-        ),
+        ],
       ),
     );
   }
