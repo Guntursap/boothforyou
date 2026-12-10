@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// White-outline die-cut sticker: a blurred white silhouette of the image
 /// alpha (plus a soft drop shadow) behind the sharp image.

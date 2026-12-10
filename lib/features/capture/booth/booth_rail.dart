@@ -1,5 +1,5 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Rail kontrol kanan: sisa frame, label timer, flash, flip kamera.
 class BoothRail extends StatelessWidget {

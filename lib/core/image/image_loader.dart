@@ -25,7 +25,7 @@ class BundledImageLoader implements AssetImageLoader {
   Future<ui.Image?> load(String path) async {
     try {
       final data = await rootBundle.load(path);
-      return decodeUiImage(
+      return await decodeUiImage(
           data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     } catch (_) {
       return null;

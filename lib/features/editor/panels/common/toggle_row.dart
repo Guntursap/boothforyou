@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Label + orange switch row used by the Teks panel.
 class ToggleRow extends StatelessWidget {

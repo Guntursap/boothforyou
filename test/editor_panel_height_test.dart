@@ -5,7 +5,7 @@ import 'package:boothforyou/features/editor/editor_controller.dart';
 import 'package:boothforyou/features/editor/panels/common/color_section_row.dart';
 import 'package:boothforyou/features/editor/panels/common/toggle_row.dart';
 import 'package:boothforyou/features/editor/widgets/editor_panel_host.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Sheet panel editor punya satu tinggi tetap per tool: memilih atau

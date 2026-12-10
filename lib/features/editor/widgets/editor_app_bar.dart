@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../widgets/ui/library_animated_shadow_button.dart';
 
 /// Editor top bar: back, project name + rename, undo, export.
 ///
@@ -107,23 +108,12 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         const SizedBox(width: 8),
         Padding(
-          padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFF2994A),
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              iconSize: 20,
-            ),
+          padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
+          child: LibraryAnimatedShadowButton(
+            label: tr(context, 'exportBtn'),
+            icon: Icons.download_outlined,
+            busy: busy,
             onPressed: busy ? null : onExport,
-            icon: busy
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(),
-                  )
-                : const Icon(Icons.download_outlined, size: 20),
-            label: Text(tr(context, 'exportBtn')),
           ),
         ),
       ],
