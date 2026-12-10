@@ -6,7 +6,7 @@ import 'package:boothforyou/features/capture/booth/booth_body.dart';
 import 'package:boothforyou/features/capture/booth_review_screen.dart';
 import 'package:boothforyou/widgets/canvas/slot_content.dart';
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 1x1 transparent PNG, so `Image.file` decodes without touching assets.

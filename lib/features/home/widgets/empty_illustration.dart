@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Strip outline + orange "+" badge, approximating the original empty art.
 class EmptyIllustration extends StatelessWidget {

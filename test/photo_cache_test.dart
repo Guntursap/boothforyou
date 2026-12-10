@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:boothforyou/core/image/photo_cache.dart';
 import 'package:boothforyou/core/image/photo_source.dart';
 import 'package:boothforyou/core/render/photo_adjust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 100x100: left half red, right half blue, so the crop window shows up

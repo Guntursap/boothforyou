@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Color parseHex(String? hex, [Color fallback = Colors.white]) {
   if (hex == null || hex.isEmpty) return fallback;
