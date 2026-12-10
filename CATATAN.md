@@ -3534,3 +3534,155 @@ tidak punya `bands`, jadi jalur `placeDecor` yang berubah tidak terpakai.
 - `MATRIX_EDITOR_W=438` untuk bukti sesi ini (bukan 146 seperti §20/§21):
   canvas ref wide 436..438 px, tanpa itu pill wide 115x26 design hanya
   9x2 px di render dan deteksi pill jadi lotre.
+
+## 23. Sesi `ui-fluttercomponentlibrary` — pemetaan komponen + pilot tombol Ekspor
+
+Branches: `ui-fluttercomponentlibrary` (base `775abed2193c06bc6966f6ca4d0b44c761d4f24`).
+Pilot satu komponen dari https://fluttercomponentlibrary.com: tombol aksi
+utama editor (Ekspor) diganti tampilan/animasi saja; label, ikon, dan
+perilaku tidak berubah. Komponen berikutnya menunggu verdict.
+
+### 23.1 Pemetaan widget BoothForYou → kandidat library
+
+| layar/panel | widget & berkas | kandidat library | URL | keputusan |
+|---|---|---|---|---|
+| Editor app bar | `EditorAppBar` → `FilledButton.icon`, `lib/features/editor/widgets/editor_app_bar.dart` | Animated Shadow Button | https://fluttercomponentlibrary.com/components/animated-shadow-button | **diganti sesi ini (pilot)** |
+| Editor tool rail | `ToolRail` (`InkWell`), `lib/features/editor/panels/tool_rail.dart` | Tabbar With Indicator | https://fluttercomponentlibrary.com/components/tabbar-with-indicator | kandidat berikutnya |
+| Editor Teks | `ToggleRow` (`Switch`), `lib/features/editor/panels/common/toggle_row.dart` | Rolling Switch | https://fluttercomponentlibrary.com/components/rolling-switch | kandidat berikutnya |
+| Editor Atur | `SliderActionRow` (`Slider`), `lib/features/editor/panels/common/slider_action_row.dart` | Gradient Stepper Slider | https://fluttercomponentlibrary.com/components/gradient-stepper-slider | kandidat berikutnya |
+| Editor Bingkai | `ColorSectionRow` (`_Chip`/`InkWell`), `lib/features/editor/panels/common/color_section_row.dart` | Chip Builder | https://fluttercomponentlibrary.com/components/chip-builder | kandidat berikutnya |
+| Home | FAB `FloatingActionButton.extended`, `lib/features/home/home_screen.dart` | Glowing Button | https://fluttercomponentlibrary.com/components/glowing-button | kandidat berikutnya |
+| Home | `ProjectTile`, `lib/components/project_tile.dart` | — | — | tetap: dilarang diubah (baru diubah PR #24) |
+| Home | `EmptyState` CTA `FilledButton`, `lib/components/empty_state.dart` | Glowing Button | https://fluttercomponentlibrary.com/components/glowing-button | kandidat berikutnya |
+| Editor Filter | `FilterTile` (`InkWell` + thumbnail LUT), `lib/features/editor/panels/filter/filter_tile.dart` | — | — | tetap: thumbnail foto/filter nyata, card library menambah gambar statis |
+| Editor Layout/skin | `LayoutTile`, `SkinCarouselTile` (`lib/features/editor/panels/layout/layout_tile.dart`, `lib/features/editor/panels/skin_carousel_tile.dart`) | — | — | tetap: preview kanvas asli, bukan konten contoh |
+| Editor export sheet | `ExportFormatCard`, `ExportSizeCard` (`lib/features/editor/export/export_option_cards.dart`), `ExportSizeGrid` (`lib/features/editor/export/export_size_grid.dart`) | — | — | tetap: kartu pilihan ber-radio, bukan kartu dekoratif |
+| Editor bottom sheet | `EditorPanelHost`, `lib/features/editor/widgets/editor_panel_host.dart` | — | — | tetap: dilarang diubah (PR #22) |
+| Settings | `SettingsGroup` (`lib/features/settings/widgets/settings_group.dart`), `SettingsNavRow`/`SettingsValueRow` (`lib/features/settings/widgets/basic_rows.dart`), `SettingsOptionRow` (`lib/features/settings/widgets/option_row.dart`) | — | — | tetap: baris list standar, tidak ada kontrol yang cocok |
+| Onboarding | `LanguageScreen` daftar bahasa (`lib/features/onboarding/language_screen.dart`), `WelcomeScreen` CTA `FilledButton` (`lib/features/onboarding/welcome_screen.dart`) | Glowing Button (CTA) | https://fluttercomponentlibrary.com/components/glowing-button | kandidat berikutnya |
+| Booth capture | `BoothShutter` (`lib/features/capture/booth/booth_shutter.dart`), `BoothRail` (`lib/features/capture/booth/booth_rail.dart`) | — | — | tetap: di luar 3 layar pilot (Home/Editor/Settings) |
+
+Nama widget di tabel diverifikasi dengan membaca berkasnya pada sesi ini
+(grep `class`); yang berubah nama/berkasnya sejak pemetaan awal ditulis
+apa adanya di tabel.
+
+### 23.2 Detail pilot
+
+- File baru `lib/widgets/ui/library_animated_shadow_button.dart` (98 baris,
+  < batas 100 `AGENTS.md`). Tiga baris pertama header kredit persis:
+  `// Sumber: https://fluttercomponentlibrary.com/components/animated-shadow-button`,
+  `// Disalin 9 Desember 2026; diadaptasi ke token BoothForYou (dua warna`,
+  `// colorScheme, pill 36 px, label/ikon dari pemanggil, tanpa dependency lain).`
+- Adaptasi dari contoh library: gradasi pelangi 10 warna dipangkas jadi dua
+  warna tema — `scheme.primary` → `scheme.onPrimary` (alpha 0.55) pada
+  `GradientShadow`, diputar `GradientRotation` oleh `AnimationController`
+  3 detik `repeat()`; pill 36 px (`minimumSize` tinggi 36, radius 18);
+  `blurRadius` 10, `spreadRadius` 1, offset `(0, 3)`. Tanpa `NetworkImage`,
+  tanpa `fixedSize: Size(300, 50)` dari contoh.
+- `busy` menampilkan spinner 16 px (`strokeWidth` 2, warna `onPrimary`)
+  menggantikan ikon; tap mati saat `busy` atau `onPressed == null`
+  (`disabledBackgroundColor` = `primary` alpha 0.55). Label/ikon dari
+  pemanggil (`tr(context, 'exportBtn')`, `Icons.download_outlined`) —
+  tidak ada string hardcoded baru; `exportBtn` sudah 15 locale.
+- Pemakaian: `lib/features/editor/widgets/editor_app_bar.dart` — impor
+  `../../../widgets/ui/library_animated_shadow_button.dart`; `Padding`
+  pembungkus `FilledButton.icon` lama (warna hardcoded `0xFFF2994A`)
+  diganti `LibraryAnimatedShadowButton` dengan padding kanan 8, atas/bawah
+  4. `EditorPage` tidak berubah; `editor_panel_host.dart` dan
+  `project_tile.dart` tidak disentuh.
+- Test baru `test/library_animated_shadow_button_test.dart` (3 test):
+  label+ikon tampil dan tap diteruskan; `busy` → spinner tampil, ikon
+  hilang, tap tidak diteruskan; `onPressed` null → nonaktif tanpa spinner.
+  Tanpa `pumpAndSettle()` karena animasi `repeat()`.
+
+### 23.3 Bukti
+
+- Screenshot device (`/tmp/ui-pilot/`): `before-mobile.png` (480x1080),
+  `before-wide.png` (1600x1000), `after-mobile.png` (480x1080),
+  `after-wide.png` (1600x1000), `after-export-sheet.png`.
+  `after-*`: pill oranye `primary` 36 px, ikon unduh, label "Ekspor",
+  bayangan gradasi tipis di tepi tombol, tidak terpotong, tidak overflow.
+  `after-export-sheet.png`: sheet ekspor terbuka setelah tap tombol
+  (title Ekspor, JPG/PNG, Medsos 1440 px / Resolusi tinggi 3600 px /
+  Cetak strip 2x6in 300 dpi / Cetak foto 4x6in 300 dpi, Simpan ke galeri
+  disabled karena proyek tanpa foto) — perilaku sama seperti sebelum.
+- `flutter analyze lib test`: baseline langkah 0 = 0 isu; sesudah pilot
+  = 0 isu.
+- `flutter test`: baseline 111 lulus; sesudah pilot 114 lulus
+  (111 lama + 3 baru), tidak ada test dihapus/dilonggarkan. Satu test lama
+  diperbaiki cara pump-nya (lihat deviasi terakhir di §23.4), asersi sama.
+
+### 23.4 Deviasi
+
+- Base SHA aktual: `775abedd2193c06bc6966f6ca4d0b44c761d4f24` (`775abed`,
+  Merge PR #24) — sesuai harapan, tanpa deviasi dari `main` hasil pull.
+- `control_style` dipin `0.1.2` persis (bukan `^0.1.2`): versi 0.2.0 butuh
+  Dart ^3.13.0 + Flutter >=3.47.0, tidak cocok dengan Flutter 3.44.4 /
+  Dart 3.12.2 di mesin ini. 0.1.2 ber-SDK `>=2.14.0 <4.0.0`, hanya
+  bergantung pada `flutter`; `pubspec.lock` menampilkan versi `0.1.2`.
+  API yang dipakai (`GradientShadow`, `DecoratedOutlinedBorder`) sudah
+  ada di 0.1.2 dan ter-compile tanpa fallback vendor.
+- "Desktop" = jendela lebar `wm size 1600x1000` pada aplikasi Android di
+  device yang sama, karena toolchain Linux desktop tidak terpasang
+  (`clang` tidak ada, `pkg-config gtk+-3.0` gagal) dan build web tidak
+  mungkin (banyak `dart:io`). Bukan build desktop native.
+- Device aktual sesi ini terdaftar sebagai `192.168.240.112:5555`
+  (480x1080), bukan `3810b0e` (1280x2772) seperti catatan sesi
+  sebelumnya; alur screenshot sama.
+- File widget pilot 98 baris setelah pemadatan struktural (satu baris
+  `createState` dengan `@override`, deklarasi controller dua baris) agar
+  di bawah batas 100 `AGENTS.md`; perilaku tidak berubah (analyze 0 isu,
+  3 test lulus setelah pemadatan).
+- `test/editor_restore_test.dart` gagal `pumpAndSettle timed out` setelah
+  pilot: `EditorPage` kini selalu memuat animasi `repeat()` tombol Ekspor,
+  jadi frame tidak pernah settle. Test diperbaiki memakai pump terbatas
+  (maks. 50 × 100 ms, berhenti begitu `FilteredPhoto` dengan crop tersimpan
+  muncul); asersi tidak berubah. Ini berkas ke-7 di luar daftar scope
+  semula (6 berkas), terpaksa demi suite hijau; tidak ada cara lain tanpa
+  menghentikan animasi produksi.
+
+### 23.5 Komponen kedua: Glowing Button di CTA empty state Home
+
+Verdict pilot: dipertahankan. Perilaku tombol Ekspor identik (tap mati saat
+`busy`, spinner 16 px menggantikan ikon), gradasi/bayangan hanya visual.
+Dua biaya yang tercatat dan **tidak** diperbaiki sesi ini: tombol memutar
+gradasi `repeat()` 3 detik tanpa cek `MediaQuery.disableAnimationsOf`, dan
+`AnimatedBuilder` membangun ulang subtree `TextButton` tiap frame.
+
+Komponen berikutnya dipilih Glowing Button (bukan Tabbar/Rolling
+Switch/Chip Builder): satu-satunya kandidat tanpa dependency baru, sasaran
+CTA polos tanpa state pemilihan, dan satu berkas murni
+(`lib/components/empty_state.dart`) — bukan rail/nav editor yang terikat
+paritas 67 px dan test tinggi panel.
+
+- File baru `lib/widgets/ui/library_glowing_button.dart` (80 baris, < 100):
+  `FilledButton` berlatar `AnimatedContainer` gradasi
+  `primary → lerp(primary, onPrimary, 0.28)`, radius `AppTokens.radiusCard`,
+  glow `primary` alpha 0.5 (blur 22, spread 3) + skala 1.03 saat ditekan,
+  keduanya 180 ms. `Listener` (bukan `GestureDetector`) menyalakan/memadamkan
+  glow supaya arena gesture milik `FilledButton` tidak diambil; `onPressed`
+  null = nonaktif, gradasi diredupkan alpha 0.45, tanpa glow.
+- Tinggi/teks/foreground tetap dari `filledButtonTheme` (60 px, 19 px bold),
+  jadi `EmptyState` hanya menukar `FilledButton` dengan
+  `LibraryGlowingButton(label: actionLabel, onPressed: onAction)`; FAB Home,
+  `ProjectTile`, dan panel editor tidak disentuh.
+- `MediaQuery.maybeDisableAnimationsOf` mematikan skala dan animasi;
+  glow tetap muncul instan.
+- Test baru `test/library_glowing_button_test.dart` (3 test) memeriksa
+  **hasil cat**, bukan nilai target: `DecoratedBox` di dalam
+  `AnimatedContainer` (bayangan kosong ↔ terisi) dan `ScaleTransition`
+  di dalam `AnimatedScale` (1 ↔ 1.03), setelah animasi diselesaikan
+  (`pump()` lalu `pump(250 ms)`); plus label tampil/tap diteruskan dan
+  `onPressed` null tidak meneruskan tap.
+- Bukti: `flutter analyze lib test` = 1 isu lama (`image_loader.dart:28`
+  `unawaited_return_in_try_block`, berkas tidak disentuh). Test
+  `library_glowing_button_test` + `home_screen_test` + `app_smoke_test`
+  lulus (6 test). `editor_panel_height_test`/`editor_restore_test` tidak
+  tersentuh perubahan ini.
+- Deviasi: `adb screencap` di device sesi ini selalu gagal (rc=1, berkas
+  0 byte, `mScreenState=ON`), jadi bukti visual diambil dari render
+  `RepaintBoundary` test pada 340x140 (`/tmp/glow-idle.png`,
+  `/tmp/glow-pressed.png`): pill 260x60 radius 16, gradasi vertikal, glow
+  terang saat ditekan, tidak terpotong. Font render test memakai Ahem
+  (glyph tidak terbaca) — yang diverifikasi bentuk/warna/glow, bukan teks.
+  Screenshot device perlu diulang saat `screencap` normal.
