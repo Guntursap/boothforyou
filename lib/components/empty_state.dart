@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/ui/library_glowing_button.dart';
+
 /// Generic empty state: illustration + title + subtitle + primary action.
 /// Home passes the strip illustration; any feature can reuse it.
 class EmptyState extends StatelessWidget {
@@ -48,10 +50,7 @@ class EmptyState extends StatelessWidget {
         const SizedBox(height: 24),
         SizedBox(
           width: 260,
-          child: FilledButton(
-            onPressed: onAction,
-            child: Text(actionLabel),
-          ),
+          child: LibraryGlowingButton(label: actionLabel, onPressed: onAction),
         ),
       ],
     );
