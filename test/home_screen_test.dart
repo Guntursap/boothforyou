@@ -46,7 +46,7 @@ void main() {
   testWidgets('empty projects: no FAB, empty-state action present',
       (t) async {
     await pump(t, const []);
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byKey(const ValueKey('homeNewProjectFab')), findsNothing);
     expect(find.text('+ New project'), findsOneWidget);
   });
 
@@ -57,7 +57,13 @@ void main() {
       existingCount: 0,
     );
     await pump(t, [p]);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    final fab = find.byKey(const ValueKey('homeNewProjectFab'));
+    expect(fab, findsOneWidget);
+    expect(t.getSize(fab).height, 56);
+    expect(
+      find.descendant(of: fab, matching: find.byIcon(Icons.add)),
+      findsOneWidget,
+    );
     // Subtitle hanya dirender banner promo (sheet pakai title+body).
     final event = bundled.activeEvent(DateTime.now());
     if (event != null) {

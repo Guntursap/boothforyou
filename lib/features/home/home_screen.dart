@@ -7,6 +7,7 @@ import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../l10n/strings.dart';
+import '../../widgets/ui/library_glowing_fab.dart';
 import 'event_promo.dart';
 import 'widgets/empty_illustration.dart';
 import 'widgets/project_grid.dart';
@@ -41,11 +42,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       floatingActionButton: projects.isEmpty
           ? null
-          : FloatingActionButton.extended(
+          : LibraryGlowingFab(
+              key: const ValueKey('homeNewProjectFab'),
+              icon: Icons.add,
+              // Label bawaan sudah berawalan "+"; ikon plus menggantikannya.
+              label: tr(context, 'newProject').replaceFirst('+ ', ''),
               onPressed: () => context.push('/new'),
-              backgroundColor: const Color(0xFFF0A35E),
-              foregroundColor: Colors.black87,
-              label: Text(tr(context, 'newProject')),
             ),
       body: SafeArea(
         child: Padding(
