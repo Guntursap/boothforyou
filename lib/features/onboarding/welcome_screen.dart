@@ -6,6 +6,7 @@ import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
 import '../../widgets/strip_thumb.dart';
+import '../../widgets/ui/library_glowing_button.dart';
 
 /// 4-page welcome pager. Copy is verbatim from the original app;
 /// artwork renders real bundled templates as preview cards.
@@ -86,9 +87,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 ],
               ),
               SizedBox(height: 20),
-              FilledButton(
+              LibraryGlowingButton(
+                label: tr(context, last ? 'mulai' : 'lanjut'),
                 onPressed: _next,
-                child: Text(tr(context, last ? 'mulai' : 'lanjut')),
               ),
             ],
           ),
