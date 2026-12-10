@@ -17,6 +17,13 @@ flutter test test/widget_test.dart   # sempit; jangan full suite tanpa alasan
 Jangan commit `.env`. Jangan taruh secret server-side di `.env` — isinya
 bisa diekstrak dari binary.
 
+## Git
+
+- Jangan ubah `lib/` atau `test/` langsung di `main`. Buat branch dulu
+  (`git switch -c feat/<slug>`) atau worktree terpisah.
+- Tanpa diminta: jangan `git commit`, `git push`, atau buat PR. Serahkan
+  diff + hasil test ke user.
+
 ## Peta arsitektur
 
 ```
