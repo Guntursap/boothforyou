@@ -4,7 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:control_style/control_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tombol aksi editor: pill 36 px dengan bayangan gradasi dua warna tema yang
 /// berputar pelan (3 detik), diadaptasi dari Animated Shadow Button

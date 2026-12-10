@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boothforyou/core/catalogue/models.dart';
 import 'package:boothforyou/features/editor/panels/common/skin_thumb_mini.dart';

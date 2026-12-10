@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel mini tile background: near-black in dark mode, warm paper in
 /// light mode, like the original carousel tiles.

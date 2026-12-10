@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Painted "+" for an empty slot: length [size], bar thickness [bar]
 /// as a fraction of the length (0.078 themed, 0.09 plain — both measured
