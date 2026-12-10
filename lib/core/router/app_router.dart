@@ -10,6 +10,7 @@ import '../../features/editor/editor_page.dart';
 import '../../features/editor/template_picker_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/onboarding/language_screen.dart';
+import '../../features/onboarding/splash_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
 import '../../features/preview/preview_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -21,11 +22,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   final done = ref.watch(onboardingDoneProvider);
   final langChosen = ref.watch(languageChosenProvider);
   return GoRouter(
-    initialLocation: '/language',
+    initialLocation: '/splash',
     redirect: (context, state) {
       final loc = state.uri.path;
       // Dev-only parity preview: never gated by onboarding.
       if (loc == '/__preview') return null;
+      // Splash selalu boleh tampil; ia sendiri yang meneruskan ke
+      // /language, /welcome, atau /home setelah animasi selesai.
+      if (loc == '/splash') return null;
       const onboarding = ['/language', '/welcome'];
       if (!langChosen && loc != '/language') return '/language';
       if (langChosen && !done && !onboarding.contains(loc)) {
@@ -36,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/__preview', builder: (_, _) => const PreviewScreen()),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/language', builder: (_, _) => const LanguageScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
