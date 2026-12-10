@@ -3534,3 +3534,129 @@ tidak punya `bands`, jadi jalur `placeDecor` yang berubah tidak terpakai.
 - `MATRIX_EDITOR_W=438` untuk bukti sesi ini (bukan 146 seperti §20/§21):
   canvas ref wide 436..438 px, tanpa itu pill wide 115x26 design hanya
   9x2 px di render dan deteksi pill jadi lotre.
+
+## 23. Sesi `brand-splash-welcome` — splash + welcome: logo, hero transparan, pita strip bergerak
+
+Guntur 10 Des 2026: ubah splash + welcome langsung di kode, beranimasi,
+branch baru, jalankan di app. Lalu tolak welcome v1 ("masih jelek banget"):
+minta aset webp ber-bg transparan + animasi, referensi kit RoamReel
+Travel Onboarding (fluttercomponentlibrary.com). Splash tidak dikomentari.
+
+Branch `brand-splash-welcome` dari main `775abed`. Tidak diubah: tile Home
+(PR #24), bottom sheet editor (PR #22), jalur render skin, layout/skin
+JSON, export/filter/kamera. Launcher icon belum diubah (baru aset logo).
+
+### Berkas
+
+- Baru `lib/features/onboarding/splash_screen.dart` (78 baris):
+  `SplashScreen`, satu controller 2600 ms; logo pop-in (Interval 0–0,45,
+  easeOutBack, scale 0,7→1 + fade), wordmark fade (0,35–0,6); gradient
+  `#201409` → `#4A2C10`; `Future.delayed(2600)` lalu `context.go` ke
+  `/language` (belum pilih bahasa), `/welcome` (sudah pilih, belum
+  onboarding), `/home` (sudah onboarding); mounted-guarded.
+- Baru `splash_logo.dart` (47 baris): `SplashLogo` — logo `ClipRRect`
+  radius 40, 180×180, `Image.asset('assets/brand/boothforyou_logo.webp')`,
+  wordmark `BoothForYou` 34 px w800 `0xFFF5E6D3`.
+- Baru `splash_strips.dart` (75 baris): `SplashStrips` — 5 mini strip
+  posisi fraksional + rotasi, melayang via `progress` bersama,
+  `dy = sin((value + i*0.23) * 2π) * 10`; `_MiniStrip` 30×46 oranye
+  `0xFFF0A35E` radius 7 + 3 kotak gelap `0xFF201409`.
+- Baru `welcome_hero.dart` (73 baris): `WelcomeHero` — gambar masuk
+  sebagai `ImageProvider` (default `AssetImage` hero), lebar param
+  (default 320); entrance fade + scale 0,94→1 600 ms + melayang
+  (`repeat()` 3000 ms, `sin(value * 2π) * 8`).
+- Baru `welcome_strip_carousel.dart` (91 baris) + `welcome_strip_tile.dart`
+  (49 baris): pita kartu template asli yang mengalir pelan (idle drift)
+  dan bisa di-drag. Kartu = `StripThumb` mode dressed, dipotong kotak
+  via `FittedBox` cover; placeholder ikon kamera saat katalog belum
+  termuat. Drift: `Timer.periodic` 50 ms, `jumpTo(offset + 1.2)`,
+  wrap ke awal tiap satu putaran (daftar kartu digandakan); berhenti
+  saat drag (`ScrollUpdateNotification` + `dragDetails`), lanjut 2 dtk
+  setelah lepas.
+- Baru `welcome_dots.dart` (30 baris), `welcome_page_text.dart`
+  (71 baris): judul + subjudul via `AnimatedSwitcher` 300 ms; transisi
+  blur-in (`ImageFiltered` blur 10→0) + fade + slide — pola headline
+  RoamReel.
+- Ubah `welcome_screen.dart` (95 baris): glow radial oranye
+  (`primary` alpha 0,12, pusat atas) di belakang; urutan hero → teks →
+  carousel → dots → tombol. Copy 4 halaman, logika `_next()`, dan
+  `FilledButton` tidak berubah.
+- Ubah `lib/core/router/app_router.dart`: `initialLocation: '/splash'`;
+  redirect membiarkan `/splash` lolos; route `/splash` ditambah.
+- Aset: `assets/brand/boothforyou_logo.webp` (logo, tetap),
+  `assets/brand/welcome_hero.webp` diganti versi transparan (lihat §23.1).
+  Tidak ada perubahan `pubspec.yaml` (`assets/brand/` sudah terdaftar).
+- Baru `test/brand_screens_test.dart`: capture splash + welcome
+  (layar 390×844), hanya jalan bila `BRAND_OUT` diset; tanpa itu test
+  dilewati. Lihat §23.3 soal kegagalannya di VM ini.
+
+### 23.1 Aset hero transparan
+
+Tool gambar tidak bisa output transparan. Jalan yang dipakai: generate
+ulang hero di atas latar hijau solid murni (komposisi sama, tanpa teks
+baked-in), lalu chroma-key dengan Python + numpy
+(`/tmp/key_hero.py`, bukan bagian repo): warna latar diambil dari median
+4 pojok (`12, 128, 55`), alpha = ramp jarak warna 18→70 + syarat
+dominan hijau, despill tepi, autocrop ke bbox alpha (1600×1256),
+simpan webp quality 88. Hasil: 243 KB (dari 1,17 MB lossless).
+Diverifikasi dengan komposit di atas surface dark `#101214` dan light
+`#F6F3EE`: hijau hilang, tepi bersih, lubang sprocket strip jadi
+transparan (benar — itu bolongan). Salinan tersimpan di
+`~/workspace/your_files/brand-boothforyou/welcome-hero-transparent.webp`.
+
+### 23.2 RoamReel — tidak dibeli
+
+Kit RoamReel Travel Onboarding harganya **$3 (premium)** — tidak dibeli,
+sesuai aturan prompt UI (kit premium jangan dibeli). Yang diambil hanya
+polanya dari deskripsi publik: foto bergerak terus (helix/cincin +
+idle drift + drag), headline blur-in, dan gerak halus di layar welcome.
+Diterjemahkan ke pita strip horizontal + hero melayang + judul blur-in.
+Tidak ada kode kit yang disalin.
+
+### 23.3 Verifikasi
+
+- `flutter analyze lib test`: **129 isu, 0 error, 0 warning baru**.
+  Baseline main 118 → 127 setelah splash/welcome v1 → 129 sekarang
+  (+2 info `deprecated_member_use` material.dart dari 2 file baru
+  `welcome_strip_carousel.dart` + `welcome_strip_tile.dart`; pola yang
+  sama seperti semua file lain di Flutter 3.50.1). Warning lama
+  `image_loader.dart:28` tetap 1.
+- `flutter test` (tanpa `BRAND_OUT`): **112/112 lulus** (~64 dtk).
+  Brand capture test tidak termasuk suite normal (dilewati tanpa
+  `BRAND_OUT`).
+- `flutter build web --release --no-web-resources-cdn`: OK
+  (kompilasi 208,8 dtk). Flow screenshot via Playwright route
+  interception (`~/workspace/_shot-tools/shot-flow.mjs`, seed
+  `localStorage` `flutter.language_code=id`,
+  `flutter.language_chosen=true`, `flutter.onboarding_done=false`
+  supaya boot langsung ke `/welcome`): splash, welcome hal. 1 dan 2,
+  mobile 390×844 + desktop 1440×900, font + warna asli.
+- **Capture test `BRAND_OUT` GAGAL di VM ini (bukan bukti).**
+  Run 1 (precache + `pumpAndSettle`): 1217 dtk, +0 −2, kedua PNG
+  tertulis. Run 2 (diagnostik splash saja, precache): menggantung
+  >12 menit, dimatikan. Run 3 (pump terbatas, tanpa precache,
+  tanpa `pumpAndSettle`): 617 dtk, +0 −2, hanya splash PNG tertulis.
+  Bukti empiris: `precacheImage` di `runAsync` menggantung di VM ini;
+  timer repeat (hero bob, drift carousel) membuat test tidak pernah
+  settle. Karena itu bukti visual sesi ini = screenshot web, bukan
+  capture test. Test file tetap dikomit sebagai harness; perlu
+  diperbaiki/dihapus bila gagal juga di laptop (lihat §23.4).
+- Semua file widget ≤100 baris (carousel 91, tile 49, hero 73,
+  page_text 71, screen 95, dots 30); `dart format` bersih.
+
+### 23.4 Catatan visual dari screenshot web (bukan cacat app)
+
+- Kartu carousel tampil placeholder ikon kamera sampai katalog termuat.
+  Tangkapan desktop sempat dapat placeholder semua (12 kartu); mobile
+  dapat template dressed dengan slot kosong (abu-abu). Di device asli
+  katalog termuat ~1 dtk lalu kartu jadi template asli.
+- Panah `→` di tombol `Lanjut →` tampil kotak di screenshot VM:
+  font fallback subset lokal (Roboto woff2) tidak punya glif U+2192.
+  String `Lanjut →` sudah ada dari app asli (bukan tambahan sesi ini);
+  di device asli dengan Roboto penuh render normal.
+- Splash desktop tidak tertangkap (first paint cepat, sudah navigasi
+  ke `/welcome` saat shot diambil); bukti splash dari mobile.
+- `analysis_options.yaml`, `pubspec.lock`, dan file generated Windows
+  berubah oleh perintah flutter — dibuang sebelum commit (build noise).
+  File pipeline (`build_and_screenshot.sh`, `screenshot.sh`,
+  `PIPELINE_README.md`, `screenshots/`) tidak dikomit.
