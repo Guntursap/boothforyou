@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dual theme mirroring the original's Sistem/Terang/Gelap switch.
 /// Dark is the historic look; light reuses the same roles.

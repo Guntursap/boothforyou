@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Kartu pilihan di bottom sheet (format/size): judul + subjudul opsional,
 /// border warna primary saat terpilih.
