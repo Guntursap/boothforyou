@@ -53,3 +53,5 @@ app.*.map.json
 
 # Preview loop captures (tools/preview.sh)
 /preview/
+# Widget Preview related
+.widget_preview/
