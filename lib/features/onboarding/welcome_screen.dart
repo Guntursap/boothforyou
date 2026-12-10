@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
-import '../../widgets/strip_thumb.dart';
 import '../../widgets/ui/library_glowing_button.dart';
 import 'welcome_dots.dart';
 import 'welcome_hero.dart';
@@ -82,18 +81,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   const Spacer(flex: 3),
                   WelcomeDots(count: _pages.length, index: _index),
                   const SizedBox(height: 20),
-                  FilledButton(
+                  LibraryGlowingButton(
+                    label: tr(context, last ? 'mulai' : 'lanjut'),
                     onPressed: _next,
-                    child: Text(tr(context, last ? 'mulai' : 'lanjut')),
                   ),
                 ],
               ),
-              SizedBox(height: 20),
-              LibraryGlowingButton(
-                label: tr(context, last ? 'mulai' : 'lanjut'),
-                onPressed: _next,
-              ),
-            ],
             ),
           ),
         ],
