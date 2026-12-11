@@ -3660,3 +3660,185 @@ Tidak ada kode kit yang disalin.
   berubah oleh perintah flutter — dibuang sebelum commit (build noise).
   File pipeline (`build_and_screenshot.sh`, `screenshot.sh`,
   `PIPELINE_README.md`, `screenshots/`) tidak dikomit.
+
+## 24. Sesi `welcome-roamreel` — welcome: ring strip 3D (helix → terowongan → flash → ring diam)
+
+Guntur menolak welcome v1 dan v2 sebagai "masih ilustrasi datar" dan minta
+pola kit RoamReel Travel Onboarding (helix foto 3D, kamera tilt ke terowongan
+cincin, speed lines, flash, kartu terbang ke ring datar yang bisa di-spin,
+headline blur-in) diadaptasi: isi ring = strip template asli katalog, counter
+jumlah template, flash oranye, tetap tema dark.
+
+Branch `feat/welcome-roamreel` dari main `06a6a77`. CTA tetap navigasi
+4 halaman (`Lanjut →` / `Mulai`), replay intro = tap ring. Tidak ada
+dependency baru, tidak ada kit RoamReel yang dibeli.
+
+### Berkas
+
+Baru (semua di `lib/features/onboarding/`):
+
+- `ring_geometry.dart` (95 baris): fungsi murni — `ringCamera` (perspektif
+  `setEntry(3,2,0.0016)` + `rotateX(tilt)` + geser z), `ringCardMatrix`
+  (`rotateY(angle)` → geser radius → hadap kamera), `ringDepth`
+  (`storage[14]`, tanpa `Vector3`), `ringSaturationMatrix` (lerp identitas ↔
+  luminansi `0.2126/0.7152/0.0722`), `ringPhase` (satu record: tilt, cameraZ,
+  lift, radius, helixMix, flash, saturation — tiap parameter di-lerp dari
+  satu `p`, jadi fase tidak melompat), `ringPickedTemplates` (14 kartu
+  tersebar rata sepanjang katalog).
+- `ring_painter.dart` (145 baris): `RingPainter` — clip ke kotak ring,
+  `translate(size/2)`, matriks kamera × kartu, depth sort naik
+  (`ringDepth`, jauh dulu), `drawImageRect` per kartu dengan ColorFilter
+  saturasi (atau kartu placeholder: rounded rect + garis `SlotRect`), speed
+  lines saat `tilt > 0.55`, flash `glow` alpha `0.55*flash`.
+- `ring_cards.dart` (127 baris): `RingCard` (template + `ui.Image?`) dan
+  `RingCardBaker` — satu `RepaintBoundary` per [StripThumb] dressed
+  (`width: 120`, mode `dressed`), tunggu 400 ms (aset TemplateLayers),
+  `toImage(pixelRatio: 1)`, retry 3× / 300 ms, lalu `builder(images)`.
+  Gagal total → `builder(const [])`, painter pakai jalur placeholder.
+  `didUpdateWidget` me-reset kalau daftar template berubah (katalog datang
+  setelah placeholder).
+- `ring_view.dart` (51 baris): kanvas + counter, murni.
+- `ring_counter.dart` (27 baris): `RingCounter`, opacity 0→1 pada intro
+  0.55–0.62, teks `trCount(context, 'welcomeTemplateCount', n)`.
+- `welcome_ring.dart` (126 baris): controller + gestur saja. `_intro` 5200 ms,
+  `_idle` 12000 ms (`repeat`, drift `sin*0.25` rad). Drag
+  `+dx*0.012`, fling `+velocity*0.0006`, tap → `_intro.forward(from: 0)` +
+  `onReplay?.call()`. API: `width` (default 320), `templates`, `images`,
+  `playIntro`, `animateDrift`, `onReplay`.
+
+Diubah:
+
+- `welcome_screen.dart`: hero webp + carousel pita diganti
+  `Expanded(flex: 6)` → `RingCardBaker` → `WelcomeRing`
+  (`width: min(maxWidth, 340)`), `_next()` tidak berubah. Statistik
+  `templates` dari `catalogueProvider` (`104` template bundled).
+- `welcome_page_text.dart`: `AnimatedSwitcher` diganti controller sendiri.
+  Alasan empiris: di build web controller internal `AnimatedSwitcher`
+  berhenti di ~11%, judul+subjudul pudar permanen. Nilai awal controller 1,
+  jadi frame pertama tajam; blur 0 dilewati (tanpa layer `ImageFiltered`).
+- `lib/l10n/strings.dart`: `trCount(context, key, n)` + key
+  `welcomeTemplateCount` 15 locale (`{n} template`, …).
+- `test/brand_screens_test.dart`: pump 700 ms → 6 s + `runAsync` 400 ms
+  (intro 5200 ms + bake).
+- Dihapus: `welcome_hero.dart`, `welcome_strip_carousel.dart`,
+  `welcome_strip_tile.dart`, `assets/brand/welcome_hero.webp`.
+
+Baru: `test/welcome_ring_test.dart` (78 baris, 3 test): 3 fase tanpa
+exception, tap memicu replay, counter = jumlah template. Tidak ada
+`pumpAndSettle` (drift tidak pernah settle).
+
+### Temuan web yang mengubah implementasi
+
+1. **Bake kartu tidak boleh off-screen.** Versi pertama menggeser
+   `RepaintBoundary` `-6000 px`; di web layer di luar viewport tidak
+   dirasterisasi sehingga `toImage` mengembalikan gambar kosong → ring
+   transparan (bukan jatuh ke kartu placeholder). Sekarang kartu dicat di
+   tempat lalu ditutup kotak opaque selama ~400 ms bake.
+2. **Ring dihitung di sekitar origin**, jadi painter wajib
+   `translate(size.width/2, size.height/2)`; tanpa itu semua kartu menumpuk
+   di pojok kiri atas.
+3. `Matrix4.translate` deprecated di vector_math 2.2 → `translateByDouble`.
+   `Canvas.transform` menerima `Float64List`, jadi `matrix.storage`.
+
+### Verifikasi (VM ini, tanpa APK)
+
+- `flutter analyze lib test`: 0 error, 0 warning, 7 info — semuanya
+  `deprecated_member_use` lama: `package:flutter/material.dart` di
+  `splash_logo`, `splash_screen`, `splash_strips`, `welcome_dots`, dan 3 di
+  `test/brand_screens_test.dart`. Baseline sebelum sesi 11 info; turun 4
+  karena 3 file hero/carousel/tile dihapus dan satu import dirapikan.
+- `flutter test`: **122 test lolos**, tidak menggantung.
+- `flutter build web --release --no-web-resources-cdn`: ✓.
+- Screenshot web nyata (bukan widget test), `preview/ui-roamreel/`:
+  `mobile-intro.png` (390×844, helix), `mobile-ring.png` (390×844, halaman 2,
+  ring diam + counter), `desktop-ring.png` (1440×900).
+  Alur: `python3 -m http.server 8099` di `build/web`, localStorage
+  `flutter.language_code=id`, `flutter.language_chosen=true`,
+  `flutter.onboarding_done=false` (lewati gate bahasa), Chromium
+  playwright-core.
+- `BRAND_OUT=… flutter test test/brand_screens_test.dart` **masih menggantung
+  di VM ini** (gagal di test `splash`, bukan yang diubah), sama seperti §23.
+  Bukti visual sesi ini = screenshot web.
+- `preview/ui-glow` (sesi CTA) dibuat dari device/emulator, bukan web.
+
+### Belum sama dengan RoamReel (jujur)
+
+- Kartu = strip template asli (kertas putih + slot abu-abu), bukan foto
+  potret berwarna seperti kit; ring karena itu terbaca sebagai "silinder
+  kertas". Tidak ada shading/kilau per kartu, tidak ada bayangan di lantai.
+- Speed lines hanya garis radial, bukan partikel; flash satu kali, tanpa
+  chromatic aberration; tidak ada kamera shake.
+- Kartu belum "terbang satu per satu" ke ring (stagger ada di parameter
+  kamera, bukan animasi per kartu); tidak ada parallax pointer.
+- Ring hanya bisa drag/fling (tanpa momentum decay); tidak ada snapping ke
+  kartu terdekat, tidak ada label nama template saat kartu menghadap depan.
+- `AnimatedSwitcher` → controller sendiri di `welcome_page_text.dart` adalah
+  perbaikan bug web, bukan bagian desain; perlu diuji ulang di device.
+
+### 24.1 Revisi: welcome satu layar, satu CTA
+
+Guntur minta alur welcome mengikuti kit rujukan (satu tombol): 4 halaman
+`Lanjut →` + dots dibuang.
+
+- `welcome_screen.dart` jadi `ConsumerWidget` satu layar: ring + copy `w1t/w1s`
+  + satu CTA `Mulai` (`_start`: `setOnboardingDone` → `/home`). Tap ring tetap
+  replay intro.
+- `welcome_dots.dart` dihapus (tidak ada pemakai lain).
+- Key `w2t/w2s … w4t/w4s` masih ada di `strings.dart` (data 15 locale, tidak
+  dipakai lagi) — sengaja disimpan bila copy 4 halaman dipakai ulang.
+
+### 24.2 Revisi 2: samakan struktur + kartu dengan rujukan
+
+Video kit RoamReel tidak bisa diakses (halaman kit hanya memuat thumbnail
+`Roamreel-thumbnail.jpg` + daftar fitur; sumbernya dijual). Patokan yang
+dipakai = thumbnail itu + spesifikasi tertulis: tema terang di rujukan,
+kartu foto dalam frame putih, ring melebar sampai terpotong tepi, judul di
+atas ring, satu CTA pill.
+
+- `ring_painter.dart`: kartu = frame putih ala polaroid (inflate 7% lebar,
+  radius 14%), kertas sesuai `template.background`, **tiap slot diisi warna**
+  (8 warna bergilir, hue bergeser per slot, di-haze sesuai kedalaman), bilah
+  caption pakai `accent`. Bayangan jatuh + kilau tepi tetap.
+- Geometri: radius 0.52 → **0.62** (ring lebih lebar dari kotak), lebar kartu
+  0.17 → **0.15**, rasio **1:1.55** (sebelumnya 1:2). Depth sort tetap
+   jauh → dekat.
+- `welcome_screen.dart`: judul di atas, ring `Expanded` selebar layar
+  (`min(maxWidth, 420)`), CTA `LibraryGlowingButton` dengan
+  `borderRadius: 28` (pill).
+- `welcome_page_text.dart`: judul 26 → 30, subjudul 16 → 14.
+- `ring_cards.dart` (bake `StripThumb` → `ui.Image`) **dihapus**: kartu
+  digambar dari data template. Alasan: strip dressed hampir semuanya kertas
+  putih + slot abu-abu, jadi ring terbaca sebagai deretan kertas kosong —
+  persis keluhan "gak kayak video". Konsekuensi: skin/layers template tidak
+  ikut tampil di ring.
+
+Beda yang masih tersisa vs rujukan (butuh keputusan produk, bukan kode):
+foto asli (kit pakai 24 foto Unsplash; katalog kita tidak punya foto),
+tema terang, badge ikon aplikasi di atas judul, teks "Sign in" di bawah CTA,
+dan teks bantuan "Drag to spin…" (kita pakai counter jumlah template).
+
+### 24.3 Revisi 3: animasi full-screen, kartu = artwork strip asli
+
+Guntur: animasi harus satu layar penuh, dan "foto" kartu pakai template;
+pakai `assets/templates/strips` dulu.
+
+- `ring_art.dart` (baru): decode 4 artwork strip asli
+  (`dear_diary`, `happy_halloween`, `little_moments`, `polka_day`,
+  webp 1200×3600, design 600×1800) sekali jadi `ui.Image` (`targetWidth 320`),
+  dipakai bergilir sebagai wajah kartu. Gagal → painter pakai kartu warna.
+- `ring_painter.dart`: kartu **1:3** (sama dengan kanvas strip, artwork tidak
+  dipotong), `drawImageRect` + haze kedalaman; jalur data-only tinggal
+  fallback.
+- `welcome_ring.dart`: tidak ada lagi `width`/kotak persegi — `SizedBox.expand`
+  mengisi seluruh layar, kartu terpotong tepi layar.
+- `welcome_screen.dart`: Stack penuh — gradient, ring full-screen, scrim
+  atas/bawah (surface → transparan), judul di atas, CTA pill di bawah.
+  Counter `104 template` di dalam ring (`bottom: 120`).
+- `pubspec.yaml`: `assets/templates/strips/` sudah terdaftar (baris ~175);
+  tidak ada perubahan pubspec.
+- Helix spread 0.06 → 0.09 kartu (kanvas kini setinggi layar).
+
+Catatan: artwork strip = template ber-artwork; 100 template lain tidak punya
+artwork sehingga tidak dipakai sebagai wajah kartu (kartu memakai 4 artwork
+bergilir, bukan 104 template). Kalau mau semua template tampil, tiap template
+perlu di-render jadi aset dulu.
