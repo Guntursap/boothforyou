@@ -12,6 +12,10 @@ flutter analyze
 flutter test test/widget_test.dart   # sempit; jangan full suite tanpa alasan
 ```
 
+Debug alur onboarding tanpa hapus data: `flutter run
+--dart-define=FORCE_ONBOARDING=true` — tiap hot restart mulai dari gate
+bahasa. Gate router tidak diubah, hanya seed-nya yang diabaikan.
+
 `.env` dibundle sebagai asset (`pubspec.yaml`). Semua key ada default kode
 (`lib/core/env/app_env.dart`), app tetap jalan tanpa `.env`.
 Jangan commit `.env`. Jangan taruh secret server-side di `.env` — isinya
