@@ -43,7 +43,7 @@ void main() {
   group('bundled catalogue union', () {
     test('kedua sisi id bertabrakan tetap ada di katalog', () async {
       final cat = await loadCatalogue();
-      expect(cat.skins, hasLength(93));
+      expect(cat.skins, hasLength(94));
       expect(
         cat.skins
             .where((s) => s.raw['bands'] == null && s.raw['decor'] == null)

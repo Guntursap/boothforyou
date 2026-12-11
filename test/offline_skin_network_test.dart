@@ -12,7 +12,7 @@ void main() {
     expect(c.templates, hasLength(104));
     // 77 di themes.json + 16 di skins.json (3 id dilepas dari tabrakan
     // lewat sufiks _legacy).
-    expect(c.skins, hasLength(93));
+    expect(c.skins, hasLength(94));
     expect(c.filters, hasLength(20));
     expect(c.events, hasLength(4));
     final cloud = c.skins.firstWhere((s) => s.id == 'happy_halloween');
