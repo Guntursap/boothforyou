@@ -4,15 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_tokens.dart';
+import '../../core/catalogue/catalogue_repository.dart';
+import '../../core/catalogue/models.dart';
 import '../../data/providers/app_providers.dart';
-import 'ring_art.dart';
-import 'welcome_chrome.dart';
-import 'welcome_ring.dart';
-import 'welcome_scrim.dart';
+import 'editorial/editorial_tokens.dart';
+import 'editorial/onboarding_bottom_bar.dart';
+import 'editorial/page_finish.dart';
+import 'editorial/page_intro.dart';
+import 'editorial/page_skin.dart';
 
-/// Welcome satu layar ala RoamReel: ring memenuhi kolom tengah (maks
-/// 480 px), badge + judul + CTA muncul saat ring mendarat.
+/// Onboarding editorial 3 layar: latar hitam, headline raksasa, strip
+/// katalog asli sebagai hero. Swipe atau tombol Lanjut/Mulai.
+///
+/// Komposisi tiap layar beda (intro kiri, skin kanan, penutup tengah) tapi
+/// identitasnya satu. Seluruh konten dibatasi kolom 560 px terpusat.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -21,15 +26,26 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  final _progress = ValueNotifier<double>(0);
+  static const _count = 3;
+
+  final _controller = PageController();
+  int _index = 0;
 
   @override
   void dispose() {
-    _progress.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _start() async {
+  Future<void> _next() async {
+    if (_index < _count - 1) {
+      await _controller.animateToPage(
+        _index + 1,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
     await ref.read(prefsServiceProvider).setOnboardingDone();
     ref.read(onboardingDoneProvider.notifier).value = true;
     if (mounted) context.go('/home');
@@ -37,60 +53,91 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final catalogue = ref.watch(catalogueProvider).asData?.value;
-    final faces = catalogue == null
-        ? const <RingFace>[]
-        : ringFaces(catalogue);
-    final count = catalogue?.templates.length ?? 0;
     return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, c) {
-          // Desktop: kolom konten terbatas; radius ring ikut lebar kolom.
-          final colW = math.min(c.maxWidth, 480.0);
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: WelcomeBackdrop(color: scheme.primary),
-              ),
-              Positioned(
-                left: (c.maxWidth - colW) / 2,
+      backgroundColor: EditorialTokens.bg,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final colW = math.min(c.maxWidth, EditorialTokens.colMax);
+            return Center(
+              child: SizedBox(
                 width: colW,
-                top: 0,
-                bottom: 0,
-                child: WelcomeRing(
-                  key: const ValueKey('welcomeRing'),
-                  faces: faces,
-                  count: count,
-                  progressListen: _progress,
-                ),
-              ),
-              WelcomeScrimLayer(progress: _progress, color: scheme.surface),
-              Positioned(
-                left: (c.maxWidth - colW) / 2,
-                width: colW,
-                top: 0,
-                bottom: 0,
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTokens.pad,
-                      vertical: AppTokens.pad,
-                    ),
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: _progress,
-                      builder: (context, p, _) => WelcomeChrome(
-                        progress: p,
-                        onStart: _start,
+                height: c.maxHeight,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: _pager(catalogue)),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: OnboardingBottomBar(
+                        index: _index,
+                        count: _count,
+                        onNext: _next,
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
+  }
+
+  Widget _pager(Catalogue? cat) {
+    final portrait = cat?.templateById('strip_portrait_3');
+    final classic = cat?.templateById('strip_classic_3');
+    final disco = cat?.skinById('disco_night');
+    final boo = cat?.skinById('boo');
+    final blossom = cat?.skinById('cherry_blossom');
+    final picnic = cat?.skinById('cherry_picnic');
+    final beach = cat?.skinById('beach_day');
+    final filters = cat == null ? const <FilterDef>[] : _slotFilters(cat);
+    if (portrait == null ||
+        classic == null ||
+        disco == null ||
+        boo == null ||
+        blossom == null ||
+        picnic == null ||
+        beach == null) {
+      // Katalog belum siap: layar hitam, bukan komposisi setengah jadi.
+      return const ColoredBox(color: EditorialTokens.bg);
+    }
+    return PageView(
+      controller: _controller,
+      onPageChanged: (i) => setState(() => _index = i),
+      children: [
+        PageIntro(
+          template: portrait,
+          skin: disco,
+          filters: filters,
+          active: _index == 0,
+        ),
+        PageSkin(
+          template: classic,
+          skins: [boo, blossom, picnic],
+          filters: filters,
+          active: _index == 1,
+        ),
+        PageFinish(
+          template: portrait,
+          skin: beach,
+          filters: filters,
+          active: _index == 2,
+        ),
+      ],
+    );
+  }
+
+  /// Satu filter netral per slot (foto contoh tidak perlu grading).
+  static List<FilterDef> _slotFilters(Catalogue cat) {
+    final none = cat.filters.firstWhere(
+      (f) => f.id == 'none',
+      orElse: () => cat.filters.first,
+    );
+    return [none, none, none];
   }
 }
