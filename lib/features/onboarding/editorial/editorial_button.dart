@@ -23,6 +23,10 @@ class EditorialButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
+          // Tema app memaksa `minimumSize` selebar layar
+          // (`Size(double.infinity, 60)`); di dalam Row itu jadi
+          // constraint tak hingga. Override ke intrinsic.
+          minimumSize: const Size(0, 52),
           backgroundColor: EditorialTokens.orange,
           foregroundColor: EditorialTokens.bg,
           shape: const StadiumBorder(),

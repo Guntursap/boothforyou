@@ -1,4 +1,5 @@
 import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
+import 'package:boothforyou/core/theme/app_theme.dart';
 import 'package:boothforyou/data/providers/app_providers.dart';
 import 'package:boothforyou/data/services/preferences_service.dart';
 import 'package:boothforyou/features/onboarding/welcome_screen.dart';
@@ -25,6 +26,7 @@ void main() {
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(Brightness.dark),
           locale: const Locale('id'),
           supportedLocales: appLocales.map(Locale.new).toList(),
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -64,6 +66,12 @@ void main() {
     expect(find.byType(PageView), findsOneWidget);
     expect(pageOf(tester), 0);
     expect(find.text('PHOTO'), findsOneWidget);
+    // Tema app memaksa FilledButton selebar layar; tombol bar harus tetap
+    // intrinsic dan muat di layar (regresi constraint tak hingga).
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(find.byType(FilledButton).first);
+    expect(bar.bottom, lessThanOrEqualTo(844));
+    expect(bar.width, lessThan(390));
 
     await tester.tap(find.text('Lanjut'));
     await tester.pumpAndSettle();
