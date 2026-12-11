@@ -32,6 +32,9 @@ Future<void> main() async {
 }
 
 void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
+  // Debug alur onboarding: `--dart-define=FORCE_ONBOARDING=true` mengabaikan
+  // flag di disk, jadi tiap hot restart mulai dari /language lagi.
+  const forceOnboarding = bool.fromEnvironment('FORCE_ONBOARDING');
   if (const bool.fromEnvironment('PREVIEW')) {
     runApp(
       ProviderScope(
@@ -54,8 +57,12 @@ void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
         exportFormatProvider.overrideWith(() => Seed(svc.exportFormat)),
         exportSizeProvider.overrideWith(() => Seed(svc.exportSize)),
         themeModeProvider.overrideWith(() => Seed(svc.themeMode)),
-        languageChosenProvider.overrideWith(() => Seed(svc.languageChosen)),
-        onboardingDoneProvider.overrideWith(() => Seed(svc.onboardingDone)),
+        languageChosenProvider.overrideWith(
+          () => Seed(forceOnboarding ? false : svc.languageChosen),
+        ),
+        onboardingDoneProvider.overrideWith(
+          () => Seed(forceOnboarding ? false : svc.onboardingDone),
+        ),
       ],
       child: const BoothForYouApp(),
     ),
