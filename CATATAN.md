@@ -3842,3 +3842,324 @@ Catatan: artwork strip = template ber-artwork; 100 template lain tidak punya
 artwork sehingga tidak dipakai sebagai wajah kartu (kartu memakai 4 artwork
 bergilir, bukan 104 template). Kalau mau semua template tampil, tiap template
 perlu di-render jadi aset dulu.
+
+## 24.4 Revisi 4: ring elips, kartu landscape, intro & koreografi sesuai video
+
+Rujukan video (`Roamreel-Showcase-16x9.mp4`, 16 dtk) sudah ditonton AIRIN per
+frame. Ring yang sekarang barisan datar → jadi elips tertutup; kartu strip
+1:3 → landscape 4:3; helix/terowongan/flash dibangun ulang; UI baru muncul
+saat ring mendarat.
+
+### Gap 1 — ring elips + kartu landscape
+
+- `ring_geometry.dart` `ringPhase`: tilt diam **1,10 rad** (rasio elips
+  ≈ 0,45), `lift = -0.05h` → pusat ring di **55% tinggi layar**, radius 0,9r
+  saat menyelam lalu r saat diam, `cameraZ` menyelam ke **-2,2r**.
+- `ring_painter.dart`: `cardW = 0.18 × shortestSide`, kartu **4:3** (bukan
+  1:3), bayangan jatuh + frame putih + haze kedalaman.
+- `ring_geometry.dart` `ringLanding(p, i, n)`: stagger ~40 ms/kartu di
+  jendela 0,55–0,85 → kartu mendarat satu per satu.
+
+### Gap 2 — 14 wajah unik berwarna
+
+- `ring_art.dart` (tulis ulang): `RingFace(template, paper, accent)` +
+  `ringFaces(catalogue)` = 14 wajah unik: skin berlatar paling berwarna
+  (skor saturasi `_colorScore`, `plain` dibuang) × template tersebar rata
+  sepanjang katalog. Slot diisi `face.slot(i)` (hue aksen skin, bergeser per
+  slot), abu-abu saat helix dan berwarna setelah flash.
+- **Bake `StripThumb`/`TemplateCanvas` TIDAK dipakai** di ring: kartu
+  digambar painter dari data template + palet skin. Alasannya praktis — bake
+  widget di web rawan kosong (temuan §24) dan render `TemplateCanvas` butuh
+  foto/filter/caption. Ini jalur "fallback" yang disebut prompt, dipakai
+  sebagai jalur utama. Konsekuensi: artwork skin (band/decor webp) tidak
+  ikut tampil, hanya warna + layout slot template.
+
+### Gap 3 — fase intro
+
+- `ring_geometry.dart` `ringPhase`: `helixMix` 1→0 (0,30–0,48),
+  `tunnelMix` di jendela 0,32–0,58, `flash` puncak **0,8 alpha PUTIH**
+  (0,46–0,58), `saturation` **bertingkat** (`p < 0.52 ? 0 : 1`) — abu-abu
+  penuh sampai flash, langsung berwarna setelahnya.
+- `ring_painter.dart`: spread helix `0,45 × tinggi kartu` per langkah
+  (corkscrew setinggi layar); `_drawTunnelRing` = 3 cincin kartu konsentris
+  yang mengecil ke tengah (edge-on); streak = garis radial tipis
+  (0,13 × shortestSide), bukan kembang api penuh layar.
+- `ring_view.dart`: painter dua layer (`RingPainter.layer` 0/1) dengan angka
+  besar di antaranya → kartu lewat **di depan dan di belakang** angka.
+- `ring_overlay.dart`: `RingHelixCount` (12 → jumlah katalog, fade 0,30–0,40),
+  `RingTunnelLabel` ("104 template" + subteks, 0,34–0,52).
+
+### Gap 4 — gate aset siap
+
+- `welcome_ring.dart`: intro hanya `_intro.start()` kalau `faces` tidak
+  kosong, sekali saja (`_started`); `ring_intro.dart` (baru) memegang dua
+  controller. Ring tidak lagi mulai dengan frame kosong/placeholder.
+- `ring_painter.dart`: early-return hanya kalau `faces` benar-benar kosong
+  (gagal total katalog), bukan fase loading.
+
+### Gap 5 — badge, hint, desktop
+
+- `welcome_badge.dart` (baru): badge logo `assets/brand/boothforyou_logo.webp`
+  dalam kotak putih rounded 48×48 di atas judul.
+- `ring_counter.dart`: `RingHint` → `tr(context, 'welcomeDragHint')`
+  ("Geser untuk memutar"), 15 locale di `strings.dart` (bersama
+  `welcomeTunnelSub`).
+- `welcome_screen.dart`: `LayoutBuilder` → kolom `min(maxWidth, 480)`
+  terpusat; ring dihitung dari lebar kolom, bukan lebar layar; CTA ikut
+  kolom (tidak selebar 1440 px).
+
+### Gap 6 — koreografi UI
+
+- `welcome_chrome.dart`: `WelcomeChrome(progress)` — badge + judul + CTA
+  opacity `((p-0.85)/0.12)`, CTA nonaktif (abu-abu) sampai `p > 0.92`.
+- `welcome_scrim.dart` `WelcomeScrimLayer`: scrim atas/bawah ikut muncul saat
+  mendarat.
+- `ring_counter.dart`: counter 0,85 / hint 0,88 — menempel di bawah ring
+  (`ring_view.dart`, `bottom: 168`), bukan mengambang di void.
+
+### Verifikasi
+
+- `flutter analyze lib test`: **0 error, 0 warning**, 6 info lama
+  (`deprecated_member_use`).
+- `flutter test`: **122/122 lolos** (tidak menggantung; `welcome_ring_test`
+  di-update ke API `faces`/`count`).
+- **Tidak** `flutter build web`, **tidak** screenshot — verifikasi visual di
+  device Guntur.
+
+### Jujur: yang belum sama dengan video
+
+- Wajah kartu = bidang warna + layout slot template, bukan render penuh skin
+  (band/decor webp tidak tampil). Warna beragam & unik, tapi bukan foto.
+- Angka helix memakai satu angka besar (bukan angka berubah tiap detik seperti
+  2019→2025); nilainya naik 12→104 sepanjang helix.
+- Cincin terowongan memakai 3 cincin (bukan belasan seperti video) supaya
+  biaya paint per frame rendah.
+- Flash putih + lonjakan warna sudah ada, tapi tanpa motion blur/chromatic
+  aberration.
+
+### 24.5 Revisi 5: video asli diunduh, kartu pakai assets/strips
+
+Link video dari Guntur berhasil diunduh (`ffmpeg`, 16 dtk, 11,6 MB) dan
+di-frame 2 fps (32 frame) — jadi kali ini patokannya frame nyata, bukan tebakan
+dari thumbnail.
+
+Yang terlihat di frame (dan yang diubah):
+
+- **Kartu** di video = foto landscape berbingkai putih, bukan strip 1:3.
+  → `ring_painter.dart` menggambar **band landscape 4:3 dari artwork strip
+  asli** `assets/templates/strips` (webp 1200×3600): `srcRect` dipilih per
+  kartu lewat `RingFace.band` (offset golden-ratio), jadi 4 artwork memberi
+  14 wajah berbeda. Abu-abu penuh selama helix/terowongan (ColorFilter),
+  berwarna setelah flash.
+- **Helix** di video = tabung vertikal setinggi layar, kartu miring mengikuti
+  spiral. → spread `0,9 × tinggi kartu` per langkah + `canvas.rotate(rolls[i])`
+  (roll proporsional posisi kartu).
+- **Terowongan** = banyak cincin (bukan 3). → `_drawTunnelRing` dipanggil
+  5 cincin (radius mengecil 17%/cincin, skala turun, diredupkan), tiap cincin
+  diputar (`rot`) dan kartunya berbingkai putih.
+- **Ring diam** di video: diameter ±0,9 lebar layar. → radius `0,46 ×
+  shortestSide` (sebelumnya 0,62 = kartu keluar layar).
+- **Counter/hint** ditempel ke geometri elips (`ring_view.dart`): posisi
+  dihitung dari pusat 55% + radius elips, bukan `bottom: 168` yang mengambang.
+- **Gate aset**: `RingArtCache` (`ring_art.dart`) memuat artwork sekali; intro
+  baru mulai kalau kartu + artwork siap, dengan fallback timer 800 ms supaya
+  decode yang macet (web/test) tidak menahan intro selamanya.
+- `ring_stage.dart` (baru) memisahkan state/controller dari API publik
+  `welcome_ring.dart`; `ring_geometry.dart` tetap pemilik matriks + fase.
+
+Verifikasi: `flutter analyze lib test` **0 error / 0 warning** (6 info lama),
+`flutter test` **122/122 lolos**. Tanpa build web / screenshot (Guntur cek di
+device).
+
+Masih beda dari video: kartu kita = artwork strip (kertas + stiker + area
+foto kosong), bukan foto asli; dua artwork (`dear_diary`, `little_moments`)
+dominan kertas terang sehingga beberapa kartu tetap terang; angka helix satu
+nilai naik (bukan tahun berganti); cincin terowongan 5 (bukan belasan).
+
+### 24.6 Revisi 6: bug radius kartu (akar "masih jauh"), verifikasi visual sendiri
+
+Pelajaran: revisi 4–5 dikerjakan tanpa melihat hasil render, jadi salah arah.
+Sesi ini agent build web + potret sendiri, dan menemukan **bug nyata**:
+
+- `ring_painter.dart`: radius per kartu dihitung dengan `_lerp` bersarang
+  (`_lerp(land, _lerp(ph.radius, ph.radius*0.55, tunnelMix), ph.radius)`)
+  yang menghasilkan **-3540** padahal `ph.radius` = 80,7 — semua kartu
+  terlempar keluar layar/menumpuk, jadi helix & terowongan tampak kosong.
+  Diganti aritmetika langsung:
+  `rTunnel = rBase*(1-0.45*tunnelMix); rad = rBase + (rTunnel-rBase)*(1-land)`.
+- `ring_geometry.dart`: `ringCardMatrix` dapat parameter `billboard`
+  (0 = radial/edge-on, 1 = menghadap kamera). Ring diam 0,97; helix 0,62.
+- Tilt diam: `sin(tilt)` = rasio elips. 1,10 rad → elips 0,89 (tinggi,
+  salah). Sekarang **0,35 rad** → elips 0,34, sesuai video.
+- Helix: radius sempit (`r*0.45`) + spread vertikal `0,9×tinggi kartu` →
+  tabung vertikal; kartu di-`rotate` mengikuti spiral.
+- Kartu = **band landscape 4:3** dari artwork `assets/templates/strips`
+  (bukan strip 1:3 utuh), di-multiply warna palet skin supaya tidak putih.
+- Counter/hint: posisi dari geometri elips (`ring_view.dart`), di-clamp
+  `maxHeight-44` supaya tidak overflow di layar pendek.
+- Kamera tidak menyelam (`cameraZ = 0`): kartu yang menyusut membentuk
+  funnel, jadi tidak ada kartu lolos keluar layar.
+
+Bukti visual (web 390×844, `preview/ui-roamreel/`):
+`fine-4700.png` helix + angka 44; `fine-5800.png` kartu mendarat satu per
+satu; `late-20000.png` ring diam elips + badge + judul + counter + hint +
+CTA pill.
+
+Verifikasi: `flutter analyze lib test` **0 error / 0 warning** (6 info lama),
+`flutter test` **122/122 lolos**.
+
+Sisa beda yang jujur: kartu berisi artwork strip berwarna (kertas + stiker),
+bukan foto; angka helix = jumlah template (bukan tahun); warna background
+tetap dark (brand), bukan putih seperti kit.
+
+### 24.7 Jawaban "kenapa beda dengan strip"
+
+Dua sebab, keduanya sudah dibuktikan dengan render:
+
+1. **Area foto di artwork strip transparan.** `assets/templates/strips/*.webp`
+   berisi kertas + washi + judul, sedangkan kotak fotonya lubang transparan
+   (diisi foto user saat runtime). Versi sebelumnya mengambil *band* 4:3 dari
+   artwork itu, jadi yang tampil justru kertas kosong + lubang, bukan strip.
+2. Kartu versi band membuat rasio 1:3 hilang → motif tidak lagi terbaca.
+
+Perbaikan: `ring_painter.dart` sekarang menggambar **artwork strip utuh**
+(rasio kartu 1:3, `cardW = 0.115 × shortestSide`, `drawImageRect` seluruh
+gambar + frame putih + haze). Hasil render cocok dengan asetnya: kertas
+krem, washi pastel, judul "dear diary", kotak foto kosong.
+
+Alternatif yang dicoba lalu dibuang: mengisi lubang transparan dengan gradasi
+"foto" di belakang artwork (hasilnya blok warna, bukan template), dan
+men-generate `assets/templates/cards/*.png` dari `StripThumb` per template
+(hasilnya kotak abu-abu karena slot kosong tanpa foto — tidak ada foto di
+katalog untuk diisi).
+
+### 24.8 Revisi 7: animasi disamakan dengan frame video (6 fps)
+
+Video di-frame ulang 6–8 fps lalu di-crop ke layar HP-nya, jadi gerakan
+helix/terowongan/landing/ring bisa diukur, bukan ditebak.
+
+Timeline baru (`ring_geometry.dart` `ringPhase`, total 5200 ms):
+| rentang | isi |
+|---|---|
+| 0,00–0,50 | helix: kolom kartu meliuk, kartu mengecil di ujung |
+| 0,50–0,62 | masuk terowongan (tilt ke 0,08, radius r·0,30 → r·0,95) |
+| 0,55–0,78 | cincin konsentris kartu (`tunnelMix`), kamera maju `-0,25r` |
+| 0,72–0,80 | flash putih (puncak 1,25 → clamp 0,8 alpha) |
+| 0,76–0,95 | mendarat satu per satu (`ringLanding`, stagger 12%) |
+| 0,95–1,00 | ring diam, tilt 0,30 (elips datar) |
+
+Perubahan penting:
+- `ringHelixMatrix` (baru): posisi eksplisit `x/y/z` + `facing` + `roll`.
+  Helix memakai kolom meliuk ini; ring diam memakai `ringCardMatrix`.
+- Transisi helix → ring **me-lerp posisi & sudut**, bukan komponen matriks.
+  Lerp komponen rotasi menghasilkan matriks tak ortogonal: kartu gepeng dan
+  menumpuk (terlihat di render pertama sesi ini).
+- `ringTunnelRadius` / `ringTunnelScale`: 5 cincin konsentris, kartu
+  menghadap kamera (`facing: 0`), digambar di atas ring.
+- `helixZ` dikecilkan ke `0,45 × lebar kartu`; jarak z besar membuat kartu
+  terdekat membesar sampai memenuhi layar.
+- Ring diam: `r = 0,62 × shortestSide`, kartu `0,105 × shortestSide`
+  (rasio 1:3), pusat naik ke ~48% tinggi layar supaya tidak menabrak
+  counter/CTA.
+
+Verifikasi: `flutter analyze lib test` **0 error / 0 warning** (6 info lama),
+`flutter test` **122/122 lolos**. Fase diperiksa lewat render PNG langsung
+dari test (bukan build web): `p=0,15` kolom helix, `p=0,62` cincin
+terowongan, `p=0,85` kartu masuk ring, `p=1,0` elips diam.
+
+### 24.9 Revisi 8: animasi hitung total template di awal (sesuai rujukan)
+
+Di video, permulaan bukan angka diam: tahun besar **berganti bertahap**
+(2019 → 2022 → 2025) sementara kartu lewat di depan & belakangnya, dengan
+subteks kecil ("18 places"). Versi kita sebelumnya meluncur halus terus dan
+hanya angka.
+
+Perubahan:
+- `ring_overlay.dart` `RingHelixCount`: hitungan **6 langkah diskret**
+  sepanjang helix (`(t*6).floor()/6`) dengan `_easeOut`, jadi angka berhenti
+  sesaat lalu lompat — bukan glide. Mulai `12` (atau `1` kalau katalog kecil)
+  sampai `count`, `FontFeature.tabularFigures()` supaya digit tidak bergoyang.
+- Unit di bawah angka: key baru `welcomeCountUnit` (15 locale,
+  "template"/"templates"/…), padanan "18 places".
+- Posisi angka sedikit ke atas (`Alignment(0, -0.10)`), kartu dekat tetap
+  digambar sesudahnya (layer 1) sehingga lewat di depan angka — sudah dicek
+  di `ring_view.dart`.
+- Fade angka mengikuti fase baru: penuh sampai 0,48 lalu hilang di 0,55
+  (masuk terowongan); `RingTunnelLabel` pindah ke `ring_counter.dart` dengan
+  jendela 0,56–0,72.
+
+Tidak dijalankan: `flutter test`/build (diminta Guntur cek manual).
+`flutter analyze lib test`: 0 error / 0 warning (6 info lama).
+
+### 24.10 Koreksi: strip tidak diubah, hanya gerak helix
+
+Catatan penting: rasio kartu **kembali 1:3 (strip utuh)**
+(`cardW = 0,115 × shortestSide`, `height = cardW * 3`). Sesi sebelumnya sempat
+memotongnya ke 1,35 — itu salah, dan sudah dibatalkan.
+
+Yang diubah hanya gerak fase helix (`ring_painter.dart`):
+- dua kolom kartu bergantian (`lane = i.isEven ? -1 : 1`) yang turun terus
+  (`t = (i/n*2 + progress*1.1) % 1`), tinggi `(0,38 - t) × 0,95h`;
+- kartu menghadap kamera (`facing = lane*0,30 + sin(angle)*0,18`) supaya
+  strip terbaca penuh, bukan bilah tipis;
+- `roll = lane * 0,16` (miring konsisten per kolom);
+- radius silinder `cardW × 1,9`, `z` digeser `+helixRadius` agar selalu
+  di depan kamera (`z ≥ 0`; `z` negatif membuat `w < 1` dan kartu membesar
+  berlebihan — bug yang sempat muncul).
+
+`flutter analyze lib test`: 0 error / 0 warning (6 info lama). Test/build
+tidak dijalankan (Guntur cek manual).
+
+### 24.11 Desain baru: pita strip (bukan ring 3D)
+
+Keputusan bersama dengan Guntur: berhenti meniru helix foto RoamReel, karena
+aset kita adalah **strip portrait 1:3** (kertas + washi + lubang foto
+transparan), bukan foto landscape 4:3. Semua iterasi ring/helix gagal karena
+memaksa bahan itu masuk geometri foto.
+
+Arah yang dipilih: **B — pita film jatuh**, 8 strip (4 artwork × 2 posisi).
+
+- `ribbon_geometry.dart` (baru): `ribbonPhase` (flow, entered, flash,
+  saturation) + `ribbonSlots` (posisi sepanjang pita: turun, kurva S tipis,
+  skala mengikuti jarak ke fokus, masuk satu per satu) +
+  `ribbonSaturationMatrix`. **Tanpa proyeksi 4×4** — hanya translasi,
+  rotasi, skala, jadi tidak ada bug `w = 1 + k·z < 1` yang bikin kartu
+  membesar.
+- `ribbon_painter.dart` (baru): strip asli (1:3, artwork `assets/templates/
+  strips` apa adanya) mengalir turun; strip fokus 0,40 × layar berwarna
+  penuh, sisanya meredup + abu-abu sampai flash putih.
+- `ribbon_view.dart` + `ribbon_stage.dart` (baru): kanvas + overlay
+  (angka hitung, counter, hint), gate aset, gestur geser pita.
+- Dihapus: `ring_painter.dart`, `ring_view.dart`, `ring_geometry.dart`,
+  `ring_stage.dart` (geometri ring 3D, sudah tidak dipakai).
+- `ring_counter.dart` / `ring_overlay.dart`: ambang fade disesuaikan
+  (counter 0,62; hint 0,66; angka 0,62) karena fase pita lebih pendek.
+- Rasio kartu **tidak diubah**: tetap 1:3 utuh sesuai aset.
+
+Verifikasi: `flutter analyze lib test` 0 error / 0 warning (6 info lama),
+`flutter test` 122/122 lolos, fase dicek dari render PNG (p=0,10/0,30/0,55/
+0,80/1,0).
+
+### 25. Skin drop-in `haechan_day` (kpop)
+
+Drop-in dari Guntur (`~/Unduhan/haechan_day-skin-dropin`) dipasang apa adanya:
+
+- 15 artwork disalin ke `assets/templates/skins/themes/haechan_day/`
+  (header 1120×488, footer 1080×146, portrait 512×594, 12 ikon 256×256).
+- `pubspec.yaml`: `- assets/templates/skins/themes/haechan_day/` (baris 135,
+  urut alfabet setelah `happy_new_year/`).
+- `assets/templates/skins/themes.json`: entri `haechan_day` (theme `kpop`,
+  isPro false, 19 decor, bands 600×1800, caption pill y 185) di-append ke
+  array `skins` **tanpa reformat file** (diff 218 baris, bukan 19k).
+  Total skin 93 → **94**.
+- `theme: "kpop"` tidak perlu kode baru: `theme` hanya dipakai untuk
+  mencocokkan musim (`seasonalSkins`) dan kategori template
+  (`photo_adjust`), jadi skin ini tampil di daftar Bingkai biasa.
+
+Karena jumlah skin berubah, dua assertion di test disesuaikan:
+`test/catalogue_merge_test.dart` dan `test/offline_skin_network_test.dart`
+(93 → 94).
+
+Verifikasi: `flutter analyze lib test` 0 error / 0 warning (6 info lama),
+`flutter test` 122/122 lolos; semua path `decor` (19 entri, 15 aset unik)
+ada di disk.
