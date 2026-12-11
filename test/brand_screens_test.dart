@@ -102,11 +102,13 @@ void main() {
         ),
       ),
     );
-    // Animasi masuk hero 600 ms selesai; carousel drift jalan terus,
-    // jadi pump dibatasi (tanpa pumpAndSettle yang tidak pernah settle).
-    await tester.pump(const Duration(milliseconds: 700));
+    // Intro ring 5200 ms harus selesai supaya kartu sudah mendarat; idle
+    // drift jalan terus, jadi pump dibatasi (tanpa pumpAndSettle yang tidak
+    // pernah settle).
+    await tester.pump(const Duration(seconds: 6));
+    // Bake StripThumb → ui.Image butuh event loop nyata.
     await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 300)),
+      () => Future.delayed(const Duration(milliseconds: 400)),
     );
     await tester.pump();
     await capture(tester, key, '$out/brand-welcome.png');

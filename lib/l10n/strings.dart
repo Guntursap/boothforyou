@@ -1834,6 +1834,23 @@ const _strings = <String, Map<String, String>>{
     'vi': 'Tối',
     'zh': '深色',
   },
+  'welcomeTemplateCount': {
+    'id': '{n} template',
+    'en': '{n} templates',
+    'ar': '{n} قالب',
+    'de': '{n} Vorlagen',
+    'es': '{n} plantillas',
+    'fr': '{n} modèles',
+    'hi': '{n} टेम्पलेट',
+    'ja': '{n}テンプレート',
+    'ko': '{n}개 템플릿',
+    'pt': '{n} modelos',
+    'ru': '{n} шаблонов',
+    'th': '{n} เทมเพลต',
+    'tr': '{n} şablon',
+    'vi': '{n} mẫu',
+    'zh': '{n} 个模板',
+  },
 };
 
 String tr(BuildContext context, String key) {
@@ -1842,6 +1859,10 @@ String tr(BuildContext context, String key) {
   if (m == null) return key;
   return m[lang] ?? m['en'] ?? key;
 }
+
+/// Seperti [tr], dengan `{n}` diganti angka (mis. counter template).
+String trCount(BuildContext context, String key, int n) =>
+    tr(context, key).replaceFirst('{n}', '$n');
 
 /// All locales the app ships.
 const appLocales = [

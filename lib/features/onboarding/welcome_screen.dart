@@ -2,50 +2,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/catalogue/models.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
 import '../../widgets/ui/library_glowing_button.dart';
-import 'welcome_dots.dart';
-import 'welcome_hero.dart';
 import 'welcome_page_text.dart';
-import 'welcome_strip_carousel.dart';
+import 'welcome_ring.dart';
 
-/// 4-page welcome pager. Copy is verbatim from the original app;
-/// artwork: hero brand transparan (idle float) + pita strip template
-/// yang mengalir pelan, dengan judul blur-in.
-class WelcomeScreen extends ConsumerStatefulWidget {
+/// Welcome satu layar ala RoamReel: animasi ring memenuhi layar, judul di
+/// atas, satu CTA pill `Mulai`. Tap ring memutar ulang intro.
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
-  @override
-  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
-}
-
-class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  static const _pages = [
-    ('w1t', 'w1s'),
-    ('w2t', 'w2s'),
-    ('w3t', 'w3s'),
-    ('w4t', 'w4s'),
-  ];
-
-  int _index = 0;
-
-  Future<void> _next() async {
-    if (_index < _pages.length - 1) {
-      setState(() => _index++);
-      return;
-    }
+  Future<void> _start(BuildContext context, WidgetRef ref) async {
     await ref.read(prefsServiceProvider).setOnboardingDone();
     ref.read(onboardingDoneProvider.notifier).value = true;
-    if (mounted) context.go('/home');
+    if (context.mounted) context.go('/home');
   }
 
   @override
-  Widget build(BuildContext context) {
-    final (titleKey, subKey) = _pages[_index];
-    final last = _index == _pages.length - 1;
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final templates =
+        ref.watch(catalogueProvider).asData?.value.templates ??
+            const <LayoutTemplate>[];
     return Scaffold(
       body: Stack(
         children: [
@@ -53,43 +34,86 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: RadialGradient(
-                  center: const Alignment(0, -0.7),
+                  center: const Alignment(0, -0.4),
                   radius: 0.9,
                   colors: [
-                    scheme.primary.withValues(alpha: 0.12),
+                    scheme.primary.withValues(alpha: 0.10),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
           ),
+          Positioned.fill(
+            child: WelcomeRing(
+              key: const ValueKey('welcomeRing'),
+              templates: templates,
+            ),
+          ),
+          // Scrim: teks dan CTA tetap terbaca di atas kartu yang lewat.
+          _Scrim(alignment: Alignment.topCenter, color: scheme.surface),
+          _Scrim(alignment: Alignment.bottomCenter, color: scheme.surface),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppTokens.pad),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
-                  const WelcomeHero(),
-                  const SizedBox(height: 24),
-                  WelcomePageText(
-                    index: _index,
-                    titleKey: titleKey,
-                    subKey: subKey,
+            child: Column(
+              children: [
+                const SizedBox(height: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.pad,
                   ),
-                  const SizedBox(height: 20),
-                  const WelcomeStripCarousel(),
-                  const Spacer(flex: 3),
-                  WelcomeDots(count: _pages.length, index: _index),
-                  const SizedBox(height: 20),
-                  LibraryGlowingButton(
-                    label: tr(context, last ? 'mulai' : 'lanjut'),
-                    onPressed: _next,
+                  child: const WelcomePageText(
+                    index: 0,
+                    titleKey: 'w1t',
+                    subKey: 'w1s',
                   ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.pad,
+                  ),
+                  child: LibraryGlowingButton(
+                    label: tr(context, 'mulai'),
+                    borderRadius: BorderRadius.circular(28),
+                    onPressed: () => _start(context, ref),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.pad),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Gradient surface → transparan di tepi layar; tidak menangkap sentuhan.
+class _Scrim extends StatelessWidget {
+  final Alignment alignment;
+  final Color color;
+
+  const _Scrim({required this.alignment, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final top = alignment == Alignment.topCenter;
+    return Positioned(
+      top: top ? 0 : null,
+      bottom: top ? null : 0,
+      left: 0,
+      right: 0,
+      height: top ? 260 : 200,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+              end: top ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: [color, color.withValues(alpha: 0)],
+            ),
+          ),
+        ),
       ),
     );
   }
