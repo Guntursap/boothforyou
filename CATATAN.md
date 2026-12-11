@@ -4240,6 +4240,28 @@ Catatan jujur:
   mengecil lewat `FittedBox`, bukan dipecah dua baris.
 - Strip memakai `TemplateCanvas` versi dressed (skin + bands + decor +
   caption tanggal), bukan artwork strip mentah.
-- WIP branch `feat/welcome-roamreel` (ribbon + skin `haechan_day`) disimpan
-  di `git stash` berlabel "wip: welcome ribbon + haechan_day skin", tidak
-  ikut branch ini.
+- Branch `feat/welcome-roamreel` (ribbon + skin `haechan_day`) sudah
+  di-commit, di-push, dan di-merge ke `main` (PR #32, `c44fe95`); branch ini
+  dibuat dari main itu.
+
+### 26.1 Perbaikan: bar bawah tidak tampil di device
+
+Gejala: layar 1 tampil, tapi pill `Lanjut` + dots di bawah tidak pernah
+muncul (layar bawah hitam). Ditemukan lewat dump widget tree dari device:
+
+```
+BoxConstraints forces an infinite width.  BoxConstraints(w=Infinity, h=52.0)
+... ConstrainedBox <- Row <- SizedBox <- Padding <- OnboardingBottomBar
+```
+
+Sebab: `buildAppTheme` (`lib/core/theme/app_theme.dart:40`) memaksa
+`FilledButtonThemeData` dengan `minimumSize: Size(double.infinity, 60)`.
+`EditorialButton` memakai `FilledButton.styleFrom` tanpa menimpa
+`minimumSize`, jadi di dalam `Row` tombol mendapat constraint lebar tak
+hingga dan layout bar gagal. Test lama tidak menangkapnya karena memakai
+`MaterialApp` polos tanpa `buildAppTheme`.
+
+Perbaikan (`57057ef`): `minimumSize: const Size(0, 52)` di
+`editorial/editorial_button.dart`; test onboarding sekarang memakai
+`buildAppTheme(Brightness.dark)` + assert tombol bar muat di layar.
+`flutter analyze` 0 error/0 warning (6 info), `flutter test` 122/122.
