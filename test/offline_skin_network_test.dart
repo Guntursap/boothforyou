@@ -34,6 +34,13 @@ void main() {
     expect(await l.load('strips/aurora_strip.png'), isNull);
   });
 
+  test('loader produksi tidak menyentuh jaringan', () async {
+    // Path non-`remote://` tetap bundled: tidak dikenal -> null, bukan HTTP.
+    expect(await const AppImageLoader().load('strips/x.png'), isNull);
+    // Skin unduhan yang tidak ada di cache -> null (tanpa fallback jaringan).
+    expect(await const AppImageLoader().load('remote://tidak/ada.webp'), isNull);
+  });
+
   /// Tiga skin legacy yang dulu tertimpa id tema tetap ada di daftar
   /// carousel Bingkai, berdampingan dengan skin tema bernama sama.
   ///

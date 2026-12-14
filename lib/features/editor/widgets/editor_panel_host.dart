@@ -57,6 +57,9 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
   /// Batas atas tinggi panel sebagai bagian dari tinggi layar.
   static const _maxScreenFraction = 0.45;
 
+  /// Theme terpilih di baris chip Bingkai; `'all'` = tanpa saring.
+  String _skinTheme = 'all';
+
   /// Tinggi panel per tool. Baris opsional ikut menentukan tinggi (baris
   /// warna tanggal hilang pada layout tanpa caption, isi Teks memendek saat
   /// toggle show mati); memilih/menghapus foto tidak mengubahnya.
@@ -65,9 +68,9 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         EditorTool.foto => 120,
         // pad 10 + judul 21 + pad 8 + tile 100 + 4 + teks 18 + pad 10.
         EditorTool.layout => 171,
-        // carousel 140 + 2 baris warna (80 + 87) + pad bawah 12; tanpa
-        // caption baris warna tanggal hilang.
-        EditorTool.bingkai => c.layout.caption != null ? 319 : 232,
+        // chip tema 44 + pad 8 + carousel 140 + 2 baris warna (80 + 87)
+        // + pad bawah 12; tanpa caption baris warna tanggal hilang.
+        EditorTool.bingkai => c.layout.caption != null ? 371 : 284,
         // strip 84 + 2 + label 18 + pad 8/4 + slider row 48 + bottom pad 8.
         EditorTool.filter => 170,
         // strip 64 + slider 48 + pad 4.
@@ -101,28 +104,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         activeId: c.layout.id,
         onPick: widget.onPickLayout,
       ),
-      EditorTool.bingkai => SkinPanel(
-        skins: widget.catalogue.bingkaiSkins(
-          widget.catalogue.activeEvent(DateTime.now())?.season,
-        ),
-        activeSkinId: c.skin.id,
-        layout: c.layout,
-        bgOptions: c.bgOptions,
-        bgSelected: c.bgSelected,
-        dateOptions: c.dateOptions,
-        dateSelected: c.captionColor ?? c.dateDefault,
-        captionPreview: c.caption.text.isEmpty
-            ? (c.layout.caption?.resolve(
-                  DateTime.now(),
-                  locale: Localizations.localeOf(context).languageCode,
-                ) ??
-                '')
-            : c.caption.text,
-        captionPreviewColor: c.captionColor ?? c.dateDefault,
-        onPickSkin: widget.onPickSkin,
-        onPickBackground: c.toggleBackground,
-        onPickCaptionColor: c.toggleCaptionColor,
-      ),
+      EditorTool.bingkai => _bingkaiPanel(context, c),
       EditorTool.filter => FilterPanel(
         filters: widget.catalogue.filters,
         activeId: c.hasSelection
@@ -165,6 +147,41 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         onTextChanged: c.onCaptionChanged,
       ),
     };
+  }
+
+  /// Carousel Bingkai + baris chip theme. Theme terpilih yang tidak ada
+  /// lagi (mis. skin unduhan berubah setelah sync) jatuh ke 'all'.
+  Widget _bingkaiPanel(BuildContext context, EditorController c) {
+    final themes = ['all', ...widget.catalogue.skinThemes];
+    final theme = themes.contains(_skinTheme) ? _skinTheme : 'all';
+    return SkinPanel(
+      skins: filterSkinsByTheme(
+        widget.catalogue.bingkaiSkins(
+          widget.catalogue.activeEvent(DateTime.now())?.season,
+        ),
+        theme,
+      ),
+      themes: themes,
+      selectedTheme: theme,
+      onPickTheme: (t) => setState(() => _skinTheme = t),
+      activeSkinId: c.skin.id,
+      layout: c.layout,
+      bgOptions: c.bgOptions,
+      bgSelected: c.bgSelected,
+      dateOptions: c.dateOptions,
+      dateSelected: c.captionColor ?? c.dateDefault,
+      captionPreview: c.caption.text.isEmpty
+          ? (c.layout.caption?.resolve(
+                DateTime.now(),
+                locale: Localizations.localeOf(context).languageCode,
+              ) ??
+              '')
+          : c.caption.text,
+      captionPreviewColor: c.captionColor ?? c.dateDefault,
+      onPickSkin: widget.onPickSkin,
+      onPickBackground: c.toggleBackground,
+      onPickCaptionColor: c.toggleCaptionColor,
+    );
   }
 
   @override
