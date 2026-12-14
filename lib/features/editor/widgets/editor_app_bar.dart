@@ -69,13 +69,17 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              InkWell(
-                onTap: onRename,
-                child: Icon(
+              IconButton(
+                onPressed: onRename,
+                tooltip: tr(context, 'renameTitle'),
+                icon: Icon(
                   Icons.edit_outlined,
                   size: 14,
                   color: scheme.onSurfaceVariant,
                 ),
+                iconSize: 14,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
               ),
             ],
           ),

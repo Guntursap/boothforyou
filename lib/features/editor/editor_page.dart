@@ -193,11 +193,13 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     }).catchError((Object _) {});
   }
 
-  String _projectName(List<Project> projects) {
+  /// Nama proyek tersimpan; '' bila id belum ada di daftar (build memakai
+  /// nama layout sebagai cadangan, tetap ikut `_c.layout`).
+  String _storedName(List<Project> projects) {
     for (final p in projects) {
       if (p.id == widget.projectId) return p.name;
     }
-    return _c.layout.name;
+    return '';
   }
 
   /// "{template} · {status}" subtitle like the original.
@@ -287,11 +289,11 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final projects = ref.watch(projectsProvider);
+    final storedName = ref.watch(projectsProvider.select(_storedName));
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
-        final name = _projectName(projects);
+        final name = storedName.isEmpty ? _c.layout.name : storedName;
         return Scaffold(
           appBar: EditorAppBar(
             projectName: name,

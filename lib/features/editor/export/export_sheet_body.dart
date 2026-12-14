@@ -78,6 +78,13 @@ class ExportSheetBody extends StatelessWidget {
                 selected: format == 'png',
                 onTap: () => onFormat('png'),
               ),
+              const SizedBox(width: 10),
+              ExportFormatCard(
+                title: 'WEBP',
+                sub: tr(context, 'formatWebpDesc'),
+                selected: format == 'webp',
+                onTap: () => onFormat('webp'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
