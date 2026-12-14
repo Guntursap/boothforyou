@@ -55,7 +55,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget build(BuildContext context) {
     final catalogue = ref.watch(catalogueProvider).asData?.value;
     return Scaffold(
-      backgroundColor: EditorialTokens.bg,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, c) {
@@ -103,8 +103,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         blossom == null ||
         picnic == null ||
         beach == null) {
-      // Katalog belum siap: layar hitam, bukan komposisi setengah jadi.
-      return const ColoredBox(color: EditorialTokens.bg);
+      // Katalog belum siap: layar kosong, bukan komposisi setengah jadi.
+      return ColoredBox(color: Theme.of(context).colorScheme.surface);
     }
     return PageView(
       controller: _controller,

@@ -15,6 +15,7 @@ class ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return Row(
       children: [
         Expanded(
@@ -28,8 +29,8 @@ class ToggleRow extends StatelessWidget {
         ),
         Switch(
           value: value,
-          activeThumbColor: const Color(0xFFF0A35E),
-          activeTrackColor: const Color(0xFFF0A35E).withValues(alpha: 0.4),
+          activeThumbColor: primary,
+          activeTrackColor: primary.withValues(alpha: 0.4),
           onChanged: onChanged,
         ),
       ],

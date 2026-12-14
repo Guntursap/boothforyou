@@ -30,8 +30,8 @@ class ToolRail extends StatelessWidget {
     return Container(
       // Play parity: bar ~67px @1080p (icon 28 + label 11 + gaps).
       padding: const EdgeInsets.symmetric(vertical: 9),
-      decoration: const BoxDecoration(
-        color: Color(0xFF121212),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
       ),
       child: Row(
         children: [
@@ -47,7 +47,7 @@ class ToolRail extends StatelessWidget {
                         icon,
                         size: 28,
                         color: t == tool
-                            ? const Color(0xFFF2994A)
+                            ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(height: 7),
@@ -56,7 +56,7 @@ class ToolRail extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           color: t == tool
-                              ? const Color(0xFFF2994A)
+                              ? Theme.of(context).colorScheme.primary
                               : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),

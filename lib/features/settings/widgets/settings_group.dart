@@ -28,11 +28,11 @@ class SettingsGroup extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
+        // Material (bukan Container) supaya ink splash ListTile terlihat:
+        // ListTile mengecat splash-nya di Material terdekat.
+        Material(
+          color: Theme.of(context).colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: Column(children: children),
         ),

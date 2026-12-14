@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'editorial_tokens.dart';
 
 /// Tombol pill onboarding: oranye, teks gelap. [wide] dipakai tombol Mulai.
 class EditorialButton extends StatelessWidget {
@@ -27,8 +26,8 @@ class EditorialButton extends StatelessWidget {
           // (`Size(double.infinity, 60)`); di dalam Row itu jadi
           // constraint tak hingga. Override ke intrinsic.
           minimumSize: const Size(0, 52),
-          backgroundColor: EditorialTokens.orange,
-          foregroundColor: EditorialTokens.bg,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 30),
           textStyle: const TextStyle(

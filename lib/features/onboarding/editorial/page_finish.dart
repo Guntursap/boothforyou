@@ -51,17 +51,17 @@ class PageFinish extends StatelessWidget {
                       ],
                       align: TextAlign.center,
                       accentFrom: 2,
-                      accent: EditorialTokens.orange,
+                      accent: Theme.of(context).colorScheme.primary,
                       fontSize: w * 0.135,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       tr(context, 'ob3sub'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.3,
-                        color: EditorialTokens.muted,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
