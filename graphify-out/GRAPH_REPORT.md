@@ -1,728 +1,921 @@
-# Graph Report - jembooth  (2026-12-02)
+# Graph Report - boothforyou  (2026-12-14)
 
 ## Corpus Check
-- 199 files · ~916,386 words
+- 1220 files · ~0 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2070 nodes · 2864 edges · 151 communities (136 shown, 15 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.8)
+- 2922 nodes · 4201 edges · 197 communities (176 shown, 21 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
-## Graph Freshness
-- Built from commit: `3bed0ba4`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
-
 ## Community Hubs (Navigation)
-- Windows Plugin Registration
-- editor_controller.dart
-- macOS Flutter Embedding
-- project.dart
-- models.dart
-- editor_controller_test.dart
-- project_grid.dart
-- welcome_screen.dart
-- picker_card.dart
-- export_sheet.dart
-- app_providers.dart
-- catalogue_repository.dart
-- preferences_service.dart
-- editor_page.dart
-- app_router.dart
-- my_application.cc
-- main.dart
-- template_canvas_view.dart
-- lut_filter.dart
-- home_screen.dart
-- package:flutter_riverpod/flutter_riverpod.dart
-- booth_screen.dart
-- foto_panel.dart
-- slot_geometry.dart
-- template_canvas.dart
-- LayoutTemplate
-- decor_layout.dart
-- editor_panel_host.dart
-- filter_tile.dart
-- export_sheet_body.dart
-- slot_tile.dart
-- photo_adjust.dart
-- strip_thumb.dart
-- sticker_layer.dart
-- skin_painter.dart
-- caption_geometry.dart
-- template_layers.dart
-- slot_style.dart
-- project_menu.dart
-- adjust_tools.dart
-- adjust_panel.dart
-- booth_body.dart
-- skin_panel.dart
-- slot_content.dart
-- photo_cache.dart
-- image_loader.dart
-- caption_panel.dart
-- editor_app_bar.dart
-- adjust_tool_strip.dart
-- settings_group.dart
-- editor_export.dart
-- sticker_scene.dart
-- booth_rail.dart
-- sticker_model.dart
-- settings_io.dart
-- wWinMain
-- sticker_layout.dart
-- booth_session.dart
-- editor_canvas_area.dart
-- slider_action_row.dart
-- filter_panel.dart
-- canvas_bbox.py
-- package:flutter/material.dart
-- manifest.json
-- dart:io
-- foto_tool_bar.dart
-- project_preview.dart
-- skin_thumb_mini.dart
-- skin_carousel.dart
-- picker_preview.dart
-- basic_rows.dart
-- AGENTS.md — Jembooth
-- VoidCallback?
-- hot_reload.dart
-- CustomPainter
-- DESIGN_SYSTEM.md — Jembooth
-- image_sticker.dart
-- empty_state.dart
-- die_cut_sticker.dart
-- shape_sticker.dart
-- booth_camera.dart
-- StatelessWidget
-- color_section_row.dart
-- preview_screen.dart
-- plus_mark.dart
-- dart:math
-- photo_source.dart
-- photo_import.dart
-- dart:ui
-- ../catalogue/models.dart
-- Color?
-- slot_crop_persist_test.dart
-- REUSE_AUDIT.md — Jembooth
-- tool_rail.dart
-- Linux project-level CMake build configuration
-- plain_audit.py
-- template_picker_screen.dart
-- project_photos.dart
-- package:flutter_test/flutter_test.dart
-- Catalogue and loadCatalogue provider
-- TemplateCanvas
-- booth_review_screen.dart
-- Map
-- MainActivity.kt
-- EditorPage and EditorController with panels
-- PhotoCapture and booth route
-- iOS launch screen customizable assets
-- Flutter online documentation and learning resources
-- Dart analyzer and linter configuration
-- Plan: paritas skin Plain terhadap app original
-- photo_cache_test.dart
-- REUSE_AUDIT reusability audit
-- SkinPainter and SkinBackground
-- l10n/strings.dart
+- Device & Capture
+- AppDelegate & FlutterImplicitEngineBridge
+- InAppReviewPlugin & FlutterPlugin
+- RunnerTests & XCTest
+- Flutter & UIKit
+- AppDelegate & FlutterAppDelegate
+- MainFlutterWindow & FlutterViewController
+- MainActivity & FlutterActivity
+- Device & Capture
+- GApplication & FlPluginRegistry
+- InAppReviewPlugin & Result
+- Create & WindowClassRegistrar
+- FlutterWindow & MessageHandler
+- Win32Window & OnCreate
+- InAppReviewPlugin & FlutterResult
+- MessageHandler & WndProc
+- band_thickness
+- write_sticker_slots
+- PluginRegistry
+- legacy_skin_audit
+- legacy_layout_audit
+- plain_audit
+- DateTime
+- canvas_bbox
+- main
+- backgroundOverride & bgFirst
+- Animation & SplashScreen
+- Don't & Konvensi wajib
+- FilterDef & FilterTile
+- DecoratedBox & ScaleTransition
+- Parity loop — state handoff & Data
+- FotoToolBar & onCrop
+- ProjectMenuItem & showProjectMenuSheet
+- StatefulWidget & SkinBackground
+- SettingsNavRow & SettingsValueRow
+- PlusMark & shouldRepaint
+- Duration & runBoothCapture
+- LayoutTile & onTap
+- CaptionPanel & TextEditingController
+- CustomPainter & SkinPainter
+- SlotCrop & FilterStrip
+- ImagePickerPlatform & MockPlatformInterfaceMixin
+- int? & FotoEntryView
+- EmptyState & actionLabel
+- DieCutSticker & SilhouettePainter
+- ShapePainter & ShapeSticker
+- EditorialHeadline & accentFrom
+- GlobalKey & EditorCanvasArea
+- drawHeart & drawSparkle
+- Aturan tambah komponen baru & Komponen standar
+- OnboardingBottomBar & onNext
+- SlotStyle & double?
+- PageIntro
+- PageSkin
+- Image & ImagePainter
+- AssetImageLoader & BundledImageLoader
+- PageFinish
+- appLocales & languageNames
+- Color & CaptionSwatchPreview
+- LayoutPanel & activeId
+- ConsumerState & ConsumerStatefulWidget
+- PhotoSource & ImageProvider
+- AppEnv & debugOverlay
+- cropToAspect & importFromGallery
+- SettingsOptionRow & onTap
+- resolveStickerAssets
+- FlutterMacOS & Cocoa
+- REUSE_AUDIT
+- StripExporter & expectColour
+- EditorialDots
+- EditorialButton & onPressed
+- onboardingPhoto
+- Answer & Outcome
+- SettingsGroup
+- pumpWidget
+- Bug kode yang ditemukan & diperbaiki sesi ini
+- CustomClipper & Path
+- PackageDescription
+- BoothReviewResult & AdjustToolStrip
+- preview
+- preview_supervisor
+- SlotTile & GestureScaleEndCallback?
+- Community 182
+- Community 183
+- pumpHome
+- bool?
 - Rect
 - String?
-- project_store.dart
-- project_repository.dart
-- home_screen_test.dart
-- boothforyou Flutter package manifest
-- booth_flow_test.dart
-- preview_screen_test.dart
-- capture_plain_app.py
-- home_format.dart
-- Parity loop — state handoff
-- caption_pill.dart
-- export_size_grid.dart
-- filter_strip.dart
-- photo_import_test.dart
-- foto_entry_view.dart
-- State
-- strings.dart
-- ../../core/catalogue/models.dart
-- editor_panel_height_test.dart
-- booth_review_flow.dart
-- Q: gimana bingkai dan layout pada project ini?
-- List
-- toggle_row.dart
-- Audit: Happy Thanksgiving di SEMUA layout (app asli vs app ini)
-- EditorController
-- preview.sh
-- preview_supervisor.sh
-- bool?
+- Community 193
+- static final Map
+- bool? & GoRouter
+- BoothScreen & createState
+- PhotoAdjust & AdjustPanel
+- ProjectPhotos & Directory
+- TemplateCanvas & TemplateCanvasState
+- TemplateCanvasView & backgroundOverride
+- anchorName & authoredW
+- bottomGap & designH
+- StatelessWidget & ExportFormatCard
+- ValueChanged & ExportSheetBody
+- catalogueProvider & TemplatePickerScreen
+- bumpExportCount & exportCount
+- dedupeSkins & activeEvent
+- EditorTool & ToolRail
+- Catalogue & PageView
+- halfExtent & maxSize
+- slotPhotosProvider & ProjectGrid
+- activeAt & bodyIn
+- settingsSizeLabels & forceOnboarding
+- BoothBody & boothTimerChoices
+- copyWithSkin & copyWithTemplate
+- pickerCategoryKeys & pickerChipOrder
+- ListView & ScrollableState
+- layoutIds
+- SkinThumbMini & PickerPreview
+- createState & onPhotosChanged
+- backgroundOverride & createState
+- SlotGestureStore & buildPhotoContent
+- List & ProjectsNotifier
+- AdjustTool & adjustTools
+- SkinPanel & activeSkinId
+- envProvider & HomeScreen
+- StripThumb & shouldRepaint
+- Widget & ProjectTile
+- ProjectPreview & captionColor
+- projectsProvider & EditorPage
+- createState & didUpdateWidget
+- StickerScene & Positioned
+- Catatan implementasi & Checklist eksekusi
+- canvasLongest & createState
+- createState & didUpdateWidget
+- static const & AppTokens
+- ProjectLook & captionColor
+- VoidCallback & BoothShutter
+- EditorAppBar & canUndo
+- prefsServiceProvider & localeCodeProvider
+- fromARGB
+- LibraryGlowingButton & BorderRadius
+- CameraController & BoothPreview
+- FlashMode & BoothRail
+- FotoPanel & canRemove
+- IconData & FotoToolButton
+- Rect & BandScale
+- BoothReviewScreen & createState
+- captionOf & editedLabel
+- SlotGeometry & cornerRadius
+- Completer & InAppReview
+- LayoutTemplate & SkinCarousel
+- PhotosReadyOverlay & TileLoading
+- timerMenu
+- Project & projectPhotosProvider
+- ProjectStore & MemoryProjectStore
+- ColorSectionRow & onTap
+- FilteredPhoto & Future
+- SkinCarouselTile & onTap
+- SliderActionRow & EdgeInsetsGeometry
+- Foundation
+- FilterPanel & activeId
+- CaptionDef & CaptionPill
+- SkinDef & OnboardingStrip
+- edgeFor & ExportPreset
+- manifest
+- Linux project-level CMake build configuration & Windows project-level CMake build configuration
+- TemplateCanvas & PhotoSource and PhotoImageCache
+- Catalogue and loadCatalogue provider & TemplateLayers widget
+- iOS launch screen customizable assets & Flutter web index HTML shell
+- Flutter online documentation and learning resources & jembooth README Flutter starter project
+- REUSE_AUDIT reusability audit
+- EditorPage and EditorController with panels
+- PhotoCapture and booth route
+- SkinPainter and SkinBackground
+- TemplateCanvas Render Chain & Bingkai and Layout Composition Answer
+- Analyze and Test CI Gate & Layered Dependency Direction
+- 100-Layout Reference Corpus & Original-App Reference Capture on WayDroid
+- Happy Thanksgiving Parity Loop & Bingkai Panel Parity Scope
+- Ring Search Measurement & Rotated Slot AABB
+- In-App Review Flutter Plugin & Flutter Dependency Stack
+- Declared Asset Manifest & Jembooth App Identity
+- Decor Draws Above Slot Frames & Decor Above Slot Frames Finding
+- CaptionDef Date Caption & 15-Locale String Table
+- Bundled Catalogue Merge and Dedupe & Catalogue Alias Resolution
+- Editor Route Extra Contract & Onboarding Router Gate
+- AppTokens Design Tokens
+- StripExporter Export Contract
+- Two Base Skin Geometry Types & Superseded Unify-Geometry Hypothesis
+- Plain Skin Frozen Baseline & Plain Pixel-Identity Gate
+- Measured Bingkai Panel Spec & Four Skin Display Surfaces
 
 ## God Nodes (most connected - your core abstractions)
-1. `Win32Window` - 22 edges
-2. `LayoutTemplate` - 19 edges
-3. `SkinDef` - 14 edges
-4. `projectsProvider` - 14 edges
-5. `_` - 13 edges
-6. `prefsServiceProvider` - 12 edges
-7. `MessageHandler` - 12 edges
-8. `Plan: paritas skin Plain terhadap app original` - 11 edges
-9. `Catalogue` - 10 edges
-10. `main()` - 10 edges
+1. `LayoutTemplate` - 25 edges
+2. `Win32Window` - 22 edges
+3. `InAppReviewPlugin` - 18 edges
+4. `SkinDef` - 17 edges
+5. `Catalogue` - 15 edges
+6. `Device` - 14 edges
+7. `main()` - 14 edges
+8. `measure()` - 14 edges
+9. `projectsProvider` - 14 edges
+10. `main()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `iOS launch screen customizable assets` --conceptually_related_to--> `Flutter web index HTML shell`  [INFERRED]
-  ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md → web/index.html
-- `_confirmDelete` --references--> `projectsProvider`  [EXTRACTED]
-  lib/features/home/project_tile_menu.dart → lib/data/repositories/project_repository.dart
-- `wWinMain()` --calls--> `CreateAndAttachConsole()`  [INFERRED]
-  windows/runner/main.cpp → windows/runner/utils.cpp
-- `Win32Window::Win32Window()` --calls--> `Destroy`  [INFERRED]
-  windows/runner/win32_window.cpp → windows/runner/win32_window.h
-- `EditorPage and EditorController with panels` --references--> `flutter_riverpod dependency`  [EXTRACTED]
-  docs/REUSE_AUDIT.md → pubspec.yaml
+- `Canvas Layer Stack` --semantically_similar_to--> `TemplateCanvas Render Chain`  [INFERRED] [semantically similar]
+  graphify-out/memory/query_20261128_184830_gimana_bingkai_dan_layout_pada_project_ini.md → CATATAN.md
+- `Bingkai and Layout Composition Answer` --semantically_similar_to--> `Skin Render Stack`  [INFERRED] [semantically similar]
+  graphify-out/memory/query_20261128_184830_gimana_bingkai_dan_layout_pada_project_ini.md → AGENTS.md
+- `Gallery Import Crash Block` --semantically_similar_to--> `Four Unreachable Seasonal Presets`  [INFERRED] [semantically similar]
+  ref_skin_geometry/result.md → ref_thanksgiving/INDEX.md
+- `Catalogue Counts (104 Templates, 93 Skins, 20 Filters, 4 Events)` --semantically_similar_to--> `Skin Inventory (16 Basic + 77 Themed)`  [INFERRED] [semantically similar]
+  CATATAN.md → docs/SKIN_PARITY_JEMBOOTH_PLAN.md
+- `Decor Draws Above Slot Frames` --semantically_similar_to--> `Decor Above Slot Frames Finding`  [INFERRED] [semantically similar]
+  CATATAN.md → ref_skin_geometry/decor_zorder/README.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **** — docs_reuse_audit_imageloader, docs_reuse_audit_templatelayers, docs_reuse_audit_skinbackground, docs_reuse_audit_stickerlayer [INFERRED]
+- **Shared Skin Render Pipeline Across Four Display Surfaces** — catatan_template_canvas_chain, catatan_skin_parity_four_places, catatan_skin_thumb_mini, agents_skin_render_stack, graphify_out_memory_query_render_stack [EXTRACTED 1.00]
+- **Unverified Skin JSON Fields Left Unimplemented** — docs_skin_dressing_parity_plan_unknown_fields, docs_skin_parity_jembooth_plan_unrecoverable, ref_skin_geometry_decor_zorder_stickers_unrecoverable, catatan_legacy_skin_rule [INFERRED 0.75]
+- **Parity Measurement Toolchain** — docs_parity_handoff_parity_loop, docs_parity_handoff_ring_search, docs_parity_handoff_parity_audit, docs_plain_parity_plan_plain_audit, docs_plain_parity_plan_capture_tool, docs_skin_dressing_parity_plan_2_band_thickness_tool [INFERRED 0.85]
 
-## Communities (151 total, 15 thin omitted)
+## Communities (197 total, 21 thin omitted)
 
-### Community 0 - "Windows Plugin Registration"
+### Community 0 - "Device & Capture"
 Cohesion: 0.06
-Nodes (53): PluginRegistry, Point, Size, unique_ptr, RegisterPlugins(), DartProject, HWND, LPARAM (+45 more)
+Nodes (42): Capture, Capture, Device, canvas_viewport(), layout_tiles(), load_designs(), load_json(), load_skin_names() (+34 more)
 
-### Community 1 - "editor_controller.dart"
-Cohesion: 0.03
-Nodes (62): EditorTool get, LayoutTemplate get, _adjusts, backgroundOverride, _bgOverride, bgPalette, bgSelected, _busy (+54 more)
+### Community 124 - "AppDelegate & FlutterImplicitEngineBridge"
+Cohesion: 0.25
+Nodes (6): AppDelegate, Any, FlutterImplicitEngineBridge, FlutterImplicitEngineDelegate, Bool, UIApplication
 
-### Community 2 - "macOS Flutter Embedding"
-Cohesion: 0.05
-Nodes (35): Any, Cocoa, file_selector_macos, Flutter, FlutterAppDelegate, FlutterImplicitEngineBridge, FlutterImplicitEngineDelegate, FlutterMacOS (+27 more)
+### Community 132 - "InAppReviewPlugin & FlutterPlugin"
+Cohesion: 0.25
+Nodes (6): InAppReviewPlugin, FlutterPlugin, NSObject, FlutterMethodCall, FlutterPluginRegistrar, FlutterResult
 
-### Community 3 - "project.dart"
-Cohesion: 0.10
-Nodes (20): DateTime, copyWithSkin, copyWithTemplate, create, createdAt, crops, duplicated, filterId (+12 more)
-
-### Community 4 - "models.dart"
-Cohesion: 0.04
-Nodes (44): Color? get, DateTime start,, double canvasW,, accent, activeAt, align, background, body (+36 more)
-
-### Community 5 - "editor_controller_test.dart"
-Cohesion: 0.13
-Nodes (14): package:boothforyou/core/catalogue/catalogue_repository.dart, package:boothforyou/core/catalogue/models.dart, package:boothforyou/core/render/photo_adjust.dart, package:boothforyou/features/editor/editor_controller.dart, package:flutter/services.dart, caption, main, main (+6 more)
-
-### Community 6 - "project_grid.dart"
-Cohesion: 0.11
-Nodes (20): ../../components/project_menu.dart, ../../../components/project_tile.dart, ../../core/catalogue/catalogue_repository.dart, core/env/app_env.dart, ../../core/widgets/rename_project_dialog.dart, ../../../data/models/project.dart, ../home_format.dart, openEditor (+12 more)
-
-### Community 7 - "welcome_screen.dart"
-Cohesion: 0.11
-Nodes (18): ../../core/theme/app_tokens.dart, build, onMenu, onOpen, preview, ProjectTile, subtitle, title (+10 more)
-
-### Community 8 - "picker_card.dart"
-Cohesion: 0.12
-Nodes (15): ConsumerWidget, build, catalogue, dressed, env, PickerCard, proOverride, skin (+7 more)
-
-### Community 9 - "export_sheet.dart"
-Cohesion: 0.14
-Nodes (14): export/export_sheet_body.dart, build, canvasLongest, createState, empty, _ExportOptionsSheet, _ExportOptionsSheetState, format (+6 more)
-
-### Community 10 - "app_providers.dart"
-Cohesion: 0.15
-Nodes (13): build, code, contains, env, _initial, languageChosenProvider, loadCatalogue, resolveLocale (+5 more)
-
-### Community 11 - "catalogue_repository.dart"
-Cohesion: 0.07
-Nodes (28): @visibleForTesting, activeEvent, aliases, bingkaiSkins, bundled, _bundledJson, byId, catalogBaseOf (+20 more)
-
-### Community 12 - "preferences_service.dart"
-Cohesion: 0.05
-Nodes (42): int? get, AppTokens, pad, radiusCard, _, edgeFor, ExportPreset, full (+34 more)
-
-### Community 13 - "editor_page.dart"
-Cohesion: 0.06
-Nodes (41): ../capture/booth_capture.dart, ../../core/image/photo_import.dart, ../../data/repositories/project_photos.dart, editor_export.dart, projectsProvider, _addFromBooth, _addFromGallery, _booth (+33 more)
-
-### Community 14 - "app_router.dart"
-Cohesion: 0.18
-Nodes (10): ../../features/capture/booth_screen.dart, ../../features/editor/editor_page.dart, ../../features/editor/template_picker_screen.dart, ../../features/home/home_screen.dart, ../../features/onboarding/language_screen.dart, ../../features/onboarding/welcome_screen.dart, ../../features/settings/settings_screen.dart, GoRouter (+2 more)
-
-### Community 15 - "my_application.cc"
-Cohesion: 0.09
-Nodes (22): FlPluginRegistry, FlView, GApplication, gboolean, gchar, GObject, GtkApplication, fl_register_plugins() (+14 more)
-
-### Community 16 - "main.dart"
-Cohesion: 0.12
-Nodes (15): app.dart, AppEnv, catalogUrl, debugOverlay, fromDotEnv, sentryDsn, sentryTracesRate, env (+7 more)
-
-### Community 17 - "template_canvas_view.dart"
-Cohesion: 0.07
-Nodes (26): caption_geometry.dart, caption_pill.dart, ../../core/render/skin_painter.dart, ../../core/render/sticker_layer.dart, adjusts, backgroundOverride, build, _captionBehindDecor (+18 more)
-
-### Community 18 - "lut_filter.dart"
-Cohesion: 0.08
-Nodes (24): FragmentProgram?, FragmentShader, Future, ../image/photo_cache.dart, ../image/photo_source.dart, adjust, _build, _bundled (+16 more)
-
-### Community 19 - "home_screen.dart"
-Cohesion: 0.14
-Nodes (13): ../../components/empty_state.dart, ../../data/repositories/project_repository.dart, data/services/preferences_service.dart, event_promo.dart, maybeShowEventPromo, build, createState, _promoArmed (+5 more)
-
-### Community 20 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.09
-Nodes (32): BoothForYouApp, build, routerProvider, exportFormatProvider, exportSizeProvider, localeCodeProvider, prefsServiceProvider, rawLocaleProvider (+24 more)
-
-### Community 21 - "booth_screen.dart"
-Cohesion: 0.06
-Nodes (32): booth/booth_body.dart, booth/booth_camera.dart, booth/booth_review_flow.dart, booth_session.dart, camera_permission_view.dart, BoothScreen, _BoothScreenState, build (+24 more)
-
-### Community 22 - "foto_panel.dart"
-Cohesion: 0.14
-Nodes (13): foto/foto_entry_view.dart, foto/foto_tool_bar.dart, build, canRemove, FotoPanel, onBooth, onCrop, onGallery (+5 more)
-
-### Community 23 - "slot_geometry.dart"
-Cohesion: 0.15
-Nodes (12): bool get, double x, y, w,, cornerRadius, h, isThemed, layout, resolve, rotation (+4 more)
-
-### Community 24 - "template_canvas.dart"
-Cohesion: 0.07
-Nodes (27): canvas/slot_content.dart, canvas/template_canvas_view.dart, adjusts, _applyCrops, backgroundOverride, build, captionColor, captionText (+19 more)
-
-### Community 25 - "LayoutTemplate"
-Cohesion: 0.11
-Nodes (18): common/panel_badges.dart, common/panel_tile_bg.dart, common/skin_thumb_mini.dart, LayoutTemplate, active, build, LayoutTile, onTap (+10 more)
-
-### Community 26 - "decor_layout.dart"
-Cohesion: 0.10
-Nodes (20): decor_size.dart, asset, ax, ay, bandName, color, DecorPlacement, dieCut (+12 more)
-
-### Community 27 - "editor_panel_host.dart"
-Cohesion: 0.08
-Nodes (25): double?, build, catalogBase, catalogue, _contentHeight, controller, createState, EditorPanelHost (+17 more)
-
-### Community 28 - "filter_tile.dart"
-Cohesion: 0.20
-Nodes (9): ../../core/filter/lut_filter.dart, ../../core/render/photo_adjust.dart, active, build, crop, filter, FilterTile, onTap (+1 more)
-
-### Community 29 - "export_sheet_body.dart"
-Cohesion: 0.18
-Nodes (10): export_size_grid.dart, build, canvasLongest, empty, ExportSheetBody, format, onFormat, onSave (+2 more)
-
-### Community 30 - "slot_tile.dart"
-Cohesion: 0.07
-Nodes (26): GestureScaleEndCallback?, GestureScaleStartCallback?, GestureScaleUpdateCallback?, SlotStyle, build, child, color, filled (+18 more)
-
-### Community 31 - "photo_adjust.dart"
-Cohesion: 0.11
-Nodes (17): brightness, contrast, copyWith, decode, dx, dy, grain, intensity (+9 more)
-
-### Community 32 - "strip_thumb.dart"
-Cohesion: 0.11
-Nodes (17): ../../core/image/image_loader.dart, double get, build, catalogBase, height, loader, locale, mode (+9 more)
-
-### Community 33 - "sticker_layer.dart"
-Cohesion: 0.11
-Nodes (17): ../image/image_loader.dart, _assets, build, catalogBase, createState, _defaults, didUpdateWidget, initState (+9 more)
-
-### Community 34 - "skin_painter.dart"
-Cohesion: 0.11
-Nodes (17): backgroundOverride, build, _bundled, createState, didUpdateWidget, initState, layout, _load (+9 more)
-
-### Community 35 - "caption_geometry.dart"
-Cohesion: 0.11
-Nodes (17): bands, cap, cx, cy, designH, designW, dxx, dyy (+9 more)
-
-### Community 36 - "template_layers.dart"
-Cohesion: 0.11
-Nodes (19): build, catalogBase, createState, _defaults, didUpdateWidget, images, _imgs, initState (+11 more)
-
-### Community 37 - "slot_style.dart"
-Cohesion: 0.07
-Nodes (26): BorderRadius, border, fillColor, frameBand, frameColor, frameWidth, kPlainPlusBar, kPlainPlusColor (+18 more)
-
-### Community 38 - "project_menu.dart"
-Cohesion: 0.12
-Nodes (15): IconData, build, danger, icon, item, label, ProjectMenuItem, _ProjectMenuRow (+7 more)
-
-### Community 39 - "adjust_tools.dart"
-Cohesion: 0.12
-Nodes (16): AdjustTool, adjustTools, _brightness, _contrast, _grain, icon, labelKey, _saturation (+8 more)
-
-### Community 40 - "adjust_panel.dart"
-Cohesion: 0.15
-Nodes (13): adjust/adjust_tool_strip.dart, adjust/adjust_tools.dart, common/slider_action_row.dart, PhotoAdjust, adjust, AdjustPanel, _AdjustPanelState, build (+5 more)
-
-### Community 41 - "booth_body.dart"
-Cohesion: 0.09
-Nodes (21): booth_preview.dart, booth_rail.dart, booth_shutter.dart, BoothBody, boothTimerChoices, build, controller, count (+13 more)
-
-### Community 42 - "skin_panel.dart"
-Cohesion: 0.12
-Nodes (15): common/caption_swatch_preview.dart, common/color_section_row.dart, activeSkinId, bgOptions, bgSelected, build, captionPreview, captionPreviewColor (+7 more)
-
-### Community 43 - "slot_content.dart"
-Cohesion: 0.12
-Nodes (16): acc, base, buildPhotoContent, clear, content, cropOf, _crops, end (+8 more)
-
-### Community 44 - "photo_cache.dart"
-Cohesion: 0.13
-Nodes (14): image_loader.dart, _blank, clear, coverCrop, _crop, _full, _lut, maxCropEntries (+6 more)
-
-### Community 45 - "image_loader.dart"
-Cohesion: 0.16
-Nodes (13): AssetImageLoader, bundled, BundledImageLoader, _cachedFile, catalogBase, CatalogueImageLoader, clear, codec (+5 more)
-
-### Community 46 - "caption_panel.dart"
-Cohesion: 0.22
-Nodes (8): common/toggle_row.dart, build, CaptionPanel, controller, onTextChanged, show, useDate, TextEditingController
-
-### Community 47 - "editor_app_bar.dart"
-Cohesion: 0.14
-Nodes (13): build, busy, canUndo, EditorAppBar, onBack, onExport, onRename, onUndo (+5 more)
-
-### Community 48 - "adjust_tool_strip.dart"
-Cohesion: 0.15
-Nodes (11): adjust_tools.dart, active, AdjustToolStrip, build, onPick, build, CategoryChips, labels (+3 more)
-
-### Community 49 - "settings_group.dart"
-Cohesion: 0.40
-Nodes (4): build, children, SettingsGroup, title
-
-### Community 50 - "editor_export.dart"
-Cohesion: 0.10
-Nodes (18): basic_rows.dart, ../../core/export/strip_exporter.dart, export_sheet.dart, choice, exportEditor, layout, longest, preset (+10 more)
-
-### Community 51 - "sticker_scene.dart"
-Cohesion: 0.15
-Nodes (12): decor_layout.dart, die_cut_sticker.dart, image_sticker.dart, assets, build, _decor, layout, scale (+4 more)
-
-### Community 52 - "booth_rail.dart"
-Cohesion: 0.14
-Nodes (13): FlashMode, BoothRail, BoothRailButton, build, flash, framesLeft, icon, label (+5 more)
-
-### Community 53 - "sticker_model.dart"
-Cohesion: 0.17
-Nodes (11): asset, BandScale, color, designH, dxx, dyy, fromSkin, PlacedSticker (+3 more)
-
-### Community 54 - "settings_io.dart"
-Cohesion: 0.15
-Nodes (12): appVersionLabel, clearTempCache, _dirBytes, openExternalUrl, settingsPrivacyUrl, settingsStoreUrl, settingsTermsUrl, storageUsedLabel (+4 more)
-
-### Community 55 - "wWinMain"
-Cohesion: 0.24
-Nodes (9): _In_, _In_opt_, vector, wWinMain(), string, wchar_t, CreateAndAttachConsole(), GetCommandLineArguments() (+1 more)
-
-### Community 56 - "sticker_layout.dart"
-Cohesion: 0.17
-Nodes (11): count, density, max, maxSize, minSize, out, placeStickers, rnd (+3 more)
-
-### Community 57 - "booth_session.dart"
+### Community 134 - "RunnerTests & XCTest"
 Cohesion: 0.29
-Nodes (6): Duration, gap, out, runBoothCapture, whiteFlash, return
+Nodes (4): RunnerTests, RunnerTests, XCTest, XCTestCase
 
-### Community 58 - "editor_canvas_area.dart"
-Cohesion: 0.22
-Nodes (8): ../../core/image/photo_source.dart, GlobalKey, boundaryKey, build, catalogBase, controller, EditorCanvasArea, exporting
+### Community 140 - "Flutter & UIKit"
+Cohesion: 0.38
+Nodes (4): SceneDelegate, Flutter, FlutterSceneDelegate, UIKit
 
-### Community 59 - "slider_action_row.dart"
-Cohesion: 0.18
-Nodes (10): EdgeInsetsGeometry, actions, build, leading, max, min, onChanged, padding (+2 more)
-
-### Community 60 - "filter_panel.dart"
-Cohesion: 0.17
-Nodes (11): common/select_hint.dart, filter/filter_strip.dart, activeId, build, crop, FilterPanel, filters, hasSelection (+3 more)
-
-### Community 61 - "canvas_bbox.py"
-Cohesion: 0.05
-Nodes (56): _cream_hits(), cream_mask(), delta(), edge_coverage(), edge_scan(), _frame_edges(), frame_rect(), label() (+48 more)
-
-### Community 62 - "package:flutter/material.dart"
-Cohesion: 0.13
-Nodes (10): buildAppTheme, scheme, panelTileBg, build, SelectHint, build, ProBadge, build (+2 more)
-
-### Community 63 - "manifest.json"
-Cohesion: 0.18
-Nodes (10): background_color, description, display, icons, name, orientation, prefer_related_applications, short_name (+2 more)
-
-### Community 64 - "dart:io"
-Cohesion: 0.24
-Nodes (8): ../../core/image/photo_capture.dart, dart:io, capture, GalleryPhotoCapture, PhotoCapture, BoothPhotoCapture, capture, photo_import.dart
-
-### Community 65 - "foto_tool_bar.dart"
-Cohesion: 0.20
-Nodes (9): foto_tool_button.dart, build, FotoToolBar, onCrop, onMirror, onRemove, onReplace, onReset (+1 more)
-
-### Community 66 - "project_preview.dart"
-Cohesion: 0.22
-Nodes (8): build, catalogBase, filter, ProjectPreview, ProjectPreviewMissing, skin, template, ../../widgets/template_canvas.dart
-
-### Community 67 - "skin_thumb_mini.dart"
-Cohesion: 0.18
-Nodes (10): SkinDef, build, captionColor, captionText, catalogBase, h, layout, skin (+2 more)
-
-### Community 68 - "skin_carousel.dart"
-Cohesion: 0.20
-Nodes (9): activeSkinId, build, captionPreview, captionPreviewColor, catalogBase, layout, SkinCarousel, skins (+1 more)
-
-### Community 69 - "picker_preview.dart"
-Cohesion: 0.20
-Nodes (9): FilterDef, build, catalogBase, dressed, filter, PickerPreview, skin, template (+1 more)
-
-### Community 70 - "basic_rows.dart"
-Cohesion: 0.20
-Nodes (9): build, icon, onTap, SettingsNavRow, SettingsValueRow, subtitle, subtitleBold, title (+1 more)
-
-### Community 71 - "AGENTS.md — Jembooth"
-Cohesion: 0.20
-Nodes (9): AGENTS.md — Jembooth, Don't, Konvensi wajib, Perintah, Peta arsitektur, Prinsip desain, Reusability contract (wajib untuk komponen baru/ubah), Router gate (`lib/core/router/app_router.dart`) (+1 more)
-
-### Community 72 - "VoidCallback?"
-Cohesion: 0.12
-Nodes (13): BoothShutter, build, onTap, build, CameraPermissionView, onRetry, build, onTap (+5 more)
-
-### Community 73 - "hot_reload.dart"
-Cohesion: 0.06
-Nodes (35): Completer, 3, add, all, appId, _childrenOf, cmd, deadline (+27 more)
-
-### Community 74 - "CustomPainter"
-Cohesion: 0.22
-Nodes (9): CustomPainter, _LutPainter, SkinPainter, SilhouettePainter, _PlusPainter, _SlotBandPainter, _DressedPainter, _SchematicPainter (+1 more)
-
-### Community 75 - "DESIGN_SYSTEM.md — Jembooth"
-Cohesion: 0.25
-Nodes (7): Aturan tambah komponen baru, Canvas / strip (bukan Material standar), DESIGN_SYSTEM.md — Jembooth, Foto / filter, Komponen standar, Token angka (`AppTokens`), Warna
-
-### Community 76 - "image_sticker.dart"
-Cohesion: 0.25
-Nodes (7): Image, build, image, ImagePainter, ImageSticker, paint, shouldRepaint
-
-### Community 77 - "empty_state.dart"
-Cohesion: 0.25
-Nodes (7): actionLabel, build, EmptyState, illustration, onAction, subtitle, title
-
-### Community 78 - "die_cut_sticker.dart"
-Cohesion: 0.25
-Nodes (7): build, child, color, DieCutSticker, image, paint, shouldRepaint
-
-### Community 79 - "shape_sticker.dart"
-Cohesion: 0.22
-Nodes (8): build, color, paint, shape, ShapePainter, ShapeSticker, shouldRepaint, shape_paths.dart
-
-### Community 80 - "booth_camera.dart"
-Cohesion: 0.15
-Nodes (12): CameraController?, BoothCameraStart, controller, denied, lenses, nextFlashMode, order, startBoothCamera (+4 more)
-
-### Community 81 - "StatelessWidget"
-Cohesion: 0.12
-Nodes (16): build, ExportFormatCard, ExportSizeCard, onTap, selected, sub, title, build (+8 more)
-
-### Community 82 - "color_section_row.dart"
-Cohesion: 0.25
-Nodes (7): build, colors, ColorSectionRow, selected, title, trailing, Widget?
-
-### Community 83 - "preview_screen.dart"
-Cohesion: 0.07
-Nodes (27): dart:async, ../editor/editor_controller.dart, _all, _allIndex, _allLayout, _allTimer, _boundary, build (+19 more)
-
-### Community 84 - "plus_mark.dart"
-Cohesion: 0.20
-Nodes (9): bar, build, color, core, paint, PlusMark, rounded, shouldRepaint (+1 more)
-
-### Community 85 - "dart:math"
-Cohesion: 0.29
-Nodes (6): dart:math, authoredW, ay, hh, responsiveDecorSize, ww
-
-### Community 86 - "photo_source.dart"
-Cohesion: 0.29
-Nodes (6): ImageProvider, file, image, key, memory, PhotoSource
-
-### Community 87 - "photo_import.dart"
-Cohesion: 0.29
-Nodes (6): cropToAspect, files, importFromGallery, take, package:image_cropper/image_cropper.dart, package:image_picker/image_picker.dart
-
-### Community 88 - "dart:ui"
-Cohesion: 0.25
-Nodes (7): dart:ui, drawHeart, drawSparkle, drawStar, h, path, w
-
-### Community 89 - "../catalogue/models.dart"
-Cohesion: 0.33
-Nodes (5): ../catalogue/models.dart, decor, items, resolveStickerAssets, stickers
-
-### Community 90 - "Color?"
-Cohesion: 0.33
-Nodes (5): Color?, build, CaptionSwatchPreview, color, text
-
-### Community 91 - "slot_crop_persist_test.dart"
-Cohesion: 0.20
-Nodes (8): dart:typed_data, capture, StripExporter, package:boothforyou/core/filter/lut_filter.dart, package:boothforyou/core/image/photo_source.dart, package:flutter/rendering.dart, main, _png
-
-### Community 92 - "REUSE_AUDIT.md — Jembooth"
-Cohesion: 0.33
-Nodes (5): Data / service, REUSE_AUDIT.md — Jembooth, Screen (dominan tidak reusable — wajar, tapi harus tipis), Urutan Fase B (selesai semua), Widget / render
-
-### Community 93 - "tool_rail.dart"
-Cohesion: 0.33
-Nodes (5): ../editor_controller.dart, EditorTool, build, tool, ToolRail
-
-### Community 94 - "Linux project-level CMake build configuration"
+### Community 151 - "AppDelegate & FlutterAppDelegate"
 Cohesion: 0.47
-Nodes (6): Linux project-level CMake build configuration, Linux Flutter library CMake build steps, Linux runner executable CMake target, Windows project-level CMake build configuration, Windows Flutter library CMake build steps, Windows runner executable CMake target
+Nodes (4): AppDelegate, FlutterAppDelegate, Bool, NSApplication
 
-### Community 95 - "plain_audit.py"
+### Community 152 - "MainFlutterWindow & FlutterViewController"
+Cohesion: 0.33
+Nodes (5): MainFlutterWindow, RegisterGeneratedPlugins(), FlutterPluginRegistry, FlutterViewController, NSWindow
+
+### Community 20 - "Device & Capture"
+Cohesion: 0.11
+Nodes (18): Capture, Device, canvas_viewport(), carousel_y(), center(), crop(), find(), label_of() (+10 more)
+
+### Community 32 - "GApplication & FlPluginRegistry"
+Cohesion: 0.09
+Nodes (22): _MyApplication, fl_register_plugins(), main(), first_frame_cb(), my_application_activate(), my_application_class_init(), my_application_dispose(), my_application_init() (+14 more)
+
+### Community 41 - "InAppReviewPlugin & Result"
+Cohesion: 0.19
+Nodes (10): InAppReviewPlugin, Activity, ActivityAware, ActivityPluginBinding, Context, MethodCall, MethodCallHandler, MethodChannel (+2 more)
+
+### Community 48 - "Create & WindowClassRegistrar"
+Cohesion: 0.15
+Nodes (16): WindowClassRegistrar, Scale(), Win32Window::Win32Window(), GetWindowClass, UnregisterWindowClass, Point, Size, wchar_t (+8 more)
+
+### Community 61 - "FlutterWindow & MessageHandler"
+Cohesion: 0.13
+Nodes (13): FlutterWindow, FlutterWindow::FlutterWindow(), unique_ptr, DartProject, HWND, LPARAM, LRESULT, UINT (+5 more)
+
+### Community 89 - "Win32Window & OnCreate"
+Cohesion: 0.24
+Nodes (12): Win32Window, OnCreate, OnDestroy, RECT, HWND, child_content_, GetClientArea, OnCreate (+4 more)
+
+### Community 98 - "InAppReviewPlugin & FlutterResult"
+Cohesion: 0.36
+Nodes (5): InAppReviewPlugin, FlutterMethodCall, FlutterPluginRegistrar, FlutterResult, String
+
+### Community 110 - "MessageHandler & WndProc"
+Cohesion: 0.36
+Nodes (10): EnableFullDpiSupportIfAvailable(), HWND, LPARAM, LRESULT, UINT, WPARAM, GetHandle, GetThisFromHandle (+2 more)
+
+### Community 12 - "band_thickness"
+Cohesion: 0.10
+Nodes (36): _band_mask(), band_terms(), _body_colour(), _body_weight(), _card_scale(), _edge_extent(), _edge_run(), formula() (+28 more)
+
+### Community 163 - "write_sticker_slots"
+Cohesion: 0.67
+Nodes (3): main(), slots_for(), Slot layout dari anchor terukur, atau None kalau tidak boleh ditulis.…
+
+### Community 2 - "legacy_skin_audit"
+Cohesion: 0.05
+Nodes (62): band_sides(), canvas_box(), cmp_len(), cmp_rgb(), compare(), corner_bg(), detect_ref_box(), film_metrics() (+54 more)
+
+### Community 3 - "legacy_layout_audit"
+Cohesion: 0.06
+Nodes (54): blob_count(), blobs(), canvas_box(), caption_metrics(), compact_blobs(), compare_row(), crop_canvas(), _design_rect() (+46 more)
+
+### Community 34 - "plain_audit"
 Cohesion: 0.13
 Nodes (26): _audit_layout(), _card_bbox(), _corner_radius(), _delta(), _fmt(), _joined_runs(), _layout_iou(), _layout_max() (+18 more)
 
-### Community 96 - "template_picker_screen.dart"
-Cohesion: 0.13
-Nodes (18): ConsumerState, ConsumerStatefulWidget, catalogueProvider, envProvider, build, _category, createState, env (+10 more)
-
-### Community 97 - "project_photos.dart"
-Cohesion: 0.11
-Nodes (17): Directory, copy, delete, _dir, _existing, _ext, load, open (+9 more)
-
-### Community 98 - "package:flutter_test/flutter_test.dart"
+### Community 40 - "DateTime"
 Cohesion: 0.16
-Nodes (12): dart:convert, package:boothforyou/data/models/export_preset.dart, package:boothforyou/data/models/project.dart, package:boothforyou/data/repositories/project_store.dart, package:boothforyou/features/editor/editor_page.dart, package:flutter_test/flutter_test.dart, _env, main (+4 more)
+Nodes (21): adb(), atomic_write(), expected_ids(), load_index(), main(), now_iso(), parse_ids(), preview() (+13 more)
 
-### Community 99 - "Catalogue and loadCatalogue provider"
+### Community 5 - "canvas_bbox"
+Cohesion: 0.06
+Nodes (46): _cream_hits(), cream_mask(), delta(), edge_coverage(), edge_scan(), _frame_edges(), frame_rect(), label() (+38 more)
+
+### Community 84 - "main"
+Cohesion: 0.24
+Nodes (9): wWinMain(), CreateAndAttachConsole(), GetCommandLineArguments(), Utf8FromUtf16(), _In_, _In_opt_, vector, string (+1 more)
+
+### Community 1 - "backgroundOverride & bgFirst"
+Cohesion: 0.03
+Nodes (69): ../../data/models/project_look.dart, EditorTool get, LayoutTemplate get, _adjusts, backgroundOverride, bgFirst, bgOptions, _bgOverride (+61 more)
+
+### Community 10 - "Animation & SplashScreen"
+Cohesion: 0.06
+Nodes (36): Animation, AnimationController, class, build, logo, SplashLogo, word, build (+28 more)
+
+### Community 100 - "Don't & Konvensi wajib"
+Cohesion: 0.20
+Nodes (9): AGENTS.md — Jembooth, Don't, Konvensi wajib, Perintah, Peta arsitektur, Prinsip desain, Reusability contract (wajib untuk komponen baru/ubah), Router gate (`lib/core/router/app_router.dart`) (+1 more)
+
+### Community 102 - "FilterDef & FilterTile"
+Cohesion: 0.20
+Nodes (9): ../../core/filter/lut_filter.dart, FilterDef, active, build, crop, filter, FilterTile, onTap (+1 more)
+
+### Community 103 - "DecoratedBox & ScaleTransition"
+Cohesion: 0.20
+Nodes (9): DecoratedBox, package:boothforyou/widgets/ui/library_glowing_button.dart, ScaleTransition, main, _painted, _paintedScale, pump, _settle (+1 more)
+
+### Community 104 - "Parity loop — state handoff & Data"
+Cohesion: 0.20
+Nodes (9): Code changes (committed together with this note), Data, Findings that cost the most time, Goal, Parity loop — state handoff, Rules learned the hard way, Tools, What is left, in order (+1 more)
+
+### Community 105 - "FotoToolBar & onCrop"
+Cohesion: 0.20
+Nodes (9): foto_tool_button.dart, build, FotoToolBar, onCrop, onMirror, onRemove, onReplace, onReset (+1 more)
+
+### Community 106 - "ProjectMenuItem & showProjectMenuSheet"
+Cohesion: 0.20
+Nodes (9): build, danger, icon, item, label, ProjectMenuItem, _ProjectMenuRow, showProjectMenuSheet (+1 more)
+
+### Community 107 - "StatefulWidget & SkinBackground"
+Cohesion: 0.27
+Nodes (10): SkinBackground, _SkinBackgroundState, StickerLayer, _StickerLayerState, EditorPanelHost, _EditorPanelHostState, TemplateLayers, _TemplateLayersState (+2 more)
+
+### Community 108 - "SettingsNavRow & SettingsValueRow"
+Cohesion: 0.20
+Nodes (9): build, icon, onTap, SettingsNavRow, SettingsValueRow, subtitle, subtitleBold, title (+1 more)
+
+### Community 109 - "PlusMark & shouldRepaint"
+Cohesion: 0.20
+Nodes (9): bar, build, color, core, paint, PlusMark, rounded, shouldRepaint (+1 more)
+
+### Community 11 - "Duration & runBoothCapture"
+Cohesion: 0.05
+Nodes (36): ../../data/repositories/project_photos.dart, Duration, gap, out, runBoothCapture, whiteFlash, appStorageUsedBytes, appVersionLabel (+28 more)
+
+### Community 113 - "LayoutTile & onTap"
+Cohesion: 0.22
+Nodes (8): common/panel_badges.dart, common/panel_tile_bg.dart, active, build, LayoutTile, onTap, template, ../../widgets/strip_thumb.dart
+
+### Community 114 - "CaptionPanel & TextEditingController"
+Cohesion: 0.22
+Nodes (8): common/toggle_row.dart, build, CaptionPanel, controller, onTextChanged, show, useDate, TextEditingController
+
+### Community 115 - "CustomPainter & SkinPainter"
+Cohesion: 0.22
+Nodes (9): CustomPainter, _LutPainter, SkinPainter, _PlusPainter, _SlotBandPainter, _SlotShadowPainter, _DressedPainter, _SchematicPainter (+1 more)
+
+### Community 117 - "SlotCrop & FilterStrip"
+Cohesion: 0.22
+Nodes (8): filter_tile.dart, SlotCrop, activeId, build, crop, filters, FilterStrip, photo
+
+### Community 118 - "ImagePickerPlatform & MockPlatformInterfaceMixin"
+Cohesion: 0.22
+Nodes (8): ImagePickerPlatform, MockPlatformInterfaceMixin, package:boothforyou/core/image/photo_import.dart, package:image_picker_platform_interface/image_picker_platform_interface.dart, package:plugin_platform_interface/plugin_platform_interface.dart, _FakePicker, getMultiImageWithOptions, main
+
+### Community 119 - "int? & FotoEntryView"
+Cohesion: 0.22
+Nodes (8): int?, build, canRemove, FotoEntryView, onBooth, onGallery, onRemove, selected
+
+### Community 120 - "EmptyState & actionLabel"
+Cohesion: 0.22
+Nodes (8): actionLabel, build, EmptyState, illustration, onAction, subtitle, title, ../widgets/ui/library_glowing_button.dart
+
+### Community 121 - "DieCutSticker & SilhouettePainter"
+Cohesion: 0.22
+Nodes (8): build, child, color, DieCutSticker, image, paint, shouldRepaint, SilhouettePainter
+
+### Community 122 - "ShapePainter & ShapeSticker"
+Cohesion: 0.22
+Nodes (8): build, color, paint, shape, ShapePainter, ShapeSticker, shouldRepaint, shape_paths.dart
+
+### Community 123 - "EditorialHeadline & accentFrom"
+Cohesion: 0.22
+Nodes (8): accent, accentFrom, align, build, EditorialHeadline, fontSize, lines, TextAlign
+
+### Community 125 - "GlobalKey & EditorCanvasArea"
+Cohesion: 0.25
+Nodes (7): ../../core/render/photo_adjust.dart, GlobalKey, boundaryKey, build, controller, EditorCanvasArea, exporting
+
+### Community 126 - "drawHeart & drawSparkle"
+Cohesion: 0.25
+Nodes (7): dart:math, drawHeart, drawSparkle, drawStar, h, path, w
+
+### Community 127 - "Aturan tambah komponen baru & Komponen standar"
+Cohesion: 0.25
+Nodes (7): Aturan tambah komponen baru, Canvas / strip (bukan Material standar), DESIGN_SYSTEM.md — Jembooth, Foto / filter, Komponen standar, Token angka (`AppTokens`), Warna
+
+### Community 129 - "OnboardingBottomBar & onNext"
+Cohesion: 0.25
+Nodes (7): editorial_button.dart, editorial_dots.dart, build, count, index, OnboardingBottomBar, onNext
+
+### Community 13 - "SlotStyle & double?"
+Cohesion: 0.05
+Nodes (36): double?, border, fillColor, frameBand, frameColor, frameWidth, kLegacyFillShade, kLegacyFillTint (+28 more)
+
+### Community 130 - "PageIntro"
+Cohesion: 0.25
+Nodes (7): editorial_enter.dart, active, build, filters, PageIntro, skin, template
+
+### Community 131 - "PageSkin"
+Cohesion: 0.25
+Nodes (7): editorial_headline.dart, active, build, filters, PageSkin, skins, template
+
+### Community 133 - "Image & ImagePainter"
+Cohesion: 0.25
+Nodes (7): Image, build, image, ImagePainter, ImageSticker, paint, shouldRepaint
+
+### Community 135 - "AssetImageLoader & BundledImageLoader"
+Cohesion: 0.29
+Nodes (7): AssetImageLoader, BundledImageLoader, clear, codec, decodeUiImage, load, _MemLoader
+
+### Community 136 - "PageFinish"
+Cohesion: 0.25
+Nodes (7): active, build, filters, PageFinish, skin, template, onboarding_strip.dart
+
+### Community 137 - "appLocales & languageNames"
+Cohesion: 0.25
+Nodes (7): appLocales, lang, languageNames, m, _strings, tr, package:flutter/widgets.dart
+
+### Community 138 - "Color & CaptionSwatchPreview"
+Cohesion: 0.29
+Nodes (6): Color, build, CaptionSwatchPreview, color, plateColor, text
+
+### Community 139 - "LayoutPanel & activeId"
+Cohesion: 0.29
+Nodes (6): ../../core/catalogue/models.dart, layout/layout_tile.dart, activeId, build, LayoutPanel, templates
+
+### Community 14 - "ConsumerState & ConsumerStatefulWidget"
+Cohesion: 0.06
+Nodes (35): ChangeNotifier, ConsumerState, ConsumerStatefulWidget, ../editor/editor_controller.dart, EditorController, _all, _allIndex, _allLayout (+27 more)
+
+### Community 141 - "PhotoSource & ImageProvider"
+Cohesion: 0.29
+Nodes (6): ImageProvider, file, image, key, memory, PhotoSource
+
+### Community 142 - "AppEnv & debugOverlay"
+Cohesion: 0.29
+Nodes (6): AppEnv, debugOverlay, fromDotEnv, sentryDsn, sentryTracesRate, package:flutter_dotenv/flutter_dotenv.dart
+
+### Community 143 - "cropToAspect & importFromGallery"
+Cohesion: 0.29
+Nodes (6): cropToAspect, files, importFromGallery, take, package:image_cropper/image_cropper.dart, package:image_picker/image_picker.dart
+
+### Community 144 - "SettingsOptionRow & onTap"
+Cohesion: 0.29
+Nodes (6): build, onTap, selected, SettingsOptionRow, subtitle, title
+
+### Community 147 - "resolveStickerAssets"
+Cohesion: 0.33
+Nodes (5): ../catalogue/models.dart, decor, items, resolveStickerAssets, stickers
+
+### Community 148 - "FlutterMacOS & Cocoa"
+Cohesion: 0.47
+Nodes (3): Cocoa, FlutterMacOS, StoreKit
+
+### Community 149 - "REUSE_AUDIT"
+Cohesion: 0.33
+Nodes (5): Data / service, REUSE_AUDIT.md — Jembooth, Screen (dominan tidak reusable — wajar, tapi harus tipis), Urutan Fase B (selesai semua), Widget / render
+
+### Community 15 - "StripExporter & expectColour"
+Cohesion: 0.06
+Nodes (33): dart:typed_data, dart:ui, int get, capture, StripExporter, package:boothforyou/core/render/sticker/sticker_layout.dart, package:boothforyou/features/onboarding/splash_screen.dart, package:boothforyou/features/onboarding/welcome_screen.dart (+25 more)
+
+### Community 150 - "EditorialDots"
+Cohesion: 0.33
+Nodes (5): editorial_tokens.dart, build, count, EditorialDots, index
+
+### Community 153 - "EditorialButton & onPressed"
+Cohesion: 0.33
+Nodes (5): build, EditorialButton, label, onPressed, wide
+
+### Community 156 - "onboardingPhoto"
 Cohesion: 0.40
-Nodes (5): Catalogue and loadCatalogue provider, ImageLoader abstraction (AssetImageLoader, CatalogueImageLoader, BundledImageLoader), ProjectsNotifier and ProjectStore, TemplateLayers widget, shared_preferences dependency
+Nodes (4): ../../core/image/photo_source.dart, onboardingPhoto, path, _sampleCount
 
-### Community 100 - "TemplateCanvas"
+### Community 158 - "Answer & Outcome"
 Cohesion: 0.40
-Nodes (5): PhotoSource and PhotoImageCache, StickerLayer, StripExporter, StripThumb and MiniStripThumb merge, TemplateCanvas
+Nodes (4): Answer, Outcome, Q: gimana bingkai dan layout pada project ini?, Source Nodes
 
-### Community 101 - "booth_review_screen.dart"
-Cohesion: 0.15
-Nodes (13): accept, BoothReviewScreen, _BoothReviewScreenState, build, createState, dispose, files, _index (+5 more)
+### Community 159 - "SettingsGroup"
+Cohesion: 0.40
+Nodes (4): build, children, SettingsGroup, title
 
-### Community 102 - "Map"
-Cohesion: 0.50
-Nodes (3): pickerCategoryKeys, pickerChipOrder, Map
+### Community 16 - "pumpWidget"
+Cohesion: 0.08
+Nodes (27): dart:convert, package:boothforyou/core/catalogue/models.dart, package:boothforyou/core/filter/lut_filter.dart, package:boothforyou/core/image/photo_source.dart, package:boothforyou/data/models/export_preset.dart, package:boothforyou/features/editor/editor_controller.dart, package:boothforyou/widgets/template_canvas.dart, package:flutter/services.dart (+19 more)
 
-### Community 112 - "Plan: paritas skin Plain terhadap app original"
+### Community 160 - "Bug kode yang ditemukan & diperbaiki sesi ini"
+Cohesion: 0.40
+Nodes (4): Audit: Happy Thanksgiving di SEMUA layout (app asli vs app ini), Bug kode yang ditemukan & diperbaiki sesi ini, Cakupan: 100/100 layout, dua sisi, Selisih yang masih ada (bukan struktural)
+
+### Community 167 - "CustomClipper & Path"
+Cohesion: 0.67
+Nodes (3): CustomClipper, _SlotShapeClipper, Path
+
+### Community 17 - "BoothReviewResult & AdjustToolStrip"
+Cohesion: 0.07
+Nodes (26): adjust_tools.dart, ../booth_review_screen.dart, core/router/app_router.dart, core/theme/app_theme.dart, l10n/strings.dart, buildAppTheme, scheme, c (+18 more)
+
+### Community 18 - "SlotTile & GestureScaleEndCallback?"
+Cohesion: 0.06
+Nodes (33): GestureScaleEndCallback?, GestureScaleStartCallback?, GestureScaleUpdateCallback?, blur, build, child, color, filled (+25 more)
+
+### Community 19 - "pumpHome"
+Cohesion: 0.08
+Nodes (29): package:boothforyou/app.dart, package:boothforyou/core/env/app_env.dart, package:boothforyou/core/render/photo_adjust.dart, package:boothforyou/data/models/project.dart, package:boothforyou/data/models/project_look.dart, package:boothforyou/data/repositories/project_slot_photos.dart, package:boothforyou/data/repositories/project_store.dart, package:boothforyou/data/services/preferences_service.dart (+21 more)
+
+### Community 21 - "bool? & GoRouter"
+Cohesion: 0.07
+Nodes (29): bool?, ../../core/catalogue/catalogue_repository.dart, core/env/app_env.dart, data/services/preferences_service.dart, ../../features/capture/booth_screen.dart, ../../features/editor/editor_page.dart, ../../features/editor/template_picker_screen.dart, ../../features/home/home_screen.dart (+21 more)
+
+### Community 22 - "BoothScreen & createState"
+Cohesion: 0.06
+Nodes (32): booth/booth_body.dart, booth/booth_camera.dart, booth/booth_review_flow.dart, booth_session.dart, camera_permission_view.dart, BoothScreen, _BoothScreenState, build (+24 more)
+
+### Community 23 - "PhotoAdjust & AdjustPanel"
+Cohesion: 0.06
+Nodes (30): adjust/adjust_tool_strip.dart, adjust/adjust_tools.dart, common/slider_action_row.dart, brightness, contrast, copyWith, decode, dx (+22 more)
+
+### Community 24 - "ProjectPhotos & Directory"
+Cohesion: 0.07
+Nodes (27): ../../core/image/photo_capture.dart, dart:io, Directory, capture, GalleryPhotoCapture, PhotoCapture, copy, delete (+19 more)
+
+### Community 25 - "TemplateCanvas & TemplateCanvasState"
+Cohesion: 0.07
+Nodes (29): canvas/slot_content.dart, canvas/template_canvas_view.dart, adjusts, _applyCrops, backgroundOverride, build, captionColor, captionText (+21 more)
+
+### Community 26 - "TemplateCanvasView & backgroundOverride"
+Cohesion: 0.07
+Nodes (29): caption_geometry.dart, caption_pill.dart, ../../core/render/skin_painter.dart, ../../core/render/sticker_layer.dart, adjusts, backgroundOverride, build, captionColor (+21 more)
+
+### Community 27 - "anchorName & authoredW"
+Cohesion: 0.07
+Nodes (29): anchorName, art, asset, authoredW, ay, bandName, base, canvasW (+21 more)
+
+### Community 28 - "bottomGap & designH"
+Cohesion: 0.07
+Nodes (27): ../../core/render/sticker/sticker_model.dart, double pillCx,, art, bands, bottomGap, cap, cx, cy (+19 more)
+
+### Community 29 - "StatelessWidget & ExportFormatCard"
+Cohesion: 0.08
+Nodes (22): build, ExportFormatCard, ExportSizeCard, onTap, selected, sub, title, build (+14 more)
+
+### Community 30 - "ValueChanged & ExportSheetBody"
+Cohesion: 0.08
+Nodes (24): ../../data/models/export_preset.dart, export_option_cards.dart, export_size_grid.dart, build, canvasLongest, empty, ExportSheetBody, format (+16 more)
+
+### Community 31 - "catalogueProvider & TemplatePickerScreen"
+Cohesion: 0.09
+Nodes (25): editorial/editorial_tokens.dart, editorial/onboarding_bottom_bar.dart, editorial/page_finish.dart, editorial/page_intro.dart, editorial/page_skin.dart, catalogueProvider, build, _category (+17 more)
+
+### Community 33 - "bumpExportCount & exportCount"
+Cohesion: 0.07
+Nodes (26): bumpExportCount, exportCount, exportFormat, exportSize, _kExportFormat, _kExports, _kExportSize, _kLanguage (+18 more)
+
+### Community 35 - "dedupeSkins & activeEvent"
+Cohesion: 0.08
+Nodes (25): activeEvent, aliases, bingkaiSkins, _bundledJson, byId, categories, dedupeSkins, events (+17 more)
+
+### Community 36 - "EditorTool & ToolRail"
+Cohesion: 0.08
+Nodes (23): basic_rows.dart, ../../core/export/strip_exporter.dart, editor_controller.dart, export_sheet.dart, EditorTool, choice, exportEditor, layout (+15 more)
+
+### Community 37 - "Catalogue & PageView"
+Cohesion: 0.09
+Nodes (22): Catalogue, package:boothforyou/core/catalogue/catalogue_repository.dart, package:boothforyou/core/image/image_loader.dart, package:boothforyou/core/theme/app_theme.dart, package:boothforyou/data/providers/app_providers.dart, package:boothforyou/features/preview/preview_screen.dart, package:boothforyou/l10n/strings.dart, package:boothforyou/widgets/canvas/caption_geometry.dart (+14 more)
+
+### Community 38 - "halfExtent & maxSize"
+Cohesion: 0.08
+Nodes (23): anchors, _clampToCanvas, count, density, dirs, h, halfExtent, hx (+15 more)
+
+### Community 39 - "slotPhotosProvider & ProjectGrid"
+Cohesion: 0.10
+Nodes (21): ../../components/project_menu.dart, ../../../components/project_tile.dart, ../../core/widgets/rename_project_dialog.dart, ../../data/models/project.dart, ../../../data/repositories/project_slot_photos.dart, home_format.dart, slotPhotosProvider, action (+13 more)
+
+### Community 4 - "activeAt & bodyIn"
+Cohesion: 0.04
+Nodes (47): Color get, DateTime start,, double canvasW,, accent, activeAt, align, background, body (+39 more)
+
+### Community 42 - "settingsSizeLabels & forceOnboarding"
+Cohesion: 0.10
+Nodes (19): app.dart, data/providers/app_providers.dart, current, options, settingsSizeLabels, env, forceOnboarding, main (+11 more)
+
+### Community 43 - "BoothBody & boothTimerChoices"
+Cohesion: 0.09
+Nodes (21): booth_preview.dart, booth_rail.dart, booth_shutter.dart, BoothBody, boothTimerChoices, build, controller, count (+13 more)
+
+### Community 44 - "copyWithSkin & copyWithTemplate"
+Cohesion: 0.09
+Nodes (21): copyWithSkin, copyWithTemplate, create, createdAt, crops, look, duplicated, filterId (+13 more)
+
+### Community 45 - "pickerCategoryKeys & pickerChipOrder"
+Cohesion: 0.10
+Nodes (19): pickerCategoryKeys, pickerChipOrder, Map, package:boothforyou/features/editor/picker/picker_preview.dart, allLayouts, catalogue, clear, images (+11 more)
+
+### Community 46 - "ListView & ScrollableState"
+Cohesion: 0.10
+Nodes (19): ListView, package:boothforyou/features/editor/panels/common/color_section_row.dart, package:boothforyou/features/editor/panels/common/skin_thumb_mini.dart, package:boothforyou/features/editor/panels/common/toggle_row.dart, package:boothforyou/features/editor/panels/skin_carousel.dart, package:boothforyou/features/editor/panels/skin_carousel_tile.dart, package:boothforyou/features/editor/widgets/editor_panel_host.dart, package:boothforyou/widgets/canvas/plus_mark.dart (+11 more)
+
+### Community 47 - "layoutIds"
+Cohesion: 0.11
+Nodes (17): package:boothforyou/core/render/skin_painter.dart, package:boothforyou/core/render/sticker/decor_layout.dart, package:boothforyou/core/render/sticker/sticker_assets.dart, package:boothforyou/core/render/sticker/sticker_model.dart, package:boothforyou/widgets/canvas/slot_geometry.dart, package:boothforyou/widgets/canvas/slot_shape.dart, package:boothforyou/widgets/canvas/slot_style.dart, layouts (+9 more)
+
+### Community 49 - "SkinThumbMini & PickerPreview"
+Cohesion: 0.11
+Nodes (17): ../core/image/image_loader.dart, build, h, layout, loader, skin, SkinThumbMini, w (+9 more)
+
+### Community 50 - "createState & onPhotosChanged"
+Cohesion: 0.11
+Nodes (18): build, catalogue, controller, createState, _maxScreenFraction, _minPanelHeight, onPhotosChanged, onReset (+10 more)
+
+### Community 51 - "backgroundOverride & createState"
+Cohesion: 0.11
+Nodes (17): backgroundOverride, build, _bundled, createState, didUpdateWidget, initState, layout, _load (+9 more)
+
+### Community 52 - "SlotGestureStore & buildPhotoContent"
+Cohesion: 0.11
+Nodes (17): acc, base, buildPhotoContent, clear, content, cropOf, _crops, end (+9 more)
+
+### Community 53 - "List & ProjectsNotifier"
+Cohesion: 0.12
+Nodes (16): build, byId, create, duplicate, _patch, ProjectsNotifier, remove, rename (+8 more)
+
+### Community 54 - "AdjustTool & adjustTools"
+Cohesion: 0.12
+Nodes (16): AdjustTool, adjustTools, _brightness, _contrast, _grain, icon, labelKey, _saturation (+8 more)
+
+### Community 55 - "SkinPanel & activeSkinId"
+Cohesion: 0.12
+Nodes (15): common/caption_swatch_preview.dart, common/color_section_row.dart, activeSkinId, bgOptions, bgSelected, build, captionPreview, captionPreviewColor (+7 more)
+
+### Community 56 - "envProvider & HomeScreen"
+Cohesion: 0.14
+Nodes (15): ../../components/empty_state.dart, ../../data/repositories/project_repository.dart, event_promo.dart, envProvider, maybeShowEventPromo, build, createState, HomeScreen (+7 more)
+
+### Community 57 - "StripThumb & shouldRepaint"
+Cohesion: 0.12
+Nodes (15): double get, build, height, loader, locale, mode, paint, shouldRepaint (+7 more)
+
+### Community 58 - "Widget & ProjectTile"
+Cohesion: 0.12
+Nodes (14): build, onMenu, onOpen, preview, ProjectTile, subtitle, title, active (+6 more)
+
+### Community 59 - "ProjectPreview & captionColor"
+Cohesion: 0.12
+Nodes (15): adjusts, background, build, captionColor, captionText, crops, filters, loader (+7 more)
+
+### Community 6 - "projectsProvider & EditorPage"
+Cohesion: 0.05
+Nodes (46): ../capture/booth_capture.dart, ../../core/image/photo_import.dart, editor_export.dart, projectsProvider, _addFromBooth, _addFromGallery, _booth, _boundary (+38 more)
+
+### Community 60 - "createState & didUpdateWidget"
+Cohesion: 0.12
+Nodes (15): build, createState, didUpdateWidget, images, _imgs, initState, layout, _load (+7 more)
+
+### Community 62 - "StickerScene & Positioned"
+Cohesion: 0.13
+Nodes (14): decor_layout.dart, die_cut_sticker.dart, image_sticker.dart, assets, build, _decorTiles, layout, scale (+6 more)
+
+### Community 63 - "Catatan implementasi & Checklist eksekusi"
 Cohesion: 0.13
 Nodes (14): Batasan yang sudah diketahui (jangan diulang), Catatan implementasi, Checklist eksekusi, Commit, Fase 1 — harness + alat ukur, Fase 2 — caption, Fase 3 — chrome plain, Fase 4 — verifikasi & commit (+6 more)
 
-### Community 113 - "photo_cache_test.dart"
+### Community 64 - "canvasLongest & createState"
+Cohesion: 0.14
+Nodes (14): export/export_sheet_body.dart, build, canvasLongest, createState, empty, _ExportOptionsSheet, _ExportOptionsSheetState, format (+6 more)
+
+### Community 65 - "createState & didUpdateWidget"
+Cohesion: 0.13
+Nodes (14): ../image/image_loader.dart, _assets, build, createState, didUpdateWidget, initState, layout, _load (+6 more)
+
+### Community 66 - "static const & AppTokens"
+Cohesion: 0.13
+Nodes (13): AppTokens, pad, radiusCard, bg, colMax, EditorialTokens, ink, muted (+5 more)
+
+### Community 67 - "ProjectLook & captionColor"
+Cohesion: 0.13
+Nodes (14): adjust, background, caption, captionColor, empty, filterId, fromJson, mirrored (+6 more)
+
+### Community 68 - "VoidCallback & BoothShutter"
+Cohesion: 0.13
+Nodes (12): BoothShutter, build, onTap, build, CameraPermissionView, onRetry, build, chrome (+4 more)
+
+### Community 69 - "EditorAppBar & canUndo"
+Cohesion: 0.13
+Nodes (14): build, busy, canUndo, EditorAppBar, onBack, onExport, onRename, onUndo (+6 more)
+
+### Community 7 - "prefsServiceProvider & localeCodeProvider"
+Cohesion: 0.07
+Nodes (44): ConsumerWidget, ../core/theme/app_tokens.dart, BoothForYouApp, build, routerProvider, build, code, contains (+36 more)
+
+### Community 70 - "fromARGB"
 Cohesion: 0.13
 Nodes (14): package:boothforyou/core/image/photo_cache.dart, aspect, bytes, c, fromARGB, i, img, main (+6 more)
 
-### Community 116 - "l10n/strings.dart"
-Cohesion: 0.16
-Nodes (11): core/router/app_router.dart, core/theme/app_theme.dart, data/providers/app_providers.dart, features/preview/preview_screen.dart, l10n/strings.dart, c, showRenameProjectDialog, build (+3 more)
-
-### Community 120 - "project_store.dart"
-Cohesion: 0.18
-Nodes (12): Project, key, load, MemoryProjectStore, ProjectStore, _rows, save, SharedPrefsProjectStore (+4 more)
-
-### Community 121 - "project_repository.dart"
+### Community 71 - "LibraryGlowingButton & BorderRadius"
 Cohesion: 0.15
-Nodes (12): build, byId, create, duplicate, _patch, remove, rename, setSkin (+4 more)
+Nodes (13): BorderRadius, ButtonStyle?, borderRadius, build, createState, icon, label, LibraryGlowingButton (+5 more)
 
-### Community 122 - "home_screen_test.dart"
-Cohesion: 0.19
-Nodes (11): package:boothforyou/app.dart, package:boothforyou/core/env/app_env.dart, package:boothforyou/data/providers/app_providers.dart, package:boothforyou/data/services/preferences_service.dart, package:boothforyou/features/home/home_screen.dart, package:boothforyou/features/onboarding/language_screen.dart, package:shared_preferences/shared_preferences.dart, main (+3 more)
+### Community 72 - "CameraController & BoothPreview"
+Cohesion: 0.15
+Nodes (12): CameraController, BoothCameraStart, controller, denied, lenses, nextFlashMode, order, startBoothCamera (+4 more)
 
-### Community 124 - "booth_flow_test.dart"
+### Community 73 - "FlashMode & BoothRail"
+Cohesion: 0.14
+Nodes (13): FlashMode, BoothRail, BoothRailButton, build, flash, framesLeft, icon, label (+5 more)
+
+### Community 74 - "FotoPanel & canRemove"
+Cohesion: 0.14
+Nodes (13): foto/foto_entry_view.dart, foto/foto_tool_bar.dart, build, canRemove, FotoPanel, onBooth, onCrop, onGallery (+5 more)
+
+### Community 75 - "IconData & FotoToolButton"
+Cohesion: 0.14
+Nodes (12): IconData, build, FotoToolButton, icon, label, onPressed, build, icon (+4 more)
+
+### Community 76 - "Rect & BandScale"
+Cohesion: 0.14
+Nodes (13): artwork, asset, BandScale, color, designH, dxx, dyy, fromSkin (+5 more)
+
+### Community 77 - "BoothReviewScreen & createState"
+Cohesion: 0.15
+Nodes (13): accept, BoothReviewScreen, _BoothReviewScreenState, build, createState, dispose, files, _index (+5 more)
+
+### Community 78 - "captionOf & editedLabel"
+Cohesion: 0.14
+Nodes (13): c, captionOf, day, dd, diff, editedLabel, filterOf, mm (+5 more)
+
+### Community 79 - "SlotGeometry & cornerRadius"
+Cohesion: 0.15
+Nodes (12): bool get, double x, y, w,, cornerRadius, h, isThemed, layout, resolve, rotation (+4 more)
+
+### Community 8 - "Completer & InAppReview"
+Cohesion: 0.04
+Nodes (43): Completer, dart:async, package:in_app_review_platform_interface/in_app_review_platform_interface.dart, InAppReview, instance, isAvailable, openStoreListing, requestReview (+35 more)
+
+### Community 80 - "LayoutTemplate & SkinCarousel"
+Cohesion: 0.15
+Nodes (11): LayoutTemplate, activeSkinId, build, layout, SkinCarousel, skins, skin_carousel_tile.dart, layout (+3 more)
+
+### Community 81 - "PhotosReadyOverlay & TileLoading"
+Cohesion: 0.17
+Nodes (12): build, createState, didUpdateWidget, initState, _keys, _markReady, _photoKeys, photos (+4 more)
+
+### Community 85 - "timerMenu"
 Cohesion: 0.17
 Nodes (11): int? count,
   int, package:boothforyou/features/capture/booth/booth_body.dart, package:boothforyou/features/capture/booth_review_screen.dart, package:boothforyou/widgets/canvas/slot_content.dart, _host, main, _png, running (+3 more)
 
-### Community 125 - "preview_screen_test.dart"
+### Community 86 - "Project & projectPhotosProvider"
 Cohesion: 0.17
-Nodes (10): Catalogue, package:boothforyou/features/preview/preview_screen.dart, package:boothforyou/widgets/template_canvas.dart, bundled, main, pumpPreview, _layout, main (+2 more)
+Nodes (11): Project, files, project, projectPhotosProvider, _source, stat, store, ../models/project.dart (+3 more)
 
-### Community 126 - "capture_plain_app.py"
-Cohesion: 0.35
-Nodes (11): adb(), atomic_write(), expected_ids(), load_index(), main(), now_iso(), parse_ids(), preview() (+3 more)
+### Community 87 - "ProjectStore & MemoryProjectStore"
+Cohesion: 0.20
+Nodes (11): key, load, MemoryProjectStore, ProjectStore, projectStoreProvider, _rows, save, SharedPrefsProjectStore (+3 more)
 
-### Community 127 - "home_format.dart"
+### Community 88 - "ColorSectionRow & onTap"
+Cohesion: 0.17
+Nodes (11): active, build, _Chip, color, colors, ColorSectionRow, onTap, selected (+3 more)
+
+### Community 9 - "FilteredPhoto & Future"
+Cohesion: 0.05
+Nodes (42): FragmentProgram?, FragmentShader, Future, image_loader.dart, ../image/photo_cache.dart, ../image/photo_source.dart, adjust, _build (+34 more)
+
+### Community 91 - "SkinCarouselTile & onTap"
 Cohesion: 0.18
-Nodes (10): day, dd, diff, editedLabel, mm, now, null, skinOf (+2 more)
+Nodes (10): common/skin_thumb_mini.dart, active, build, green, layout, onTap, skin, SkinCarouselTile (+2 more)
 
-### Community 128 - "Parity loop — state handoff"
-Cohesion: 0.20
-Nodes (9): Code changes (committed together with this note), Data, Findings that cost the most time, Goal, Parity loop — state handoff, Rules learned the hard way, Tools, What is left, in order (+1 more)
+### Community 92 - "SliderActionRow & EdgeInsetsGeometry"
+Cohesion: 0.18
+Nodes (10): EdgeInsetsGeometry, actions, build, leading, max, min, onChanged, padding (+2 more)
 
-### Community 129 - "caption_pill.dart"
-Cohesion: 0.20
-Nodes (9): CaptionDef, accent, build, caption, CaptionPill, colorOverride, plateColor, scale (+1 more)
+### Community 93 - "Foundation"
+Cohesion: 0.18
+Nodes (10): file_selector_macos, Foundation, gal, in_app_review, package_info_plus, printing, sentry_flutter, share_plus (+2 more)
 
-### Community 130 - "export_size_grid.dart"
+### Community 94 - "FilterPanel & activeId"
+Cohesion: 0.18
+Nodes (10): filter/filter_strip.dart, activeId, build, crop, FilterPanel, filters, hasSelection, intensity (+2 more)
+
+### Community 95 - "CaptionDef & CaptionPill"
+Cohesion: 0.18
+Nodes (10): CaptionDef, accent, build, caption, CaptionPill, colorOverride, plateColor, scale (+2 more)
+
+### Community 96 - "SkinDef & OnboardingStrip"
+Cohesion: 0.18
+Nodes (10): SkinDef, angle, build, filters, height, OnboardingStrip, photoOffset, skin (+2 more)
+
+### Community 97 - "edgeFor & ExportPreset"
+Cohesion: 0.18
+Nodes (11): _, edgeFor, ExportPreset, full, id, jpg, longEdge, medsos (+3 more)
+
+### Community 99 - "manifest"
+Cohesion: 0.18
+Nodes (10): background_color, description, display, icons, name, orientation, prefer_related_applications, short_name (+2 more)
+
+### Community 154 - "Linux project-level CMake build configuration & Windows project-level CMake build configuration"
+Cohesion: 0.47
+Nodes (6): Linux project-level CMake build configuration, Linux Flutter library CMake build steps, Linux runner executable CMake target, Windows project-level CMake build configuration, Windows Flutter library CMake build steps, Windows runner executable CMake target
+
+### Community 157 - "TemplateCanvas & PhotoSource and PhotoImageCache"
+Cohesion: 0.40
+Nodes (5): PhotoSource and PhotoImageCache, StickerLayer, StripExporter, StripThumb and MiniStripThumb merge, TemplateCanvas
+
+### Community 161 - "Catalogue and loadCatalogue provider & TemplateLayers widget"
+Cohesion: 0.50
+Nodes (4): Catalogue and loadCatalogue provider, ImageLoader abstraction (AssetImageLoader, CatalogueImageLoader, BundledImageLoader), ProjectsNotifier and ProjectStore, TemplateLayers widget
+
+### Community 101 - "TemplateCanvas Render Chain & Bingkai and Layout Composition Answer"
 Cohesion: 0.22
-Nodes (8): ../../../data/models/export_preset.dart, export_option_cards.dart, build, canvasLongest, _edge, ExportSizeGrid, onSize, sizeId
+Nodes (10): bingkaiSkins Ordering (plain, seasonal, rest), Canvas Layer Stack, Sticker Seed skin.id^layout.id, Bingkai and Layout Composition Answer, Skin Render Stack, TemplateCanvas Render Chain, LUT and Ink Sparkle Shaders, Caption Pill Follows Plate (+2 more)
 
-### Community 131 - "filter_strip.dart"
+### Community 111 - "Analyze and Test CI Gate & Layered Dependency Direction"
 Cohesion: 0.22
-Nodes (8): filter_tile.dart, SlotCrop, activeId, build, crop, filters, FilterStrip, photo
+Nodes (9): Analyze and Test CI Gate, CI Verify Job, Layered Dependency Direction, Jembooth Stack (Flutter + Riverpod 3 + GoRouter), flutter_lints Ruleset, DevTools Extensions Config, Anti-Dogma Design Principles, Reusable Widget Contract (+1 more)
 
-### Community 132 - "photo_import_test.dart"
+### Community 112 - "100-Layout Reference Corpus & Original-App Reference Capture on WayDroid"
 Cohesion: 0.22
-Nodes (8): ImagePickerPlatform, MockPlatformInterfaceMixin, package:boothforyou/core/image/photo_import.dart, package:image_picker_platform_interface/image_picker_platform_interface.dart, package:plugin_platform_interface/plugin_platform_interface.dart, _FakePicker, getMultiImageWithOptions, main
+Nodes (9): legacy_skin_audit.py, Original-App Reference Capture on WayDroid, MATRIX_MODE=places Capture Matrix, theme_layout_audit.py, theme_skin_audit.py, Gallery Import Crash Block, 100-Layout Reference Corpus, Four Unreachable Seasonal Presets (+1 more)
 
-### Community 133 - "foto_entry_view.dart"
+### Community 116 - "Happy Thanksgiving Parity Loop & Bingkai Panel Parity Scope"
 Cohesion: 0.22
-Nodes (8): int?, build, canRemove, FotoEntryView, onBooth, onGallery, onRemove, selected
+Nodes (9): frame_rect Canvas Detection, Happy Thanksgiving Parity Loop, PREVIEW_* Compile-Time Knobs, Dev Preview Route /__preview, preview_supervisor.sh, PREVIEW_ALL Cycling Harness, decor.repeat Horizontal Tiling, Bingkai Panel Parity Scope (+1 more)
 
-### Community 134 - "State"
-Cohesion: 0.32
-Nodes (8): FilteredPhoto, _FilteredPhotoState, SkinBackground, _SkinBackgroundState, StickerLayer, _StickerLayerState, State, StatefulWidget
-
-### Community 135 - "strings.dart"
+### Community 128 - "Ring Search Measurement & Rotated Slot AABB"
 Cohesion: 0.25
-Nodes (7): appLocales, lang, languageNames, m, _strings, tr, package:flutter/widgets.dart
+Nodes (8): parity_audit.py, ref_frames Cream Ring Detection, Ring Search Measurement, Rotated Slot AABB, capture_plain_app.py, Collage Slot-Mask IoU, plain_audit.py, Span Measurement Method
 
-### Community 136 - "../../core/catalogue/models.dart"
-Cohesion: 0.29
-Nodes (6): ../../core/catalogue/models.dart, layout/layout_tile.dart, activeId, build, LayoutPanel, templates
-
-### Community 137 - "editor_panel_height_test.dart"
-Cohesion: 0.29
-Nodes (6): package:boothforyou/features/editor/widgets/editor_panel_host.dart, bundled, main, panelHeight, phone, pump
-
-### Community 138 - "booth_review_flow.dart"
+### Community 145 - "In-App Review Flutter Plugin & Flutter Dependency Stack"
 Cohesion: 0.33
-Nodes (5): ../booth_review_screen.dart, of, openBoothReview, showCaptureFailed, BoothReviewResult
+Nodes (7): Android Background NPE Fix, Android Kotlin Migration, In-App Review Flutter Plugin, in_app_review_platform_interface Dependency, Flutter Dependency Stack, Vendored in_app_review Path Dependency, Vendored In-App Review 2.0.12
 
-### Community 139 - "Q: gimana bingkai dan layout pada project ini?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: gimana bingkai dan layout pada project ini?, Source Nodes
+### Community 146 - "Declared Asset Manifest & Jembooth App Identity"
+Cohesion: 0.33
+Nodes (6): Analyzer Excludes, Catalogue Counts (104 Templates, 93 Skins, 20 Filters, 4 Events), Skin Inventory (16 Basic + 77 Themed), Jembooth App Identity, Declared Asset Manifest, AppEnv dotenv Configuration
 
-### Community 140 - "List"
+### Community 155 - "Decor Draws Above Slot Frames & Decor Above Slot Frames Finding"
 Cohesion: 0.40
-Nodes (5): ProjectsNotifier, _save, projectStoreProvider, List, Notifier
+Nodes (5): Decor Draws Above Slot Frames, Decor Above Slot Frames Finding, Basic-Skin Sticker Order Unrecoverable, Unspecified JSON Fields Left Unimplemented, Unrecoverable Basic-Skin Sticker Fields
 
-### Community 141 - "toggle_row.dart"
-Cohesion: 0.40
-Nodes (4): build, label, ToggleRow, value
+### Community 164 - "CaptionDef Date Caption & 15-Locale String Table"
+Cohesion: 0.67
+Nodes (3): CaptionDef Date Caption, 15-Locale String Table, Locale-Aware Date Caption
 
-### Community 142 - "Audit: Happy Thanksgiving di SEMUA layout (app asli vs app ini)"
-Cohesion: 0.40
-Nodes (4): Audit: Happy Thanksgiving di SEMUA layout (app asli vs app ini), Bug kode yang ditemukan & diperbaiki sesi ini, Cakupan: 100/100 layout, dua sisi, Selisih yang masih ada (bukan struktural)
+### Community 165 - "Bundled Catalogue Merge and Dedupe & Catalogue Alias Resolution"
+Cohesion: 0.67
+Nodes (3): Catalogue Alias Resolution, Bundled Catalogue Merge and Dedupe, Skin ID Collision and _legacy Suffix
+
+### Community 82 - "Two Base Skin Geometry Types & Superseded Unify-Geometry Hypothesis"
+Cohesion: 0.23
+Nodes (12): bandFit Scalar, Multi-Stop window.colors Ring Grading, Skin Gradient Field, Two Base Skin Geometry Types, Window Shadow Field, Theme Geometry Divergence ~215 design, Phase 0 Measurement Gate, SlotGeometryResolver (+4 more)
+
+### Community 83 - "Plain Skin Frozen Baseline & Plain Pixel-Identity Gate"
+Cohesion: 0.17
+Nodes (12): Plain Slot Chrome (#F2F2F2 / #BDBDBD), Commit Namespace Rule, Band Formula (window.width + rimWidth) x slotShort + 1, band_thickness.py, Band Thickness Baseline CSV, Plain Pixel-Identity Gate, Plain Radius Gap Artifact, Window Rim Two-Layer Band (+4 more)
+
+### Community 90 - "Measured Bingkai Panel Spec & Four Skin Display Surfaces"
+Cohesion: 0.20
+Nodes (11): Film Frame Perforation, Legacy Band/Plate/Film Rendering Gaps, Gingham Band Width, Four Skin Display Surfaces, SkinThumbMini 70px Tile, Per-Slot Window Color Cycle, Skin Carousel Tile Geometry, Date Colour 10-Chip Palette (+3 more)
 
 ## Knowledge Gaps
-- **1207 isolated node(s):** `illustration`, `title`, `subtitle`, `actionLabel`, `onAction` (+1202 more)
+- **1515 isolated node(s):** `_adjusts`, `backgroundOverride`, `bgFirst`, `bgOptions`, `_bgOverride` (+1510 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `LayoutTemplate` connect `LayoutTemplate` to `strip_thumb.dart`, `sticker_layer.dart`, `skin_painter.dart`, `editor_controller.dart`, `models.dart`, `skin_thumb_mini.dart`, `skin_carousel.dart`, `picker_preview.dart`, `picker_card.dart`, `project_preview.dart`, `skin_panel.dart`, `template_layers.dart`, `editor_page.dart`, `template_canvas_view.dart`, `sticker_scene.dart`, `slot_geometry.dart`, `template_canvas.dart`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **Why does `SkinDef` connect `skin_thumb_mini.dart` to `sticker_layer.dart`, `skin_painter.dart`, `editor_controller.dart`, `models.dart`, `picker_preview.dart`, `project_preview.dart`, `picker_card.dart`, `template_canvas_view.dart`, `sticker_scene.dart`, `slot_geometry.dart`, `template_canvas.dart`, `LayoutTemplate`, `photo_adjust.dart`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `illustration`, `title`, `subtitle` to the rest of the system?**
-  _1207 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Windows Plugin Registration` be split into smaller, more focused modules?**
-  _Cohesion score 0.0597567424643046 - nodes in this community are weakly interconnected._
-- **Should `editor_controller.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.031746031746031744 - nodes in this community are weakly interconnected._
-- **Should `macOS Flutter Embedding` be split into smaller, more focused modules?**
-  _Cohesion score 0.04846938775510204 - nodes in this community are weakly interconnected._
-- **Should `project.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
+- **Why does `LayoutTemplate` connect `LayoutTemplate & SkinCarousel` to `backgroundOverride & bgFirst`, `PageIntro`, `PageSkin`, `activeAt & bodyIn`, `projectsProvider & EditorPage`, `PageFinish`, `bool? & GoRouter`, `TemplateCanvas & TemplateCanvasState`, `TemplateCanvasView & backgroundOverride`, `ListView & ScrollableState`, `SkinThumbMini & PickerPreview`, `backgroundOverride & createState`, `SkinPanel & activeSkinId`, `StripThumb & shouldRepaint`, `ProjectPreview & captionColor`, `createState & didUpdateWidget`, `StickerScene & Positioned`, `createState & didUpdateWidget`, `SlotGeometry & cornerRadius`, `SkinCarouselTile & onTap`, `SkinDef & OnboardingStrip`, `LayoutTile & onTap`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `_` connect `edgeFor & ExportPreset` to `static const & AppTokens`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **What connects `_adjusts`, `backgroundOverride`, `bgFirst` to the rest of the system?**
+  _1515 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Device & Capture` be split into smaller, more focused modules?**
+  _Cohesion score 0.05985915492957746 - nodes in this community are weakly interconnected._
+- **Should `Device & Capture` be split into smaller, more focused modules?**
+  _Cohesion score 0.10695187165775401 - nodes in this community are weakly interconnected._
+- **Should `GApplication & FlPluginRegistry` be split into smaller, more focused modules?**
+  _Cohesion score 0.09401709401709402 - nodes in this community are weakly interconnected._
+- **Should `FlutterWindow & MessageHandler` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
