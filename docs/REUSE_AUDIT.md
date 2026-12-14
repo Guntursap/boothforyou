@@ -10,12 +10,12 @@ Legenda: ✅ reusable · ⚠️ bisa dipakai tapi bawa beban · ❌ tidak reusab
 
 | Komponen | Status | Blocker | Rencana (Fase B/C) |
 |----------|--------|---------|---------------------|
-| `TemplateLayers` (`lib/widgets/template_layers.dart`) | ✅ | IO di `AssetImageLoader`; param `loader` opsional, default `CatalogueImageLoader(catalogBase)` per-catalogBase | Selesai Fase B langkah 1 |
+| `TemplateLayers` (`lib/widgets/template_layers.dart`) | ✅ | IO di `AssetImageLoader`; param `loader` opsional, default `BundledImageLoader` | Selesai Fase B langkah 1 |
 | `FilteredPhoto` (`lib/core/filter/lut_filter.dart`) + `PhotoSource`/`PhotoImageCache` (`lib/core/image/`) | ✅ bersyarat | Input `PhotoSource` (`File`/`Memory` factory, `ImageProvider`+key+`readBytes`); cache bounded injectable; `maxEdge`/`lutLoader` param; `TemplateCanvas.photos` → `List<PhotoSource?>`, editor map `File` di boundary | Selesai Fase B langkah 3 |
-| `TemplateCanvas` (`lib/widgets/template_canvas.dart`) | ⚠️ | Render + gesture crop + skin + sticker + caption satu `State` (~262 ln); `_crops` internal tak bisa di-restore | Split: `StripView` murni (read-only) + `EditableStrip` (gesture + controller `SlotCrop` eksternal) |
+| `TemplateCanvas` (`lib/widgets/template_canvas.dart`) | ✅ | Controller gesture 153 ln; render dipisah ke `widgets/canvas/template_canvas_view.dart` (stateless, 201 ln); crop eksternal lewat `initialCrops`/`onCropChanged`, store di `SlotGestureStore` | Selesai (split view + crop eksternal) |
 | `StripThumb` (`lib/widgets/strip_thumb.dart`) | ✅ | `MiniStripThumb`+`TemplatePreview` digabung (`schematic`/`dressed`), painter dipindah verbatim, radius tetap via `displayRadius` | Selesai Fase B langkah 2; file lama dihapus |
 | `SkinPainter`/`SkinBackground` | ✅ bersyarat | Tile lewat `AssetImageLoader` (param `loader`, default `BundledImageLoader`); `SkinPainter` tetap murni | Selesai Fase B langkah 1 |
-| `StickerLayer` | ✅ | Webp lewat `AssetImageLoader` (param `loader`, default `BundledImageLoader`); cache statis dihapus; placement seeded PRNG tetap | Selesai pengunci; semua loader widget via `ImageLoader` |
+| `StickerLayer` | ✅ | Webp lewat `AssetImageLoader` (param `loader`, default `BundledImageLoader`); cache statis dihapus; placement seeded PRNG tetap | Selesai pengunci |
 | `PhotoAdjust`/`SlotCrop`/`pickDefaultSkin` | ✅ | Value object murni, `uniforms` terdokumentasi | Jangan kotori dengan IO; `pickDefaultSkin` tetap pure |
 
 ## Screen (dominan tidak reusable — wajar, tapi harus tipis)
@@ -31,13 +31,13 @@ Legenda: ✅ reusable · ⚠️ bisa dipakai tapi bawa beban · ❌ tidak reusab
 | Komponen | Status | Blocker | Rencana |
 |----------|--------|---------|---------|
 | `ProjectsNotifier` + `ProjectStore` (`project_repository.dart`, `project_store.dart`) | ✅ | Store interface (`load` sync non-blocking/`save`); `SharedPrefsProjectStore` (key `projects_v1`) default via `projectStoreProvider`, `MemoryProjectStore` untuk test; notifier + caller tak berubah | Selesai Fase B langkah 4 |
-| `Catalogue`/`loadCatalogue` + `catalogueProvider` | ✅ | Single-flight via provider; `catalogBaseOf()` sentral. Perilaku penting: skin id duplikat (skins.json vs themes.json, mis. `kawung`) collapse by id — LAST value menang, posisi pertama dipertahankan (theme `Batik Kawung` menimpa base `Kawung`). Disengaja, terverifikasi di device 2026-11-28: 16/16 bingkai + override render benar |
-| `StripExporter` | ✅ | Murni (`RepaintBoundary` → PNG, `maxEdge`, clamp ratio 0.5–4.0) | Tambah helper `edgeFor(canvasLongest, sizeId)` dari `ExportPreset` agar caller tidak hitung manual |
+| `Catalogue`/`loadCatalogue` + `catalogueProvider` | ✅ | Bundled-only, single-flight via provider. Urutan skin: `skins/themes.json` dulu lalu `skins.json`; id legacy yang bentrok dengan tema disaring, jadi skin legacy baru wajib bersufiks (`kawung_legacy`). Terverifikasi di device 2026-11-28: 16/16 bingkai + override render benar |
+| `StripExporter` | ✅ | Murni (`RepaintBoundary` → PNG, `maxEdge`, clamp ratio 0.5–4.0) | Selesai: `ExportPreset.resolve(sizeId).edgeFor(canvasLongest)` dipakai `editor_export.dart` + `export_size_grid.dart` |
 | `PreferencesService`/`Seed<T>` | ✅ | Tipis, key terdokumentasi | Pertahankan; jangan tambah getter tanpa default |
 
 ## Urutan Fase B (selesai semua)
 
-1. ✅ `ImageLoader` + migrasi `TemplateLayers` + `SkinBackground`.
+1. ✅ `AssetImageLoader` + migrasi `TemplateLayers` + `SkinBackground`.
 2. ✅ `StripThumb` gabungan; file lama dihapus.
 3. ✅ `PhotoSource`/`PhotoImageCache` + migrasi `FilteredPhoto`/`TemplateCanvas`.
 4. ✅ `ProjectStore` + migrasi `ProjectsNotifier`.
