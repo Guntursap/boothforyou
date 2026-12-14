@@ -42,38 +42,9 @@ class _LibraryAnimatedShadowButtonState
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final active = widget.onPressed != null && !widget.busy;
-    return AnimatedBuilder(
-      animation: _spin,
-      builder: (context, _) => TextButton(
-        onPressed: active ? widget.onPressed : null,
-        style: TextButton.styleFrom(
-          minimumSize: const Size(0, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          disabledBackgroundColor: scheme.primary.withValues(alpha: 0.55),
-          disabledForegroundColor: scheme.onPrimary,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          shape: DecoratedOutlinedBorder(
-            child: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            shadow: [
-              GradientShadow(
-                gradient: LinearGradient(
-                  colors: [
-                    scheme.primary,
-                    scheme.onPrimary.withValues(alpha: 0.55),
-                  ],
-                  transform: GradientRotation(_spin.value * 2 * math.pi),
-                ),
-                offset: const Offset(0, 3),
-                blurRadius: 10,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-        ),
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _spin,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -91,6 +62,38 @@ class _LibraryAnimatedShadowButtonState
             const SizedBox(width: 8),
             Text(widget.label),
           ],
+        ),
+        builder: (context, child) => TextButton(
+          onPressed: active ? widget.onPressed : null,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
+            disabledBackgroundColor: scheme.primary.withValues(alpha: 0.55),
+            disabledForegroundColor: scheme.onPrimary,
+            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            shape: DecoratedOutlinedBorder(
+              child: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              shadow: [
+                GradientShadow(
+                  gradient: LinearGradient(
+                    colors: [
+                      scheme.primary,
+                      scheme.onPrimary.withValues(alpha: 0.55),
+                    ],
+                    transform: GradientRotation(_spin.value * 2 * math.pi),
+                  ),
+                  offset: const Offset(0, 3),
+                  blurRadius: 10,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+          ),
+          child: child!,
         ),
       ),
     );

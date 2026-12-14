@@ -11,6 +11,8 @@ const Map<String, String> settingsSizeLabels = {
   'full': 'sizeFull',
   'strip': 'sizeStrip',
   'photo': 'sizePhoto',
+  'story': 'sizeStory',
+  'light': 'sizeLight',
 };
 
 Future<void> pickExportFormat(
@@ -41,6 +43,16 @@ Future<void> pickExportFormat(
               if (context.mounted) Navigator.pop(context);
             },
           ),
+          SettingsOptionRow(
+            title: 'WEBP',
+            subtitle: tr(context, 'formatWebpDesc'),
+            selected: current == 'webp',
+            onTap: () async {
+              await ref.read(prefsServiceProvider).setExportFormat('webp');
+              ref.read(exportFormatProvider.notifier).value = 'webp';
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
         ],
       ),
     ),
@@ -54,6 +66,8 @@ Future<void> pickExportSize(
     ('full', 'sizeFull', null),
     ('strip', 'sizeStrip', 'sizeStripSub'),
     ('photo', 'sizePhoto', 'sizePhotoSub'),
+    ('story', 'sizeStory', null),
+    ('light', 'sizeLight', null),
   ];
   return showModalBottomSheet<void>(
     context: context,

@@ -2,22 +2,11 @@ import 'dart:io';
 
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/repositories/project_photos.dart';
 
 const settingsStoreUrl =
     'https://play.google.com/store/apps/details?id=com.boothforyou.app';
-const settingsPrivacyUrl = 'https://anggastudio.dev/privacy/jembooth';
-const settingsTermsUrl = 'https://play.google.com/intl/en/about/play-terms/';
-
-/// Buka URL di aplikasi eksternal; gagal senyap.
-Future<void> openExternalUrl(String url) async {
-  final uri = Uri.parse(url);
-  try {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {}
-}
 
 /// `versi (build)` dari package info, string kosong bila gagal.
 Future<String> appVersionLabel() async {
