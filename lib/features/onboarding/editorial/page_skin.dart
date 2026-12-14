@@ -9,7 +9,7 @@ import 'editorial_headline.dart';
 import 'editorial_tokens.dart';
 import 'onboarding_strip.dart';
 
-/// Layar 2: judul kanan atas 4 baris (2 terakhir pink), subteks kanan,
+/// Layar 2: judul kanan atas 4 baris (2 terakhir oranye brand), subteks kanan,
 /// tiga strip dikipas di kiri-bawah (belakang kiri, belakang kanan, depan
 /// tengah paling besar).
 class PageSkin extends StatelessWidget {
@@ -56,7 +56,7 @@ class PageSkin extends StatelessWidget {
                       ],
                       align: TextAlign.right,
                       accentFrom: 2,
-                      accent: EditorialTokens.pink,
+                      accent: EditorialTokens.orange,
                       fontSize: w * 0.125,
                     ),
                     const SizedBox(height: 12),

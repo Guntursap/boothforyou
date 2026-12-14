@@ -9,8 +9,6 @@ abstract final class EditorialTokens {
   static const ink = Color(0xFFFFFFFF);
   static const muted = Color(0xFF9C9CA3);
   static const orange = Color(0xFFF0A35E);
-  static const pink = Color(0xFFF472B6);
-  static const tosca = Color(0xFF2DD4BF);
   static const pad = 24.0;
 
   /// Lebar kolom konten maksimum; desktop tidak melar selebar layar.

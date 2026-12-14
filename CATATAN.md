@@ -4175,7 +4175,7 @@ raksasa, strip katalog asli sebagai hero. Routing tidak berubah:
 
 Baru:
 - `lib/features/onboarding/editorial/editorial_tokens.dart` — warna aksen
-  (orange `#F0A35E`, pink `#F472B6`, tosca `#2DD4BF`), `colMax 560`.
+  (oranye brand `#F0A35E`), `colMax 560`.
 - `editorial/onboarding_photos.dart` — `PhotoSource` dari
   `assets/onboarding/sample_1..6.webp` (bergilir).
 - `editorial/onboarding_strip.dart` — satu strip dressed (`TemplateCanvas`
@@ -4210,12 +4210,12 @@ ring_intro/ring_overlay.dart`, `welcome_badge/chrome/ring/scrim.dart`, dan
    rotasi -5°, `right: -0.12 × lebar` (tepi kanan terpotong), foto contoh
    mengisi 3 slot.
 2. Layar 2 — `PageSkin` (`editorial/page_skin.dart`): headline rata kanan,
-   baris 3-4 pink; subteks `104 template, 93 skin`; kipas 3 strip
+   baris 3-4 oranye; subteks `104 template, 93 skin`; kipas 3 strip
    `strip_classic_3` — `boo` belakang kiri +14°, `cherry_blossom` belakang
    kanan -12°, `cherry_picnic` depan tengah +2° (paling besar, dicat
    terakhir).
 3. Layar 3 — `PageFinish` (`editorial/page_finish.dart`): headline tengah,
-   baris 3 tosca; `strip_portrait_3` + `beach_day` tegak (-3°) di tengah
+   baris 3 oranye; `strip_portrait_3` + `beach_day` tegak (-3°) di tengah
    bawah judul; tombol `Mulai` lebar (220 px) di tengah bar bawah.
 4. Posisi `Lanjut` sama di layar 1-2 — bar tunggal di luar `PageView`
    (`OnboardingBottomBar`), tombol kiri + dots kanan; dots beranimasi lebar

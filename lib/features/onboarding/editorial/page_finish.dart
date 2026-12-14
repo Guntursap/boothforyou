@@ -9,7 +9,7 @@ import 'editorial_headline.dart';
 import 'editorial_tokens.dart';
 import 'onboarding_strip.dart';
 
-/// Layar 3: judul tengah (baris terakhir tosca), subteks tengah, strip
+/// Layar 3: judul tengah (baris terakhir oranye brand), subteks tengah, strip
 /// Beach Day tegak di tengah bawah judul.
 class PageFinish extends StatelessWidget {
   final LayoutTemplate template;
@@ -51,7 +51,7 @@ class PageFinish extends StatelessWidget {
                       ],
                       align: TextAlign.center,
                       accentFrom: 2,
-                      accent: EditorialTokens.tosca,
+                      accent: EditorialTokens.orange,
                       fontSize: w * 0.135,
                     ),
                     const SizedBox(height: 12),
