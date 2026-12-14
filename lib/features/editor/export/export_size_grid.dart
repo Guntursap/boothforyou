@@ -53,6 +53,18 @@ class ExportSizeGrid extends StatelessWidget {
           selected: sizeId == 'photo',
           onTap: () => onSize('photo'),
         ),
+        ExportSizeCard(
+          title: tr(context, 'sizeStory'),
+          sub: '${_edge('story')} px',
+          selected: sizeId == 'story',
+          onTap: () => onSize('story'),
+        ),
+        ExportSizeCard(
+          title: tr(context, 'sizeLight'),
+          sub: '${_edge('light')} px',
+          selected: sizeId == 'light',
+          onTap: () => onSize('light'),
+        ),
       ],
     );
   }
