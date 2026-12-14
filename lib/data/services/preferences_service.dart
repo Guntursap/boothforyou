@@ -35,11 +35,12 @@ class PreferencesService {
   static const _kExportFormat = 'export_format';
   static const _kExportSize = 'export_size';
 
-  /// 'jpg' or 'png'. Original default is JPG.
+  /// 'jpg', 'png' or 'webp'. Original default is JPG.
   String get exportFormat => _prefs.getString(_kExportFormat) ?? 'jpg';
   Future<void> setExportFormat(String v) => _prefs.setString(_kExportFormat, v);
 
-  /// 'medsos', 'full', 'strip' or 'photo'. Original default is Medsos.
+  /// 'medsos', 'full', 'strip', 'photo', 'story' or 'light'. Original default
+  /// is Medsos.
   String get exportSize => _prefs.getString(_kExportSize) ?? 'medsos';
   Future<void> setExportSize(String v) => _prefs.setString(_kExportSize, v);
 

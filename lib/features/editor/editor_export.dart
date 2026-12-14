@@ -40,7 +40,6 @@ Future<void> exportEditor({
   await prefs.setExportFormat(choice.format);
   await prefs.setExportSize(choice.sizeId);
   final preset = ExportPreset.resolve(choice.sizeId);
-  final useJpg = choice.format == 'jpg';
   // Hide the selection ring so it never lands in the export.
   controller.clearSelection();
   onExportingChanged(true);
@@ -54,14 +53,22 @@ Future<void> exportEditor({
     if (raw == null) throw StateError('render null');
     final Uint8List bytes;
     final String ext;
-    if (useJpg) {
-      final img = imglib.decodeImage(raw);
-      if (img == null) throw StateError('decode null');
-      bytes = Uint8List.fromList(imglib.encodeJpg(img, quality: 90));
-      ext = 'jpg';
-    } else {
-      bytes = raw;
-      ext = 'png';
+    switch (choice.format) {
+      case 'jpg':
+        final img = imglib.decodeImage(raw);
+        if (img == null) throw StateError('decode null');
+        bytes = Uint8List.fromList(imglib.encodeJpg(img, quality: 90));
+        ext = 'jpg';
+      case 'webp':
+        final img = imglib.decodeImage(raw);
+        if (img == null) throw StateError('decode null');
+        bytes = Uint8List.fromList(
+          imglib.encodeWebP(img, lossless: false, quality: 90),
+        );
+        ext = 'webp';
+      default:
+        bytes = raw;
+        ext = 'png';
     }
     final dir = await getTemporaryDirectory();
     final file = File(
