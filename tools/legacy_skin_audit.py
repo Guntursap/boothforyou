@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit numerik skin legacy (tanpa header/footer): app asli vs app kita.
 
-Membandingkan `ref_skins/<skin>/editor.png` (screenshot editor JemBooth, kanvas
+Membandingkan `ref_skins/<skin>/editor.png` (screenshot editor app asli, kanvas
 dilacak lewat `canvas_bbox.frame_rect`) dengan
 `places/<layout>/<skin>/editor.png` (render test harness, kanvas = seluruh
 gambar). Semua panjang dilaporkan dalam unit design layout.

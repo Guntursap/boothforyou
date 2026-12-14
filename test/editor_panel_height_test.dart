@@ -27,7 +27,7 @@ void main() {
     addTearDown(controller.dispose);
     controller.setTool(tool);
     if (withPhoto) {
-      final photo = File('assets/brand/anggastudio_logo.png');
+      final photo = File('test/fixtures/sample_photo.png');
       final slots = controller.targets();
       controller.fill(slots, List<File>.filled(slots.length, photo));
       controller.selectSlot(0);

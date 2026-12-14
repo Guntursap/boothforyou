@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit numerik skin tema (ber-header/footer): app asli vs app kita.
 
-Membandingkan `ref_themes/<skin>/editor.png` (screenshot editor JemBooth, kanvas
+Membandingkan `ref_themes/<skin>/editor.png` (screenshot editor app asli, kanvas
 dilacak dari `index.json:canvas_rect`) dengan
 `places/<layout>/<skin>/editor.png` (render test harness, kanvas = seluruh
 gambar). Semua panjang dalam unit design layout.

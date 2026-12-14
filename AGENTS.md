@@ -1,4 +1,4 @@
-# AGENTS.md — Jembooth
+# AGENTS.md — BoothForYou
 
 Satu-satunya sumber aturan untuk AI agent di repo ini. `CLAUDE.md` hanya
 mengimpor file ini. Standar tampilan ada di `docs/DESIGN_SYSTEM.md` (wajib dibaca

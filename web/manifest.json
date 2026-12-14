@@ -1,6 +1,6 @@
 {
-    "name": "jembooth",
-    "short_name": "jembooth",
+    "name": "BoothForYou",
+    "short_name": "BoothForYou",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
