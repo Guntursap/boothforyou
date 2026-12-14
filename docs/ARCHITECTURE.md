@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — Jembooth
+# ARCHITECTURE.md — BoothForYou
 
 Peta teknis untuk agent. Aturan kerja ada di `AGENTS.md`; standar tampilan di
 `docs/DESIGN_SYSTEM.md`. File ini menjelaskan **alur data dan siapa pemilik state**,

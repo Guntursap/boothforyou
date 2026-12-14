@@ -9,7 +9,7 @@ void main() {
     late Directory tempRoot, docs, support;
 
     setUp(() async {
-      tempRoot = await Directory.systemTemp.createTemp('jembooth_storage_');
+      tempRoot = await Directory.systemTemp.createTemp('boothforyou_storage_');
       docs = await Directory('${tempRoot.path}/docs').create();
       support = await Directory('${tempRoot.path}/support').create();
     });

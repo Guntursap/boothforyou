@@ -10,7 +10,7 @@ pekerjaan ini menumpuk di atas kerja skin offline dan belum menyentuh `main`.
 > skin tanpa header/footer. Katalog bundel sekarang **93 skin** (77 tema +
 > 16 legacy), bukan 90.
 
-Referensi: app asli JemBooth 1.2.5 (`com.anggastudio.jembooth`) di WayDroid
+Referensi: app asli 1.2.5 (`com.anggastudio.jembooth`) di WayDroid
 480x1080 → `ref_skins/` (`tools/capture_ref_skins.py`). Render kita:
 `MATRIX_MODE=places` di `test/skin_capture_test.dart` → `/tmp/skinplaces`
 (tidak di-commit). Audit: `tools/legacy_skin_audit.py`.
@@ -1404,7 +1404,7 @@ tidak berpengaruh apa pun.
 3. Simpan, `flutter run` / hot restart. Semua skin berstiker di layout itu
    ikut berubah; layout lain tidak tersentuh.
 
-**Menyimpang dari app asli itu sengaja.** App JemBooth tidak punya slot
+**Menyimpang dari app asli itu sengaja.** App asli tidak punya slot
 stiker per layout: posisi stiker di `ref_layouts` adalah hasil acak
 ber-seed. Begitu sebuah layout diberi `stickerSlots`, render layout itu
 menyimpang dari referensi dan pasangan audit `legacy_layout_audit.py` untuk

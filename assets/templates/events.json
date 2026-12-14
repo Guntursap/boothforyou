@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_comment": [
-    "JemBooth event calendar.",
+    "BoothForYou event calendar.",
     "",
     "Each event sets the app's seasonal look and the layout category the picker",
     "leads with, announces itself once with a popup, and shows a home banner",
@@ -54,21 +54,21 @@
         "ko": "새 할로윈 스트립 8종, 1종 무료"
       },
       "body": {
-        "en": "Eight new Halloween photobox strips, with spooky frames, titles and stickers. Happy Halloween is free for everyone. JemBooth is dressed up until 2 November.",
-        "id": "Delapan strip photobox Halloween baru, lengkap dengan frame, judul, dan stiker seram. Happy Halloween gratis untuk semua. JemBooth berdandan Halloween sampai 2 November.",
-        "es": "Ocho nuevas tiras de fotomatón de Halloween, con marcos, títulos y pegatinas terroríficas. Happy Halloween es gratis para todos. JemBooth está disfrazado hasta el 2 de noviembre.",
-        "pt": "Oito novas tiras de cabine de fotos de Halloween, com molduras, títulos e adesivos assustadores. Happy Halloween é grátis para todos. O JemBooth está fantasiado até 2 de novembro.",
-        "fr": "Huit nouvelles bandes photomaton d’Halloween, avec cadres, titres et stickers effrayants. Happy Halloween est gratuit pour tous. JemBooth est déguisé jusqu’au 2 novembre.",
-        "de": "Acht neue Halloween-Fotostreifen mit gruseligen Rahmen, Titeln und Stickern. Happy Halloween ist für alle gratis. JemBooth bleibt bis zum 2. November verkleidet.",
-        "ru": "Восемь новых хэллоуинских фотолент с жуткими рамками, надписями и стикерами. Happy Halloween бесплатно для всех. JemBooth в костюме до 2 ноября.",
-        "tr": "Ürkütücü çerçeveler, başlıklar ve çıkartmalarla sekiz yeni Cadılar Bayramı fotokabin şeridi. Happy Halloween herkes için ücretsiz. JemBooth 2 Kasım’a kadar kostümlü.",
-        "ar": "ثماني شرائط صور جديدة للهالوين، بإطارات وعناوين وملصقات مخيفة. شريط Happy Halloween مجاني للجميع. يرتدي JemBooth زي الهالوين حتى 2 نوفمبر.",
-        "hi": "डरावने फ़्रेम, टाइटल और स्टिकर के साथ आठ नई हैलोवीन फ़ोटोबूथ स्ट्रिप्स। Happy Halloween सबके लिए मुफ़्त है। JemBooth 2 नवंबर तक हैलोवीन के रंग में है।",
-        "th": "แถบรูปโฟโต้บูธฮาโลวีนใหม่ 8 แบบ พร้อมกรอบ หัวข้อ และสติกเกอร์สุดหลอน Happy Halloween ใช้ได้ฟรีทุกคน JemBooth แต่งธีมฮาโลวีนถึง 2 พฤศจิกายน",
-        "vi": "Tám dải ảnh photobooth Halloween mới, với khung, tiêu đề và sticker ma quái. Happy Halloween miễn phí cho mọi người. JemBooth hóa trang đến hết ngày 2 tháng 11.",
-        "zh": "八款全新万圣节大头贴照片条，配有诡异的边框、标题和贴纸。Happy Halloween 人人免费。JemBooth 的万圣节装扮持续到 11 月 2 日。",
-        "ja": "こわかわいいフレーム、タイトル、ステッカー付きの新作ハロウィンストリップが8種。Happy Halloween は誰でも無料。JemBooth は11月2日までハロウィン仕様です。",
-        "ko": "으스스한 프레임, 타이틀, 스티커가 담긴 새 할로윈 포토부스 스트립 8종. Happy Halloween은 모두 무료예요. JemBooth는 11월 2일까지 할로윈 단장 중이에요."
+        "en": "Eight new Halloween photobox strips, with spooky frames, titles and stickers. Happy Halloween is free for everyone. BoothForYou is dressed up until 2 November.",
+        "id": "Delapan strip photobox Halloween baru, lengkap dengan frame, judul, dan stiker seram. Happy Halloween gratis untuk semua. BoothForYou berdandan Halloween sampai 2 November.",
+        "es": "Ocho nuevas tiras de fotomatón de Halloween, con marcos, títulos y pegatinas terroríficas. Happy Halloween es gratis para todos. BoothForYou está disfrazado hasta el 2 de noviembre.",
+        "pt": "Oito novas tiras de cabine de fotos de Halloween, com molduras, títulos e adesivos assustadores. Happy Halloween é grátis para todos. O BoothForYou está fantasiado até 2 de novembro.",
+        "fr": "Huit nouvelles bandes photomaton d’Halloween, avec cadres, titres et stickers effrayants. Happy Halloween est gratuit pour tous. BoothForYou est déguisé jusqu’au 2 novembre.",
+        "de": "Acht neue Halloween-Fotostreifen mit gruseligen Rahmen, Titeln und Stickern. Happy Halloween ist für alle gratis. BoothForYou bleibt bis zum 2. November verkleidet.",
+        "ru": "Восемь новых хэллоуинских фотолент с жуткими рамками, надписями и стикерами. Happy Halloween бесплатно для всех. BoothForYou в костюме до 2 ноября.",
+        "tr": "Ürkütücü çerçeveler, başlıklar ve çıkartmalarla sekiz yeni Cadılar Bayramı fotokabin şeridi. Happy Halloween herkes için ücretsiz. BoothForYou 2 Kasım’a kadar kostümlü.",
+        "ar": "ثماني شرائط صور جديدة للهالوين، بإطارات وعناوين وملصقات مخيفة. شريط Happy Halloween مجاني للجميع. يرتدي BoothForYou زي الهالوين حتى 2 نوفمبر.",
+        "hi": "डरावने फ़्रेम, टाइटल और स्टिकर के साथ आठ नई हैलोवीन फ़ोटोबूथ स्ट्रिप्स। Happy Halloween सबके लिए मुफ़्त है। BoothForYou 2 नवंबर तक हैलोवीन के रंग में है।",
+        "th": "แถบรูปโฟโต้บูธฮาโลวีนใหม่ 8 แบบ พร้อมกรอบ หัวข้อ และสติกเกอร์สุดหลอน Happy Halloween ใช้ได้ฟรีทุกคน BoothForYou แต่งธีมฮาโลวีนถึง 2 พฤศจิกายน",
+        "vi": "Tám dải ảnh photobooth Halloween mới, với khung, tiêu đề và sticker ma quái. Happy Halloween miễn phí cho mọi người. BoothForYou hóa trang đến hết ngày 2 tháng 11.",
+        "zh": "八款全新万圣节大头贴照片条，配有诡异的边框、标题和贴纸。Happy Halloween 人人免费。BoothForYou 的万圣节装扮持续到 11 月 2 日。",
+        "ja": "こわかわいいフレーム、タイトル、ステッカー付きの新作ハロウィンストリップが8種。Happy Halloween は誰でも無料。BoothForYou は11月2日までハロウィン仕様です。",
+        "ko": "으스스한 프레임, 타이틀, 스티커가 담긴 새 할로윈 포토부스 스트립 8종. Happy Halloween은 모두 무료예요. BoothForYou는 11월 2일까지 할로윈 단장 중이에요."
       }
     },
     {
@@ -113,21 +113,21 @@
         "ko": "포근한 새 스트립 12종, 2종 무료"
       },
       "body": {
-        "en": "Twelve new photo booth strips for Thanksgiving with family and Friendsgiving with friends, with autumn leaves, pies, corn and one very cute turkey. Happy Thanksgiving and Friendsgiving are free for everyone. JemBooth is dressed for fall until 30 November.",
-        "id": "Dua belas strip photobox baru untuk Thanksgiving bersama keluarga dan Friendsgiving bersama teman, dengan daun musim gugur, pai, jagung, dan seekor kalkun yang sangat lucu. Happy Thanksgiving dan Friendsgiving gratis untuk semua. JemBooth bernuansa musim gugur sampai 30 November.",
-        "es": "Doce nuevas tiras de fotomatón para Acción de Gracias en familia y Friendsgiving con amigos, con hojas de otoño, pasteles, maíz y un pavo muy tierno. Happy Thanksgiving y Friendsgiving son gratis para todos. JemBooth está vestido de otoño hasta el 30 de noviembre.",
-        "pt": "Doze novas tiras de cabine de fotos para a Ação de Graças em família e o Friendsgiving com amigos, com folhas de outono, tortas, milho e um peru muito fofo. Happy Thanksgiving e Friendsgiving são grátis para todos. O JemBooth está com cara de outono até 30 de novembro.",
-        "fr": "Douze nouvelles bandes photomaton pour Thanksgiving en famille et Friendsgiving entre amis, avec feuilles d’automne, tartes, maïs et une dinde trop mignonne. Happy Thanksgiving et Friendsgiving sont gratuits pour tous. JemBooth se met à l’automne jusqu’au 30 novembre.",
-        "de": "Zwölf neue Fotostreifen für Thanksgiving mit der Familie und Friendsgiving mit Freunden, mit Herbstlaub, Kuchen, Mais und einem sehr süßen Truthahn. Happy Thanksgiving und Friendsgiving sind für alle gratis. JemBooth bleibt bis zum 30. November herbstlich.",
-        "ru": "Двенадцать новых фотолент ко Дню благодарения с семьёй и к Friendsgiving с друзьями: осенние листья, пироги, кукуруза и очень милая индейка. Happy Thanksgiving и Friendsgiving бесплатны для всех. JemBooth в осеннем наряде до 30 ноября.",
-        "tr": "Aileyle Şükran Günü ve arkadaşlarla Friendsgiving için sonbahar yaprakları, turtalar, mısır ve çok tatlı bir hindiyle on iki yeni fotokabin şeridi. Happy Thanksgiving ve Friendsgiving herkes için ücretsiz. JemBooth 30 Kasım’a kadar sonbahar kılığında.",
-        "ar": "اثنا عشر شريط صور جديدًا لعيد الشكر مع العائلة وفريندزغيفينغ مع الأصدقاء، بأوراق الخريف والفطائر والذرة وديك رومي لطيف جدًا. شريطا Happy Thanksgiving وFriendsgiving مجانيان للجميع. يرتدي JemBooth حلة الخريف حتى 30 نوفمبر.",
-        "hi": "परिवार के साथ थैंक्सगिविंग और दोस्तों के साथ फ्रेंड्सगिविंग के लिए बारह नई फ़ोटोबूथ स्ट्रिप्स, पतझड़ की पत्तियों, पाई, मक्का और एक बहुत प्यारे टर्की के साथ। Happy Thanksgiving और Friendsgiving सबके लिए मुफ़्त हैं। JemBooth 30 नवंबर तक पतझड़ के रंग में है।",
-        "th": "แถบรูปโฟโต้บูธใหม่ 12 แบบ สำหรับวันขอบคุณพระเจ้ากับครอบครัวและ Friendsgiving กับเพื่อน พร้อมใบไม้ร่วง พาย ข้าวโพด และไก่งวงสุดน่ารัก Happy Thanksgiving และ Friendsgiving ใช้ได้ฟรีทุกคน JemBooth แต่งธีมฤดูใบไม้ร่วงถึง 30 พฤศจิกายน",
-        "vi": "Mười hai dải ảnh photobooth mới cho Lễ Tạ ơn bên gia đình và Friendsgiving bên bạn bè, với lá thu, bánh pie, bắp và một chú gà tây siêu dễ thương. Happy Thanksgiving và Friendsgiving miễn phí cho mọi người. JemBooth khoác áo mùa thu đến hết ngày 30 tháng 11.",
-        "zh": "十二款全新大头贴照片条，适合和家人过感恩节、和朋友过好友感恩节，有秋叶、南瓜派、玉米和一只超可爱的火鸡。Happy Thanksgiving 和 Friendsgiving 人人免费。JemBooth 的秋日装扮持续到 11 月 30 日。",
-        "ja": "家族と過ごすサンクスギビングと、友だちと過ごすフレンズギビングの新作ストリップが12種。紅葉、パイ、とうもろこし、とびきりかわいいターキー入り。Happy Thanksgiving と Friendsgiving は誰でも無料。JemBooth は11月30日まで秋仕様です。",
-        "ko": "가족과 함께하는 추수감사절, 친구와 함께하는 프렌즈기빙을 위한 새 포토부스 스트립 12종. 단풍잎, 파이, 옥수수, 아주 귀여운 칠면조까지 담았어요. Happy Thanksgiving과 Friendsgiving은 모두 무료예요. JemBooth는 11월 30일까지 가을 단장 중이에요."
+        "en": "Twelve new photo booth strips for Thanksgiving with family and Friendsgiving with friends, with autumn leaves, pies, corn and one very cute turkey. Happy Thanksgiving and Friendsgiving are free for everyone. BoothForYou is dressed for fall until 30 November.",
+        "id": "Dua belas strip photobox baru untuk Thanksgiving bersama keluarga dan Friendsgiving bersama teman, dengan daun musim gugur, pai, jagung, dan seekor kalkun yang sangat lucu. Happy Thanksgiving dan Friendsgiving gratis untuk semua. BoothForYou bernuansa musim gugur sampai 30 November.",
+        "es": "Doce nuevas tiras de fotomatón para Acción de Gracias en familia y Friendsgiving con amigos, con hojas de otoño, pasteles, maíz y un pavo muy tierno. Happy Thanksgiving y Friendsgiving son gratis para todos. BoothForYou está vestido de otoño hasta el 30 de noviembre.",
+        "pt": "Doze novas tiras de cabine de fotos para a Ação de Graças em família e o Friendsgiving com amigos, com folhas de outono, tortas, milho e um peru muito fofo. Happy Thanksgiving e Friendsgiving são grátis para todos. O BoothForYou está com cara de outono até 30 de novembro.",
+        "fr": "Douze nouvelles bandes photomaton pour Thanksgiving en famille et Friendsgiving entre amis, avec feuilles d’automne, tartes, maïs et une dinde trop mignonne. Happy Thanksgiving et Friendsgiving sont gratuits pour tous. BoothForYou se met à l’automne jusqu’au 30 novembre.",
+        "de": "Zwölf neue Fotostreifen für Thanksgiving mit der Familie und Friendsgiving mit Freunden, mit Herbstlaub, Kuchen, Mais und einem sehr süßen Truthahn. Happy Thanksgiving und Friendsgiving sind für alle gratis. BoothForYou bleibt bis zum 30. November herbstlich.",
+        "ru": "Двенадцать новых фотолент ко Дню благодарения с семьёй и к Friendsgiving с друзьями: осенние листья, пироги, кукуруза и очень милая индейка. Happy Thanksgiving и Friendsgiving бесплатны для всех. BoothForYou в осеннем наряде до 30 ноября.",
+        "tr": "Aileyle Şükran Günü ve arkadaşlarla Friendsgiving için sonbahar yaprakları, turtalar, mısır ve çok tatlı bir hindiyle on iki yeni fotokabin şeridi. Happy Thanksgiving ve Friendsgiving herkes için ücretsiz. BoothForYou 30 Kasım’a kadar sonbahar kılığında.",
+        "ar": "اثنا عشر شريط صور جديدًا لعيد الشكر مع العائلة وفريندزغيفينغ مع الأصدقاء، بأوراق الخريف والفطائر والذرة وديك رومي لطيف جدًا. شريطا Happy Thanksgiving وFriendsgiving مجانيان للجميع. يرتدي BoothForYou حلة الخريف حتى 30 نوفمبر.",
+        "hi": "परिवार के साथ थैंक्सगिविंग और दोस्तों के साथ फ्रेंड्सगिविंग के लिए बारह नई फ़ोटोबूथ स्ट्रिप्स, पतझड़ की पत्तियों, पाई, मक्का और एक बहुत प्यारे टर्की के साथ। Happy Thanksgiving और Friendsgiving सबके लिए मुफ़्त हैं। BoothForYou 30 नवंबर तक पतझड़ के रंग में है।",
+        "th": "แถบรูปโฟโต้บูธใหม่ 12 แบบ สำหรับวันขอบคุณพระเจ้ากับครอบครัวและ Friendsgiving กับเพื่อน พร้อมใบไม้ร่วง พาย ข้าวโพด และไก่งวงสุดน่ารัก Happy Thanksgiving และ Friendsgiving ใช้ได้ฟรีทุกคน BoothForYou แต่งธีมฤดูใบไม้ร่วงถึง 30 พฤศจิกายน",
+        "vi": "Mười hai dải ảnh photobooth mới cho Lễ Tạ ơn bên gia đình và Friendsgiving bên bạn bè, với lá thu, bánh pie, bắp và một chú gà tây siêu dễ thương. Happy Thanksgiving và Friendsgiving miễn phí cho mọi người. BoothForYou khoác áo mùa thu đến hết ngày 30 tháng 11.",
+        "zh": "十二款全新大头贴照片条，适合和家人过感恩节、和朋友过好友感恩节，有秋叶、南瓜派、玉米和一只超可爱的火鸡。Happy Thanksgiving 和 Friendsgiving 人人免费。BoothForYou 的秋日装扮持续到 11 月 30 日。",
+        "ja": "家族と過ごすサンクスギビングと、友だちと過ごすフレンズギビングの新作ストリップが12種。紅葉、パイ、とうもろこし、とびきりかわいいターキー入り。Happy Thanksgiving と Friendsgiving は誰でも無料。BoothForYou は11月30日まで秋仕様です。",
+        "ko": "가족과 함께하는 추수감사절, 친구와 함께하는 프렌즈기빙을 위한 새 포토부스 스트립 12종. 단풍잎, 파이, 옥수수, 아주 귀여운 칠면조까지 담았어요. Happy Thanksgiving과 Friendsgiving은 모두 무료예요. BoothForYou는 11월 30일까지 가을 단장 중이에요."
       }
     },
     {
@@ -172,21 +172,21 @@
         "ko": "새 크리스마스 스트립 12종, 2종 무료"
       },
       "body": {
-        "en": "Twelve new photo booth strips for Christmas, from a letter to Santa and the Nice List to ugly sweaters, gingerbread and a holiday movie night. Merry Christmas and Ugly Sweater are free for everyone. JemBooth is dressed for the holidays until 26 December.",
-        "id": "Dua belas strip photobox baru untuk Natal, dari surat untuk Sinterklas dan Nice List sampai sweter jelek, kue jahe, dan malam nonton film liburan. Merry Christmas dan Ugly Sweater gratis untuk semua. JemBooth bernuansa Natal sampai 26 Desember.",
-        "es": "Doce nuevas tiras de fotomatón para Navidad, desde una carta a Santa y la lista de niños buenos hasta suéteres feos, galletas de jengibre y una noche de películas navideñas. Merry Christmas y Ugly Sweater son gratis para todos. JemBooth está vestido de Navidad hasta el 26 de diciembre.",
-        "pt": "Doze novas tiras de cabine de fotos para o Natal, de uma carta ao Papai Noel e a lista dos bonzinhos a suéteres feios, biscoitos de gengibre e uma noite de filmes natalinos. Merry Christmas e Ugly Sweater são grátis para todos. O JemBooth está com cara de Natal até 26 de dezembro.",
-        "fr": "Douze nouvelles bandes photomaton pour Noël, de la lettre au Père Noël et la liste des enfants sages aux pulls moches, au pain d’épices et à une soirée film de Noël. Merry Christmas et Ugly Sweater sont gratuits pour tous. JemBooth se met à l’heure de Noël jusqu’au 26 décembre.",
-        "de": "Zwölf neue Fotostreifen für Weihnachten, vom Brief an den Weihnachtsmann und der Liste der Braven bis zu hässlichen Pullis, Lebkuchen und einem Filmabend zum Fest. Merry Christmas und Ugly Sweater sind für alle gratis. JemBooth bleibt bis zum 26. Dezember weihnachtlich.",
-        "ru": "Двенадцать новых фотолент к Рождеству: письмо Санте и список хороших детей, нелепые свитера, пряники и праздничный киновечер. Merry Christmas и Ugly Sweater бесплатны для всех. JemBooth в праздничном наряде до 26 декабря.",
-        "tr": "Noel Baba’ya mektuptan iyi çocuklar listesine, çirkin kazaklardan zencefilli kurabiyelere ve tatil film gecesine kadar Noel için on iki yeni fotokabin şeridi. Merry Christmas ve Ugly Sweater herkes için ücretsiz. JemBooth 26 Aralık’a kadar yılbaşı kılığında.",
-        "ar": "اثنا عشر شريط صور جديدًا لعيد الميلاد، من رسالة إلى سانتا وقائمة الأطفال الطيبين إلى الكنزات الطريفة وكعك الزنجبيل وسهرة أفلام الأعياد. شريطا Merry Christmas وUgly Sweater مجانيان للجميع. يرتدي JemBooth حلة الأعياد حتى 26 ديسمبر.",
-        "hi": "क्रिसमस के लिए बारह नई फ़ोटोबूथ स्ट्रिप्स, सांता को चिट्ठी और नाइस लिस्ट से लेकर मज़ेदार स्वेटर, जिंजरब्रेड और छुट्टियों की मूवी नाइट तक। Merry Christmas और Ugly Sweater सबके लिए मुफ़्त हैं। JemBooth 26 दिसंबर तक त्योहार के रंग में है।",
-        "th": "แถบรูปโฟโต้บูธใหม่ 12 แบบสำหรับคริสต์มาส ตั้งแต่จดหมายถึงซานต้าและรายชื่อเด็กดี ไปจนถึงเสื้อสเวตเตอร์ตลกๆ ขนมปังขิง และคืนดูหนังวันหยุด Merry Christmas และ Ugly Sweater ใช้ได้ฟรีทุกคน JemBooth แต่งธีมคริสต์มาสถึง 26 ธันวาคม",
-        "vi": "Mười hai dải ảnh photobooth mới cho Giáng sinh, từ lá thư gửi ông già Noel và danh sách bé ngoan đến áo len ngộ nghĩnh, bánh gừng và đêm xem phim ngày lễ. Merry Christmas và Ugly Sweater miễn phí cho mọi người. JemBooth khoác áo Giáng sinh đến hết 26 tháng 12.",
-        "zh": "十二款全新圣诞大头贴照片条：写给圣诞老人的信、乖孩子名单、丑毛衣、姜饼人和节日电影之夜。Merry Christmas 和 Ugly Sweater 人人免费。JemBooth 的圣诞装扮持续到 12 月 26 日。",
-        "ja": "サンタへの手紙やいい子リストから、アグリーセーター、ジンジャーブレッド、ホリデー映画ナイトまで、クリスマスの新作フォトブースストリップが12種。Merry Christmas と Ugly Sweater は誰でも無料。JemBooth は12月26日までクリスマス仕様です。",
-        "ko": "산타에게 보내는 편지와 착한 아이 명단부터 어글리 스웨터, 진저브레드, 연말 영화의 밤까지, 크리스마스를 위한 새 포토부스 스트립 12종. Merry Christmas와 Ugly Sweater는 모두 무료예요. JemBooth는 12월 26일까지 크리스마스 단장 중이에요."
+        "en": "Twelve new photo booth strips for Christmas, from a letter to Santa and the Nice List to ugly sweaters, gingerbread and a holiday movie night. Merry Christmas and Ugly Sweater are free for everyone. BoothForYou is dressed for the holidays until 26 December.",
+        "id": "Dua belas strip photobox baru untuk Natal, dari surat untuk Sinterklas dan Nice List sampai sweter jelek, kue jahe, dan malam nonton film liburan. Merry Christmas dan Ugly Sweater gratis untuk semua. BoothForYou bernuansa Natal sampai 26 Desember.",
+        "es": "Doce nuevas tiras de fotomatón para Navidad, desde una carta a Santa y la lista de niños buenos hasta suéteres feos, galletas de jengibre y una noche de películas navideñas. Merry Christmas y Ugly Sweater son gratis para todos. BoothForYou está vestido de Navidad hasta el 26 de diciembre.",
+        "pt": "Doze novas tiras de cabine de fotos para o Natal, de uma carta ao Papai Noel e a lista dos bonzinhos a suéteres feios, biscoitos de gengibre e uma noite de filmes natalinos. Merry Christmas e Ugly Sweater são grátis para todos. O BoothForYou está com cara de Natal até 26 de dezembro.",
+        "fr": "Douze nouvelles bandes photomaton pour Noël, de la lettre au Père Noël et la liste des enfants sages aux pulls moches, au pain d’épices et à une soirée film de Noël. Merry Christmas et Ugly Sweater sont gratuits pour tous. BoothForYou se met à l’heure de Noël jusqu’au 26 décembre.",
+        "de": "Zwölf neue Fotostreifen für Weihnachten, vom Brief an den Weihnachtsmann und der Liste der Braven bis zu hässlichen Pullis, Lebkuchen und einem Filmabend zum Fest. Merry Christmas und Ugly Sweater sind für alle gratis. BoothForYou bleibt bis zum 26. Dezember weihnachtlich.",
+        "ru": "Двенадцать новых фотолент к Рождеству: письмо Санте и список хороших детей, нелепые свитера, пряники и праздничный киновечер. Merry Christmas и Ugly Sweater бесплатны для всех. BoothForYou в праздничном наряде до 26 декабря.",
+        "tr": "Noel Baba’ya mektuptan iyi çocuklar listesine, çirkin kazaklardan zencefilli kurabiyelere ve tatil film gecesine kadar Noel için on iki yeni fotokabin şeridi. Merry Christmas ve Ugly Sweater herkes için ücretsiz. BoothForYou 26 Aralık’a kadar yılbaşı kılığında.",
+        "ar": "اثنا عشر شريط صور جديدًا لعيد الميلاد، من رسالة إلى سانتا وقائمة الأطفال الطيبين إلى الكنزات الطريفة وكعك الزنجبيل وسهرة أفلام الأعياد. شريطا Merry Christmas وUgly Sweater مجانيان للجميع. يرتدي BoothForYou حلة الأعياد حتى 26 ديسمبر.",
+        "hi": "क्रिसमस के लिए बारह नई फ़ोटोबूथ स्ट्रिप्स, सांता को चिट्ठी और नाइस लिस्ट से लेकर मज़ेदार स्वेटर, जिंजरब्रेड और छुट्टियों की मूवी नाइट तक। Merry Christmas और Ugly Sweater सबके लिए मुफ़्त हैं। BoothForYou 26 दिसंबर तक त्योहार के रंग में है।",
+        "th": "แถบรูปโฟโต้บูธใหม่ 12 แบบสำหรับคริสต์มาส ตั้งแต่จดหมายถึงซานต้าและรายชื่อเด็กดี ไปจนถึงเสื้อสเวตเตอร์ตลกๆ ขนมปังขิง และคืนดูหนังวันหยุด Merry Christmas และ Ugly Sweater ใช้ได้ฟรีทุกคน BoothForYou แต่งธีมคริสต์มาสถึง 26 ธันวาคม",
+        "vi": "Mười hai dải ảnh photobooth mới cho Giáng sinh, từ lá thư gửi ông già Noel và danh sách bé ngoan đến áo len ngộ nghĩnh, bánh gừng và đêm xem phim ngày lễ. Merry Christmas và Ugly Sweater miễn phí cho mọi người. BoothForYou khoác áo Giáng sinh đến hết 26 tháng 12.",
+        "zh": "十二款全新圣诞大头贴照片条：写给圣诞老人的信、乖孩子名单、丑毛衣、姜饼人和节日电影之夜。Merry Christmas 和 Ugly Sweater 人人免费。BoothForYou 的圣诞装扮持续到 12 月 26 日。",
+        "ja": "サンタへの手紙やいい子リストから、アグリーセーター、ジンジャーブレッド、ホリデー映画ナイトまで、クリスマスの新作フォトブースストリップが12種。Merry Christmas と Ugly Sweater は誰でも無料。BoothForYou は12月26日までクリスマス仕様です。",
+        "ko": "산타에게 보내는 편지와 착한 아이 명단부터 어글리 스웨터, 진저브레드, 연말 영화의 밤까지, 크리스마스를 위한 새 포토부스 스트립 12종. Merry Christmas와 Ugly Sweater는 모두 무료예요. BoothForYou는 12월 26일까지 크리스마스 단장 중이에요."
       }
     },
     {
@@ -231,21 +231,21 @@
         "ko": "새 파티 스트립 8종, 2종 무료"
       },
       "body": {
-        "en": "Eight new photo booth strips to see out the year: a midnight countdown, a disco ball, champagne, a party ticket and your 2027 resolutions. Happy New Year and Cheers are free for everyone. JemBooth is ready to party until 1 January.",
-        "id": "Delapan strip photobox baru untuk menutup tahun: hitung mundur tengah malam, bola disko, sampanye, tiket pesta, dan resolusi 2027 kamu. Happy New Year dan Cheers gratis untuk semua. JemBooth siap berpesta sampai 1 Januari.",
-        "es": "Ocho nuevas tiras de fotomatón para despedir el año: la cuenta atrás de medianoche, una bola de discoteca, champán, una entrada de fiesta y tus propósitos para 2027. Happy New Year y Cheers son gratis para todos. JemBooth está listo para la fiesta hasta el 1 de enero.",
-        "pt": "Oito novas tiras de cabine de fotos para fechar o ano: a contagem regressiva da meia-noite, um globo de discoteca, champanhe, um ingresso de festa e suas metas para 2027. Happy New Year e Cheers são grátis para todos. O JemBooth está pronto para a festa até 1º de janeiro.",
-        "fr": "Huit nouvelles bandes photomaton pour finir l’année : le compte à rebours de minuit, une boule à facettes, du champagne, un billet de soirée et tes bonnes résolutions 2027. Happy New Year et Cheers sont gratuits pour tous. JemBooth fait la fête jusqu’au 1er janvier.",
-        "de": "Acht neue Fotostreifen zum Jahresende: der Countdown um Mitternacht, eine Discokugel, Sekt, ein Partyticket und deine Vorsätze für 2027. Happy New Year und Cheers sind für alle gratis. JemBooth feiert bis zum 1. Januar.",
-        "ru": "Восемь новых фотолент, чтобы проводить год: обратный отсчёт до полуночи, диско-шар, шампанское, билет на вечеринку и твои планы на 2027 год. Happy New Year и Cheers бесплатны для всех. JemBooth готов праздновать до 1 января.",
-        "tr": "Yılı uğurlamak için sekiz yeni fotokabin şeridi: gece yarısı geri sayımı, disko topu, şampanya, parti bileti ve 2027 hedeflerin. Happy New Year ve Cheers herkes için ücretsiz. JemBooth 1 Ocak’a kadar partiye hazır.",
-        "ar": "ثمانية أشرطة صور جديدة لتوديع العام: العد التنازلي لمنتصف الليل وكرة الديسكو والشمبانيا وتذكرة الحفلة وقراراتك لعام 2027. شريطا Happy New Year وCheers مجانيان للجميع. JemBooth جاهز للاحتفال حتى 1 يناير.",
-        "hi": "साल को विदा करने के लिए आठ नई फ़ोटोबूथ स्ट्रिप्स: आधी रात का काउंटडाउन, डिस्को बॉल, शैंपेन, पार्टी टिकट और आपके 2027 के संकल्प। Happy New Year और Cheers सबके लिए मुफ़्त हैं। JemBooth 1 जनवरी तक पार्टी के लिए तैयार है।",
-        "th": "แถบรูปโฟโต้บูธใหม่ 8 แบบสำหรับส่งท้ายปี ทั้งนับถอยหลังเที่ยงคืน ลูกบอลดิสโก้ แชมเปญ ตั๋วปาร์ตี้ และปณิธานปี 2027 ของคุณ Happy New Year และ Cheers ใช้ได้ฟรีทุกคน JemBooth พร้อมปาร์ตี้ถึง 1 มกราคม",
-        "vi": "Tám dải ảnh photobooth mới để tiễn năm cũ: đếm ngược lúc nửa đêm, quả cầu disco, sâm panh, vé dự tiệc và những quyết tâm năm 2027 của bạn. Happy New Year và Cheers miễn phí cho mọi người. JemBooth sẵn sàng quẩy đến hết 1 tháng 1.",
-        "zh": "八款全新大头贴照片条，陪你辞旧迎新：午夜倒计时、迪斯科球、香槟、派对门票和你的 2027 新年愿望。Happy New Year 和 Cheers 人人免费。JemBooth 的派对一直持续到 1 月 1 日。",
-        "ja": "年越しにぴったりの新作フォトブースストリップが8種。真夜中のカウントダウン、ミラーボール、シャンパン、パーティーチケット、そして2027年の抱負。Happy New Year と Cheers は誰でも無料。JemBooth は1月1日までパーティー仕様です。",
-        "ko": "한 해를 마무리할 새 포토부스 스트립 8종: 자정 카운트다운, 디스코볼, 샴페인, 파티 티켓, 그리고 2027년 새해 다짐까지. Happy New Year와 Cheers는 모두 무료예요. JemBooth는 1월 1일까지 파티 중이에요."
+        "en": "Eight new photo booth strips to see out the year: a midnight countdown, a disco ball, champagne, a party ticket and your 2027 resolutions. Happy New Year and Cheers are free for everyone. BoothForYou is ready to party until 1 January.",
+        "id": "Delapan strip photobox baru untuk menutup tahun: hitung mundur tengah malam, bola disko, sampanye, tiket pesta, dan resolusi 2027 kamu. Happy New Year dan Cheers gratis untuk semua. BoothForYou siap berpesta sampai 1 Januari.",
+        "es": "Ocho nuevas tiras de fotomatón para despedir el año: la cuenta atrás de medianoche, una bola de discoteca, champán, una entrada de fiesta y tus propósitos para 2027. Happy New Year y Cheers son gratis para todos. BoothForYou está listo para la fiesta hasta el 1 de enero.",
+        "pt": "Oito novas tiras de cabine de fotos para fechar o ano: a contagem regressiva da meia-noite, um globo de discoteca, champanhe, um ingresso de festa e suas metas para 2027. Happy New Year e Cheers são grátis para todos. O BoothForYou está pronto para a festa até 1º de janeiro.",
+        "fr": "Huit nouvelles bandes photomaton pour finir l’année : le compte à rebours de minuit, une boule à facettes, du champagne, un billet de soirée et tes bonnes résolutions 2027. Happy New Year et Cheers sont gratuits pour tous. BoothForYou fait la fête jusqu’au 1er janvier.",
+        "de": "Acht neue Fotostreifen zum Jahresende: der Countdown um Mitternacht, eine Discokugel, Sekt, ein Partyticket und deine Vorsätze für 2027. Happy New Year und Cheers sind für alle gratis. BoothForYou feiert bis zum 1. Januar.",
+        "ru": "Восемь новых фотолент, чтобы проводить год: обратный отсчёт до полуночи, диско-шар, шампанское, билет на вечеринку и твои планы на 2027 год. Happy New Year и Cheers бесплатны для всех. BoothForYou готов праздновать до 1 января.",
+        "tr": "Yılı uğurlamak için sekiz yeni fotokabin şeridi: gece yarısı geri sayımı, disko topu, şampanya, parti bileti ve 2027 hedeflerin. Happy New Year ve Cheers herkes için ücretsiz. BoothForYou 1 Ocak’a kadar partiye hazır.",
+        "ar": "ثمانية أشرطة صور جديدة لتوديع العام: العد التنازلي لمنتصف الليل وكرة الديسكو والشمبانيا وتذكرة الحفلة وقراراتك لعام 2027. شريطا Happy New Year وCheers مجانيان للجميع. BoothForYou جاهز للاحتفال حتى 1 يناير.",
+        "hi": "साल को विदा करने के लिए आठ नई फ़ोटोबूथ स्ट्रिप्स: आधी रात का काउंटडाउन, डिस्को बॉल, शैंपेन, पार्टी टिकट और आपके 2027 के संकल्प। Happy New Year और Cheers सबके लिए मुफ़्त हैं। BoothForYou 1 जनवरी तक पार्टी के लिए तैयार है।",
+        "th": "แถบรูปโฟโต้บูธใหม่ 8 แบบสำหรับส่งท้ายปี ทั้งนับถอยหลังเที่ยงคืน ลูกบอลดิสโก้ แชมเปญ ตั๋วปาร์ตี้ และปณิธานปี 2027 ของคุณ Happy New Year และ Cheers ใช้ได้ฟรีทุกคน BoothForYou พร้อมปาร์ตี้ถึง 1 มกราคม",
+        "vi": "Tám dải ảnh photobooth mới để tiễn năm cũ: đếm ngược lúc nửa đêm, quả cầu disco, sâm panh, vé dự tiệc và những quyết tâm năm 2027 của bạn. Happy New Year và Cheers miễn phí cho mọi người. BoothForYou sẵn sàng quẩy đến hết 1 tháng 1.",
+        "zh": "八款全新大头贴照片条，陪你辞旧迎新：午夜倒计时、迪斯科球、香槟、派对门票和你的 2027 新年愿望。Happy New Year 和 Cheers 人人免费。BoothForYou 的派对一直持续到 1 月 1 日。",
+        "ja": "年越しにぴったりの新作フォトブースストリップが8種。真夜中のカウントダウン、ミラーボール、シャンパン、パーティーチケット、そして2027年の抱負。Happy New Year と Cheers は誰でも無料。BoothForYou は1月1日までパーティー仕様です。",
+        "ko": "한 해를 마무리할 새 포토부스 스트립 8종: 자정 카운트다운, 디스코볼, 샴페인, 파티 티켓, 그리고 2027년 새해 다짐까지. Happy New Year와 Cheers는 모두 무료예요. BoothForYou는 1월 1일까지 파티 중이에요."
       }
     }
   ]

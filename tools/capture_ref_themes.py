@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture referensi 77 skin tema (ber-header/footer) dari app asli JemBooth.
+"""Capture referensi 77 skin tema (ber-header/footer) dari app asli.
 
 Satu sapuan carousel dari tile pertama ke kanan. Tiap tile yang labelnya
 cocok dengan `name` di `assets/templates/skins/themes.json` dan belum
