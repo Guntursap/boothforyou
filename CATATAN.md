@@ -4163,3 +4163,105 @@ Karena jumlah skin berubah, dua assertion di test disesuaikan:
 Verifikasi: `flutter analyze lib test` 0 error / 0 warning (6 info lama),
 `flutter test` 122/122 lolos; semua path `decor` (19 entri, 15 aset unik)
 ada di disk.
+
+## 26. Sesi `onboarding-editorial` — onboarding 3 layar gaya editorial
+
+Branch `feat/onboarding-editorial` (dari `main` pasca-merge PR #32, `c44fe95`).
+Mengganti welcome pita-strip (ribbon) dengan 3 layar: hitam `#0C0C0E`, headline
+raksasa, strip katalog asli sebagai hero. Routing tidak berubah:
+`/splash` → `/welcome` → `/home`, flag `onboarding_done` tetap.
+
+### Berkas
+
+Baru:
+- `lib/features/onboarding/editorial/editorial_tokens.dart` — warna aksen
+  (oranye brand `#F0A35E`), `colMax 560`.
+- `editorial/onboarding_photos.dart` — `PhotoSource` dari
+  `assets/onboarding/sample_1..6.webp` (bergilir).
+- `editorial/onboarding_strip.dart` — satu strip dressed (`TemplateCanvas`
+  + foto contoh), tinggi jadi acuan, `IgnorePointer` agar swipe jalan.
+- `editorial/editorial_headline.dart` — headline per baris, warna mulai
+  `accentFrom`, `FittedBox` untuk terjemahan panjang.
+- `editorial/editorial_enter.dart` — animasi masuk (slide + fade) via
+  `AnimatedSlide`/`AnimatedOpacity`; tanpa controller/repeat.
+- `editorial/editorial_dots.dart`, `editorial/editorial_button.dart`,
+  `editorial/onboarding_bottom_bar.dart`.
+- `editorial/page_intro.dart`, `page_skin.dart`, `page_finish.dart`.
+- `test/onboarding_editorial_test.dart` — 3 test (pager/tombol/Mulai,
+  swipe, desktop 1440×900).
+
+Diubah: `lib/features/onboarding/welcome_screen.dart` (PageView 3 layar +
+bar bawah), `lib/l10n/strings.dart` (key `ob1l1..ob1l4`, `ob1sub`,
+`ob2l1..ob2l4`, `ob2sub`, `ob3l1..ob3l3`, `ob3sub`, `obNext`; 15 locale),
+`pubspec.yaml` (`assets/onboarding/`), `assets/onboarding/*.webp` (6 foto).
+
+Dihapus (mati setelah welcome diganti): `welcome_hero.dart`,
+`welcome_strip_carousel.dart`, `welcome_strip_tile.dart`,
+`welcome_dots.dart`, `welcome_page_text.dart`, plus sisa ribbon/ring:
+`ribbon_geometry/painter/stage/view.dart`, `ring_art/ring_counter/ring_gesture/
+ring_intro/ring_overlay.dart`, `welcome_badge/chrome/ring/scrim.dart`, dan
+`test/welcome_ring_test.dart`; key l10n `welcome*` + `trCount` ikut dihapus.
+
+### Checklist visual → implementasi
+
+1. Layar 1 — `PageIntro` (`editorial/page_intro.dart`): 4 baris
+   `PHOTO/BOOTH/KAPAN/AJA.`, dua baris terakhir oranye (`accentFrom: 2`);
+   strip `strip_portrait_3` + `disco_night`, tinggi `0.72 × tinggi layar`,
+   rotasi -5°, `right: -0.12 × lebar` (tepi kanan terpotong), foto contoh
+   mengisi 3 slot.
+2. Layar 2 — `PageSkin` (`editorial/page_skin.dart`): headline rata kanan,
+   baris 3-4 oranye; subteks `104 template, 93 skin`; kipas 3 strip
+   `strip_classic_3` — `boo` belakang kiri +14°, `cherry_blossom` belakang
+   kanan -12°, `cherry_picnic` depan tengah +2° (paling besar, dicat
+   terakhir).
+3. Layar 3 — `PageFinish` (`editorial/page_finish.dart`): headline tengah,
+   baris 3 oranye; `strip_portrait_3` + `beach_day` tegak (-3°) di tengah
+   bawah judul; tombol `Mulai` lebar (220 px) di tengah bar bawah.
+4. Posisi `Lanjut` sama di layar 1-2 — bar tunggal di luar `PageView`
+   (`OnboardingBottomBar`), tombol kiri + dots kanan; dots beranimasi lebar
+   (`EditorialDots`).
+5. Swipe & tombol — `PageView` + `_next()` di `welcome_screen.dart`;
+   `Mulai` → `setOnboardingDone()` + `go('/home')`. Diuji di
+   `test/onboarding_editorial_test.dart`.
+6. Desktop — `LayoutBuilder` di `welcome_screen.dart` membatasi kolom
+   `EditorialTokens.colMax` (560 px) terpusat; diuji di 1440×900 (lebar
+   tombol ≤ 560 dan berada di dalam kolom).
+
+### Verifikasi
+
+`flutter analyze lib test`: 0 error, 0 warning (6 info lama
+`deprecated_member_use`). `flutter test`: 122/122 lolos (termasuk 3 test
+baru). Tanpa build web/screenshot — verifikasi visual oleh Guntur di device.
+
+Catatan jujur:
+- Subteks layar 2 ditulis literal `104 template, 93 skin` sesuai mockup
+  (katalog `main` memang 93 skin + 104 template).
+- Terjemahan non-Latin tidak dipaksa uppercase; baris yang kepanjangan
+  mengecil lewat `FittedBox`, bukan dipecah dua baris.
+- Strip memakai `TemplateCanvas` versi dressed (skin + bands + decor +
+  caption tanggal), bukan artwork strip mentah.
+- Branch `feat/welcome-roamreel` (ribbon + skin `haechan_day`) sudah
+  di-commit, di-push, dan di-merge ke `main` (PR #32, `c44fe95`); branch ini
+  dibuat dari main itu.
+
+### 26.1 Perbaikan: bar bawah tidak tampil di device
+
+Gejala: layar 1 tampil, tapi pill `Lanjut` + dots di bawah tidak pernah
+muncul (layar bawah hitam). Ditemukan lewat dump widget tree dari device:
+
+```
+BoxConstraints forces an infinite width.  BoxConstraints(w=Infinity, h=52.0)
+... ConstrainedBox <- Row <- SizedBox <- Padding <- OnboardingBottomBar
+```
+
+Sebab: `buildAppTheme` (`lib/core/theme/app_theme.dart:40`) memaksa
+`FilledButtonThemeData` dengan `minimumSize: Size(double.infinity, 60)`.
+`EditorialButton` memakai `FilledButton.styleFrom` tanpa menimpa
+`minimumSize`, jadi di dalam `Row` tombol mendapat constraint lebar tak
+hingga dan layout bar gagal. Test lama tidak menangkapnya karena memakai
+`MaterialApp` polos tanpa `buildAppTheme`.
+
+Perbaikan (`57057ef`): `minimumSize: const Size(0, 52)` di
+`editorial/editorial_button.dart`; test onboarding sekarang memakai
+`buildAppTheme(Brightness.dark)` + assert tombol bar muat di layar.
+`flutter analyze` 0 error/0 warning (6 info), `flutter test` 122/122.
