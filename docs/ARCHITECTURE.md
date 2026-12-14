@@ -44,7 +44,12 @@ assets/templates/{templates,skins,filters,events}.json + skins/themes.json
   → catalogueProvider
 ```
 
-- Bundled saja, tanpa remote overlay.
+- Skin bundled tetap sumber utama. Bila `SKINS_API_BASE` diisi, `skinSyncProvider`
+  mengunduh manifest + aset sekali per start (`SkinSync` → `<appSupport>/skins`,
+  verifikasi sha256) dan `loadCatalogue(extraSkins: ...)` hanya **menambah** id yang
+  belum ada di bundled. Kosong = fitur mati, app berperilaku persis seperti bundled
+  saja. `AppImageLoader` membaca `remote://<id>/<relpath>` dari cache lokal — render
+  tidak pernah menunggu jaringan.
 - `resolveId(id)` memetakan alias; akses template selalu
   `catalogue.templateById(resolveId(id))`, skin `skinById`. Filter belum punya
   helper: cari di `catalogue.filters` (`firstWhere`, fallback `'none'`).

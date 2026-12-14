@@ -2,15 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/models.dart';
 import '../../../l10n/strings.dart';
+import '../picker/category_chips.dart';
 import 'common/caption_swatch_preview.dart';
 import 'common/color_section_row.dart';
 import 'skin_carousel.dart';
+import 'skin_theme_label.dart';
 
-/// Bingkai panel: skin carousel + Latar/Warna-tanggal overrides.
-/// Semua opsi + seleksi dihitung caller (lihat `EditorController`);
-/// panel hanya render + teruskan tap.
+/// Bingkai panel: baris chip kategori (theme) + skin carousel +
+/// Latar/Warna-tanggal overrides. Semua opsi + seleksi dihitung caller
+/// (lihat `EditorController` dan `EditorPanelHost`); panel hanya render +
+/// teruskan tap.
 class SkinPanel extends StatelessWidget {
   final List<SkinDef> skins;
+
+  /// Id theme untuk chip, `'all'` di posisi 0.
+  final List<String> themes;
+  final String selectedTheme;
+  final ValueChanged<String> onPickTheme;
   final String activeSkinId;
   final LayoutTemplate layout;
   final List<Color> bgOptions;
@@ -26,6 +34,9 @@ class SkinPanel extends StatelessWidget {
   const SkinPanel({
     super.key,
     required this.skins,
+    required this.themes,
+    required this.selectedTheme,
+    required this.onPickTheme,
     required this.activeSkinId,
     required this.layout,
     required this.bgOptions,
@@ -56,6 +67,16 @@ class SkinPanel extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 12),
       children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 4),
+          child: CategoryChips(
+            labels: themes,
+            titleOf: (id) =>
+                id == 'all' ? tr(context, 'all') : skinThemeLabel(id),
+            selected: selectedTheme,
+            onPick: onPickTheme,
+          ),
+        ),
         SkinCarousel(
           skins: skins,
           activeSkinId: activeSkinId,

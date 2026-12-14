@@ -44,7 +44,7 @@ class _TemplateLayersState extends State<TemplateLayers> {
   }
 
   Future<void> _load() async {
-    final loader = widget.loader ?? const BundledImageLoader();
+    final loader = widget.loader ?? const AppImageLoader();
     final paths = {
       for (final m in widget.layout.layers)
         if (m['type'] == 'asset' && (m['asset'] is String))

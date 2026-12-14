@@ -15,6 +15,8 @@ class BoothForYouApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Sync sekali per start; listen (bukan watch) supaya tidak rebuild.
+    ref.listen(skinSyncProvider, (_, _) {});
     final router = ref.watch(routerProvider);
     final code = ref.watch(localeCodeProvider);
     final mode = ref.watch(themeModeProvider);
