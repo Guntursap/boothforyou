@@ -67,16 +67,16 @@ class PageIntro extends StatelessWidget {
                         tr(context, 'ob1l4'),
                       ],
                       accentFrom: 2,
-                      accent: EditorialTokens.orange,
+                      accent: Theme.of(context).colorScheme.primary,
                       fontSize: w * 0.135,
                     ),
                     const SizedBox(height: 14),
                     Text(
                       tr(context, 'ob1sub'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.3,
-                        color: EditorialTokens.muted,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

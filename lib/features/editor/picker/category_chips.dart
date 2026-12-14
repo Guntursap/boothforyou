@@ -36,12 +36,12 @@ class CategoryChips extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: id == selected
-                        ? const Color(0xFFF0A35E)
+                        ? Theme.of(context).colorScheme.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
                       color: id == selected
-                          ? const Color(0xFFF0A35E)
+                          ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
@@ -51,7 +51,7 @@ class CategoryChips extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: id == selected
-                          ? Colors.black87
+                          ? Theme.of(context).colorScheme.onPrimary
                           : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),

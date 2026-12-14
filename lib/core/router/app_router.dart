@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,15 +16,28 @@ import '../../features/onboarding/welcome_screen.dart';
 import '../../features/preview/preview_screen.dart';
 import '../../features/settings/settings_screen.dart';
 
+/// Meneruskan perubahan gate onboarding ke GoRouter tanpa membangun ulang
+/// router (kalau router dibangun ulang, `initialLocation: '/splash'` tampil
+/// lagi setelah pilih bahasa / selesai onboarding).
+class _GateRefresh extends ChangeNotifier {
+  _GateRefresh(Ref ref) {
+    ref.listen(languageChosenProvider, (_, _) => notifyListeners());
+    ref.listen(onboardingDoneProvider, (_, _) => notifyListeners());
+  }
+}
+
 /// Declarative routes mirroring the original `app_router.dart` surface:
 /// /language -> /welcome -> /home, plus /new, /settings. Redirects enforce
 /// the onboarding gates so no route is reachable out of order.
 final routerProvider = Provider<GoRouter>((ref) {
-  final done = ref.watch(onboardingDoneProvider);
-  final langChosen = ref.watch(languageChosenProvider);
+  final refresh = _GateRefresh(ref);
+  ref.onDispose(refresh.dispose);
   return GoRouter(
     initialLocation: '/splash',
+    refreshListenable: refresh,
     redirect: (context, state) {
+      final done = ref.read(onboardingDoneProvider);
+      final langChosen = ref.read(languageChosenProvider);
       final loc = state.uri.path;
       // Dev-only parity preview: never gated by onboarding.
       if (loc == '/__preview') return null;

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'editorial_tokens.dart';
 
 /// Headline editorial: satu [Text] per baris, baris mulai [accentFrom]
 /// memakai [accent]. Baris yang terlalu lebar mengecil (FittedBox) supaya
@@ -49,7 +48,9 @@ class EditorialHeadline extends StatelessWidget {
                   height: 0.98,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -1.5,
-                  color: i >= accentFrom ? accent : EditorialTokens.ink,
+                  color: i >= accentFrom
+                      ? accent
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
