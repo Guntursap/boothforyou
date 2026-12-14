@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture referensi skin legacy (tanpa header/footer) dari app asli JemBooth.
+"""Capture referensi skin legacy (tanpa header/footer) dari app asli.
 
 Dua fase supaya tidak bolak-balik carousel:
 

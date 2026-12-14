@@ -1,4 +1,4 @@
-# DESIGN_SYSTEM.md — Jembooth
+# DESIGN_SYSTEM.md — BoothForYou
 
 Diekstrak dari `lib/core/theme/app_theme.dart` + `app_tokens.dart`.
 Warna = `ColorScheme`, angka = `AppTokens`. Jangan hardcode di widget.

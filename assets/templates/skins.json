@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_comment": [
-    "JemBooth skins: the decoration drawn around any layout at runtime.",
+    "BoothForYou skins: the decoration drawn around any layout at runtime.",
     "",
     "Sizes are fractions of the canvas's shorter side, so a skin reads the",
     "same on a 600 unit strip and a 1080 unit grid. Colours are #RRGGBB or",

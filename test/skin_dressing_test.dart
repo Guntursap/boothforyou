@@ -290,7 +290,7 @@ void main() {
     expectColour(band, parseHex((win['colors'] as List).first as String), tol: 6);
   });
 
-  // Legacy (`skins.json`) empty slots, measured on the 12 JemBooth captures:
+  // Legacy (`skins.json`) empty slots, measured on the 12 capture app asli:
   // the fill is the background shaded 5% black, corners are square even
   // though the layout authors no `cornerRadius`, the window band is the only
   // edge (no cream ring), and `frame: film` draws no sprocket holes.
@@ -359,7 +359,7 @@ void main() {
         hits++;
       }
     }
-    expect(hits, 0, reason: 'capture `film` JemBooth tidak punya lubang film');
+    expect(hits, 0, reason: 'capture `film` app asli tidak punya lubang film');
   });
 
   test('sticker centers stay on the canvas and clear of the caption', () {

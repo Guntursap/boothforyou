@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.anggastudio" "\0"
-            VALUE "FileDescription", "jembooth" "\0"
+            VALUE "CompanyName", "BoothForYou" "\0"
+            VALUE "FileDescription", "BoothForYou" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "jembooth" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.anggastudio. All rights reserved." "\0"
-            VALUE "OriginalFilename", "jembooth.exe" "\0"
-            VALUE "ProductName", "jembooth" "\0"
+            VALUE "InternalName", "boothforyou" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 BoothForYou. All rights reserved." "\0"
+            VALUE "OriginalFilename", "boothforyou.exe" "\0"
+            VALUE "ProductName", "BoothForYou" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

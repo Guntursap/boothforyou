@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = jembooth
+PRODUCT_NAME = boothforyou
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.anggastudio.jembooth
+PRODUCT_BUNDLE_IDENTIFIER = com.boothforyou.app
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.anggastudio. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 BoothForYou. All rights reserved.
