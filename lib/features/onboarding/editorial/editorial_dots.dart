@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'editorial_tokens.dart';
 
 /// Indikator halaman: titik aktif memanjang oranye, sisanya titik abu.
 class EditorialDots extends StatelessWidget {
@@ -22,8 +21,10 @@ class EditorialDots extends StatelessWidget {
             height: 7,
             decoration: BoxDecoration(
               color: i == index
-                  ? EditorialTokens.orange
-                  : const Color(0x33FFFFFF),
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurface.withValues(
+                      alpha: 0.2,
+                    ),
               borderRadius: BorderRadius.circular(99),
             ),
           ),

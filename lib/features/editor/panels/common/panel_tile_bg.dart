@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Panel mini tile background: near-black in dark mode, warm paper in
-/// light mode, like the original carousel tiles.
+/// Panel mini tile background, from the theme's container role so the
+/// light theme gets paper tiles instead of near-black ones.
 Color panelTileBg(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF1C1C1E)
-    : const Color(0xFFE9E4DE);
+    Theme.of(context).colorScheme.surfaceContainer;

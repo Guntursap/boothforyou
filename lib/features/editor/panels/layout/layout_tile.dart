@@ -22,7 +22,7 @@ class LayoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const orange = Color(0xFFF0A35E);
+    final orange = Theme.of(context).colorScheme.primary;
     final count = tr(
       context,
       'photosCount',
