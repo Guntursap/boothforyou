@@ -3,11 +3,14 @@
 Photo booth app (Flutter): pick a template, fill the slots, dress it with
 seasonal skins, grade with LUT filters, export a strip.
 
-- 100+ bundled templates + optional remote catalogue overlay
+- 100+ bundled templates + 93 skins + 20 LUT filters (bundled catalogue, no remote overlay)
 - Editor: Foto / Layout / Bingkai / Filter / Atur / Teks panels
 - Export presets: Medsos (1440px JPG), full-res, strip/photo print (300dpi)
 - 15 locales (default `id`), dark + light theme
-- State: Riverpod 3 + GoRouter (`/language → /welcome → /home`)
+- State: Riverpod 3 + GoRouter (`/splash → /language → /welcome → /home`)
+
+Agent docs: `AGENTS.md` (aturan kerja), `docs/ARCHITECTURE.md` (alur data),
+`docs/DESIGN_SYSTEM.md` (UI).
 
 ## Setup
 
