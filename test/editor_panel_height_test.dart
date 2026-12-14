@@ -148,7 +148,7 @@ void main() {
     phone(t);
     await pump(t, EditorTool.bingkai);
     final withCaption = panelHeight(t);
-    expect(withCaption, equals(319));
+    expect(withCaption, equals(371));
     expect(t.takeException(), isNull);
     expect(verticalScrollExtent(t), closeTo(0, 0.5));
     // Baris terakhir menempel di bawah: hanya padding bawah 12.
@@ -156,7 +156,7 @@ void main() {
 
     // grid_pair_2 tidak punya caption, jadi baris warna tanggal tidak dirender.
     await pump(t, EditorTool.bingkai, templateId: 'grid_pair_2');
-    expect(panelHeight(t), equals(232));
+    expect(panelHeight(t), equals(284));
     expect(t.takeException(), isNull);
     expect(verticalScrollExtent(t), closeTo(0, 0.5));
     expect(bottomGap(t, find.byType(ColorSectionRow).last), closeTo(12, 1));

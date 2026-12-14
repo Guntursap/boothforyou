@@ -49,9 +49,9 @@ class _StickerLayerState extends State<StickerLayer> {
     }
   }
 
-  /// Loader default: bundled-only.
+  /// Loader default: bundled + skin unduhan dari cache lokal.
   AssetImageLoader _resolveLoader() =>
-      widget.loader ?? const BundledImageLoader();
+      widget.loader ?? const AppImageLoader();
 
   Future<void> _load() async {
     final loader = _resolveLoader();

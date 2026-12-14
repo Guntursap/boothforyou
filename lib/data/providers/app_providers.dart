@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/catalogue/catalogue_repository.dart';
+import '../../core/catalogue/skin_cache.dart';
+import '../../core/catalogue/skin_sync.dart';
 import '../../core/env/app_env.dart';
 import '../../l10n/strings.dart';
 import '../services/preferences_service.dart';
@@ -65,8 +67,30 @@ final exportSizeProvider =
 final themeModeProvider =
     NotifierProvider<Seed<String>, String>(() => Seed('dark'));
 
-/// Single-flight bundled catalogue. Semua screen watch ini, bukan
-/// `loadCatalogue()` sendiri. Refresh paksa:
+/// Single-flight bundled catalogue + skin unduhan dari cache disk. Semua
+/// screen watch ini, bukan `loadCatalogue()` sendiri. Refresh paksa:
 /// `ref.invalidate(catalogueProvider)`.
-final catalogueProvider =
-    FutureProvider<Catalogue>((ref) => loadCatalogue());
+///
+/// Tanpa `SKINS_API_BASE` fitur mati sepenuhnya: cache tidak dibaca, jadi
+/// app kembali ke 94 skin bundled walau aset unduhan masih di disk.
+final catalogueProvider = FutureProvider<Catalogue>((ref) async {
+  final base = ref.watch(envProvider).skinsApiBase;
+  if (base.isEmpty) return loadCatalogue();
+  final cached = await ref.watch(skinCacheProvider).cachedSkins();
+  return loadCatalogue(extraSkins: cached);
+});
+
+final skinCacheProvider = Provider<SkinCache>((_) => SkinCache.instance);
+
+/// Unduh manifest + aset skin sekali per start; no-op saat
+/// `SKINS_API_BASE` kosong (fitur mati).
+final skinSyncProvider = FutureProvider<void>((ref) async {
+  final base = ref.watch(envProvider).skinsApiBase;
+  if (base.isEmpty) return;
+  final sync = SkinSync(base: base, cache: ref.watch(skinCacheProvider));
+  try {
+    if (await sync.run()) ref.invalidate(catalogueProvider);
+  } finally {
+    sync.close();
+  }
+});

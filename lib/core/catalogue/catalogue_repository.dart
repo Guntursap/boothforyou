@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 
 import 'models.dart';
 
-/// Bundled catalogue only — no remote overlay. 104 template, 93 skin,
-/// 20 filter, 4 event, all read from `assets/templates/`.
+/// Bundled catalogue + skin unduhan opsional. 104 template, 93 skin,
+/// 20 filter, 4 event, read from `assets/templates/`; skin dari API hanya
+/// menambah id yang belum ada (lihat [loadCatalogue]).
 ///
 /// [skins] order matches Play: themes.json first, then skins.json-only
 /// ids; on id conflict themes body wins (first position kept for
@@ -51,6 +52,18 @@ class Catalogue {
 
   List<String> get categories =>
       {for (final t in templates) t.category}.toList()..sort();
+
+  /// Theme unik dalam urutan katalog (tanpa 'all'). Dipakai baris chip
+  /// kategori Bingkai; tema skin unduhan ikut muncul di sini.
+  List<String> get skinThemes {
+    final seen = <String>{};
+    final out = <String>[];
+    for (final s in skins) {
+      if (s.theme.isEmpty) continue;
+      if (seen.add(s.theme)) out.add(s.theme);
+    }
+    return out;
+  }
 
   /// Picker row 1: skins dressed for [season] (theme == season id),
   /// in catalogue order. Empty when no season is active.
@@ -108,6 +121,7 @@ Catalogue _parseBundled({
   required Map<String, dynamic> themesJson,
   required Map<String, dynamic> filtersJson,
   required Map<String, dynamic> eventsJson,
+  List<SkinDef> extraSkins = const [],
 }) {
   final aliases = <String, String>{};
   (templatesJson['aliases'] as Map? ?? {}).forEach((k, v) {
@@ -129,6 +143,14 @@ Catalogue _parseBundled({
       .where((s) => !themeIds.contains(s.id))
       .toList();
   final skins = dedupeSkins([...themeSkins, ...legacySkins]);
+  // Skin unduhan bersifat aditif: id yang sudah ada di bundled menang,
+  // jadi API tidak bisa menimpa skin bawaan.
+  final bundledIds = {for (final s in skins) s.id};
+  final mergedSkins = dedupeSkins([
+    ...skins,
+    for (final s in extraSkins)
+      if (!bundledIds.contains(s.id)) s,
+  ]);
   final filters = ((filtersJson['filters'] as List?) ?? const [])
       .map((e) => FilterDef.fromJson(e as Map<String, dynamic>))
       .toList();
@@ -137,17 +159,28 @@ Catalogue _parseBundled({
       .toList();
   return Catalogue(
     templates: templates,
-    skins: skins,
+    skins: mergedSkins,
     filters: filters,
     events: events,
     aliases: aliases,
   );
 }
 
-Future<Catalogue> loadCatalogue() async => _parseBundled(
+Future<Catalogue> loadCatalogue({List<SkinDef> extraSkins = const []}) async =>
+    _parseBundled(
       templatesJson: await _bundledJson('assets/templates/templates.json'),
       skinsJson: await _bundledJson('assets/templates/skins.json'),
       themesJson: await _bundledJson('assets/templates/skins/themes.json'),
       filtersJson: await _bundledJson('assets/templates/filters.json'),
       eventsJson: await _bundledJson('assets/templates/events.json'),
+      extraSkins: extraSkins,
     );
+
+/// Saring carousel ke satu theme; `'all'` = tanpa saring.
+List<SkinDef> filterSkinsByTheme(List<SkinDef> skins, String theme) =>
+    theme == 'all'
+        ? skins
+        : [
+            for (final s in skins)
+              if (s.theme == theme) s,
+          ];
