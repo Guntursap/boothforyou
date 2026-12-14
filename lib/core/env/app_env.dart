@@ -8,10 +8,15 @@ class AppEnv {
   final double sentryTracesRate;
   final bool debugOverlay;
 
+  /// Basis URL API skin unduhan (`https://host` tanpa slash akhir).
+  /// Kosong = fitur mati; app hanya memakai skin bundled.
+  final String skinsApiBase;
+
   const AppEnv({
     required this.sentryDsn,
     required this.sentryTracesRate,
     required this.debugOverlay,
+    this.skinsApiBase = '',
   });
 
   factory AppEnv.fromDotEnv() {
@@ -21,6 +26,7 @@ class AppEnv {
           double.tryParse(dotenv.env['SENTRY_TRACES_SAMPLE_RATE'] ?? '') ?? 0,
       debugOverlay:
           (dotenv.env['DEBUG_OVERLAY'] ?? 'false').toLowerCase() == 'true',
+      skinsApiBase: dotenv.env['SKINS_API_BASE'] ?? '',
     );
   }
 }

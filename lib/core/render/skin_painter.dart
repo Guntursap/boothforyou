@@ -259,7 +259,6 @@ class SkinBackground extends StatefulWidget {
 }
 
 class _SkinBackgroundState extends State<SkinBackground> {
-  static const _bundled = BundledImageLoader();
   ui.Image? _tile;
 
   @override
@@ -281,7 +280,7 @@ class _SkinBackgroundState extends State<SkinBackground> {
     final asset = (widget.skin.raw['pattern'] as Map?)?['asset'] as String?;
     if (asset == null) return;
     try {
-      final img = await (widget.loader ?? _bundled).load(asset);
+      final img = await (widget.loader ?? const AppImageLoader()).load(asset);
       if (img == null || !mounted) return;
       setState(() => _tile = img);
     } catch (_) {}
