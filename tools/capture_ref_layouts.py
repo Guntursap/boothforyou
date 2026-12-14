@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture referensi skin legacy per layout dari app asli JemBooth.
+"""Capture referensi skin legacy per layout dari app asli.
 
 `ref_skins/` hanya punya satu layout (`strip_classic_3`), jadi cacat stiker/
 caption yang "hanya di beberapa layout" tidak bisa dipetakan. Tool ini

@@ -32,7 +32,7 @@ class SkinPainter extends CustomPainter {
     final shortSide = min(layout.canvasW, layout.canvasH) * scale;
     final raw = skin.raw;
     // Skin legacy (`skins.json`: tanpa `bands`/`decor`) tidak menggambar
-    // bingkai film. Capture JemBooth: `film` tidak punya satu piksel warna
+    // bingkai film. Capture app asli: `film` tidak punya satu piksel warna
     // lubang (#E8E2D5). `plate` tidak pernah digambar sebagai bidang, baik
     // legacy maupun tema (lihat catatan di bawah).
     final legacy = raw['bands'] == null && raw['decor'] == null;

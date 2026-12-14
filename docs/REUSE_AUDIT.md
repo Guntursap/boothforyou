@@ -1,4 +1,4 @@
-# REUSE_AUDIT.md — Jembooth
+# REUSE_AUDIT.md — BoothForYou
 
 Status reusability per komponen. Target: tiap komponen bisa dipakai di
 screen/project lain tanpa copy-paste dan tanpa dependensi tersembunyi.

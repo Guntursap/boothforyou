@@ -3,7 +3,7 @@ sys.path.insert(0,'/tmp')
 import cap2
 from cap2 import adb, dump, nodes, tap, swipe, shot, find, center, to_picker
 
-T=json.load(open('/home/it-mobile/development/projects/jembooth/assets/templates/templates.json'))['templates']
+T=json.load(open('/home/it-mobile/development/projects/boothforyou/assets/templates/templates.json'))['templates']
 os.makedirs('/tmp/plain/all', exist_ok=True)
 done=set(os.listdir('/tmp/plain/all'))
 TAB={'strip':'Strip','grid':'Grid','single':'Tunggal','photobox':'Siap pakai','halloween':'Siap pakai'}
