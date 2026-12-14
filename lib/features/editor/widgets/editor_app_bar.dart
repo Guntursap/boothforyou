@@ -33,6 +33,7 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return AppBar(
       leadingWidth: 54,
       leading: Padding(
@@ -41,8 +42,8 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
-              color: Color(0xFF1F1F1F),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
               shape: BoxShape.circle,
             ),
             child: IconButton(
@@ -70,10 +71,10 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
               const SizedBox(width: 4),
               InkWell(
                 onTap: onRename,
-                child: const Icon(
+                child: Icon(
                   Icons.edit_outlined,
                   size: 14,
-                  color: Color(0xFF8E8E93),
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -95,8 +96,8 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
-              color: Color(0xFF1F1F1F),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
               shape: BoxShape.circle,
             ),
             child: IconButton(

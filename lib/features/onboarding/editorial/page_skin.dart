@@ -56,17 +56,17 @@ class PageSkin extends StatelessWidget {
                       ],
                       align: TextAlign.right,
                       accentFrom: 2,
-                      accent: EditorialTokens.orange,
+                      accent: Theme.of(context).colorScheme.primary,
                       fontSize: w * 0.125,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       tr(context, 'ob2sub'),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.3,
-                        color: EditorialTokens.muted,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

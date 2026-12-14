@@ -30,7 +30,7 @@ class PickerPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return dressed
         ? ColoredBox(
-            color: const Color(0xFF1C1C1E),
+            color: Theme.of(context).colorScheme.surfaceContainer,
             child: Center(
               child: FittedBox(
                 fit: BoxFit.contain,
@@ -51,7 +51,7 @@ class PickerPreview extends StatelessWidget {
             ),
           )
         : ColoredBox(
-            color: const Color(0xFF1C1C1E),
+            color: Theme.of(context).colorScheme.surfaceContainer,
             child: Center(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),

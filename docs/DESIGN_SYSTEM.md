@@ -46,6 +46,21 @@ border `outline`, bentuk stadium.
 - **Judul halaman**: `TextStyle(fontSize: 26, fontWeight: bold,
   color: onSurface)` (lihat `home_screen.dart`). Padding halaman 20.
 - **Ikon settings**: `Icons.settings_outlined`, warna `onSurface`.
+- **Editor**: chrome (app bar, tool rail, tile panel, chip, switch) ikut
+  `colorScheme` — `surfaceContainer` untuk bar/tile, `primary` untuk aksen
+  aktif, `onSurfaceVariant` untuk ikon pasif. Editor ikut tema terang/gelap.
+- **Onboarding pager (`/welcome`)**: ikut tema — latar `surface`, headline
+  `onSurface` + aksen `primary`, subteks `onSurfaceVariant`, tombol
+  `primary`/`onPrimary`, dots `primary` + `onSurface` 20%.
+- **Splash (`/splash`)**: ikut tema — latar gradient `surface` →
+  `surfaceContainerHighest`, wordmark `onSurface`, strip mini `primary` +
+  lubang `surface`, logo `assets/brand/boothforyou_logo_mark.webp` (mark
+  transparan). Jangan pakai `boothforyou_logo.webp` (opaque, berlatar navy).
+- **Capture/booth (`/booth`)**: viewfinder dan review sengaja tetap gelap
+  (`Colors.black` + overlay putih) di kedua tema — kontras untuk pratinjau
+  foto, bukan permukaan app.
+- **Onboarding**: hanya lewat `ColorScheme`. `EditorialTokens` sekarang isi
+  angka saja (`pad`, `colMax`).
 
 ## Canvas / strip (bukan Material standar)
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 
 /// Lima strip film mini yang melayang naik-turun pelan di splash.
 /// Satu [progress] dipakai bersama; fase beda per indeks.
@@ -43,17 +44,18 @@ class SplashStrips extends StatelessWidget {
   }
 }
 
-/// Strip film mini: badan oranye + 3 kotak gelap.
+/// Strip film mini: badan aksen tema + 3 kotak latar.
 class _MiniStrip extends StatelessWidget {
   const _MiniStrip();
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: 30,
       height: 46,
       decoration: BoxDecoration(
-        color: const Color(0xFFF0A35E),
+        color: scheme.primary,
         borderRadius: BorderRadius.circular(7),
       ),
       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
@@ -64,7 +66,7 @@ class _MiniStrip extends StatelessWidget {
             Container(
               height: 9,
               decoration: BoxDecoration(
-                color: const Color(0xFF201409),
+                color: scheme.surface,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 
 /// Logo + wordmark splash dengan animasi pop-in (logo) dan fade (kata).
 class SplashLogo extends StatelessWidget {
@@ -20,7 +21,7 @@ class SplashLogo extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(40),
                 child: Image.asset(
-                  'assets/brand/boothforyou_logo.webp',
+                  'assets/brand/boothforyou_logo_mark.webp',
                   width: 180,
                   height: 180,
                   fit: BoxFit.cover,
@@ -31,12 +32,12 @@ class SplashLogo extends StatelessWidget {
           const SizedBox(height: 24),
           FadeTransition(
             opacity: word,
-            child: const Text(
+            child: Text(
               'BoothForYou',
               style: TextStyle(
                 fontSize: 34,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFFF5E6D3),
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
