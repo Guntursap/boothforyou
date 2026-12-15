@@ -68,6 +68,12 @@ class SkinCarouselTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (skin.isRemote)
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      child: RemoteBadge(),
+                    ),
                   if (skin.isNew)
                     const Positioned(
                       top: 0,

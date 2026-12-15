@@ -212,6 +212,11 @@ class SkinDef {
   final String id, name, theme;
   final bool isPro;
   final bool isNew;
+
+  /// Skin hasil unduhan API (`SKINS_API_BASE`), bukan bundled. Dipasang
+  /// `loadCatalogue`, bukan JSON, supaya penanda tetap benar walau API
+  /// tidak mengirim flag apa pun.
+  final bool isRemote;
   final Map<String, dynamic> raw;
   const SkinDef({
     required this.id,
@@ -219,6 +224,7 @@ class SkinDef {
     required this.theme,
     required this.isPro,
     this.isNew = false,
+    this.isRemote = false,
     required this.raw,
   });
   factory SkinDef.fromJson(Map<String, dynamic> j) => SkinDef(
