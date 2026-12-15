@@ -53,6 +53,13 @@ assets/templates/{templates,skins,filters,events}.json + skins/themes.json
 - `resolveId(id)` memetakan alias; akses template selalu
   `catalogue.templateById(resolveId(id))`, skin `skinById`. Filter belum punya
   helper: cari di `catalogue.filters` (`firstWhere`, fallback `'none'`).
+- Mode Spesial: `GET <SKINS_API_BASE>/v1/special` di-poll tiap 5 detik
+  (`SpecialSyncController`, `special_anniversary`/`special_pin`/
+  `special_message` di prefs). JSON: `{"anniversary":"yyyy-MM-dd","pin":"1430",
+  "message":"..."}`; field tidak ada = tetap, `null`/`""` = hapus. PIN berubah
+  dari API → `special_unlocked` direset. Saat terkunci hanya skin `plain` dan
+  template `strip_classic_3` (dasar "Siap pakai") yang terbuka; unlock pakai PIN
+  atau `DDMM` tanggal jadian.
 - Urutan skin = themes.json dulu lalu skins.json; id legacy yang bentrok dengan
   tema disaring, jadi id baru wajib bersufiks (`kawung_legacy`).
 - `seasonalSkins(season)` untuk picker musiman; `events` punya jendela `start..end`.

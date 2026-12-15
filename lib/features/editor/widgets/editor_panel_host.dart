@@ -4,6 +4,7 @@ import '../../../core/catalogue/catalogue_repository.dart';
 import '../../../core/catalogue/models.dart';
 import '../../../core/image/photo_source.dart';
 import '../../../core/render/photo_adjust.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../editor_controller.dart';
 import '../panels/adjust_panel.dart';
 import '../panels/caption_panel.dart';
@@ -31,6 +32,8 @@ class EditorPanelHost extends StatefulWidget {
   final VoidCallback onPhotosChanged;
   final void Function(LayoutTemplate template) onPickLayout;
   final void Function(SkinDef skin) onPickSkin;
+  final Set<String> lockedSkinIds;
+  final Set<String> lockedTemplateIds;
 
   const EditorPanelHost({
     super.key,
@@ -44,6 +47,8 @@ class EditorPanelHost extends StatefulWidget {
     required this.onPhotosChanged,
     required this.onPickLayout,
     required this.onPickSkin,
+    this.lockedSkinIds = const {},
+    this.lockedTemplateIds = const {},
   });
 
   @override
@@ -104,6 +109,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         templates: c.sameCategoryTemplates,
         activeId: c.layout.id,
         onPick: widget.onPickLayout,
+        lockedTemplateIds: widget.lockedTemplateIds,
       ),
       EditorTool.bingkai => _bingkaiPanel(context, c),
       EditorTool.filter => FilterPanel(
@@ -191,6 +197,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
       onPickSkin: widget.onPickSkin,
       onPickBackground: c.toggleBackground,
       onPickCaptionColor: c.toggleCaptionColor,
+      lockedSkinIds: widget.lockedSkinIds,
     );
   }
 
@@ -213,10 +220,22 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const _PanelHandle(key: ValueKey('panelHandle')),
-              SizedBox(
-                key: const ValueKey('panelContent'),
-                height: panelH,
-                child: _panel(context),
+              AnimatedSize(
+                duration: AppTokens.motionBase,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  key: const ValueKey('panelContent'),
+                  height: panelH,
+                  child: AnimatedSwitcher(
+                    duration: AppTokens.motionFast,
+                    reverseDuration: Duration.zero,
+                    child: KeyedSubtree(
+                      key: ValueKey(c.tool),
+                      child: _panel(context),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

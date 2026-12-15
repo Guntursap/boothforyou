@@ -56,6 +56,7 @@ class PageIntro extends StatelessWidget {
               child: EditorialEnter(
                 active: active,
                 offset: const Offset(0, 0.06),
+                delay: const Duration(milliseconds: 90),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

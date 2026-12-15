@@ -10,6 +10,34 @@ radiusCard = 16.0
 pad = 20.0
 ```
 
+### Tabel token (`lib/core/theme/app_tokens.dart`)
+
+| Token | Nilai | Dipakai untuk |
+|-------|-------|---------------|
+| `fontTitle` | 26.0 | Judul halaman (Home) |
+| `fontSection` | 16.0 | Judul sheet/dialog |
+| `fontBody` | 15.0 | Label utama baris/kategori |
+| `fontMeta` | 13.0 | Subjudul/metadata |
+| `fontMicro` | 12.0 | Caption kecil |
+| `gapS` | 4.0 | Jarak rapat ikon-teks |
+| `gap` | 8.0 | Jarak standar |
+| `gapL` | 16.0 | Jarak antar bagian |
+| `motionFast` | 120 ms | Hover/tekan, crossfade tool |
+| `motionBase` | 200 ms | Tinggi panel, crossfade carousel |
+| `motionSlow` | 320 ms | Stagger grid Home |
+
+### API widget animasi
+
+- `PressScale({Widget child, double scale = 0.97})`
+  — mengecilkan isi saat ditekan lewat `Listener` + `AnimatedScale`,
+  tanpa merebut tap dari `InkWell` di dalamnya. Contoh:
+  ```dart
+  PressScale(child: InkWell(onTap: open, child: card))
+  ```
+- `SpecialBadge({required bool locked})`
+  — lingkaran 18 dp: `Icons.lock` saat terkunci, `Icons.favorite` putih di
+  merah `#E64650` saat terbuka. `Semantics(label: tr(context,'specialSkin'))`.
+
 Lainnya (dari `app_theme.dart`, jangan ubah tanpa update file ini):
 button tinggi 60, font 19 bold, radius 16, full-width
 (`minimumSize: Size(double.infinity, 60)`).

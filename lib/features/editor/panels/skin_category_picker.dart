@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/catalogue_repository.dart';
 import '../../../core/catalogue/models.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/strings.dart';
 import 'common/skin_thumb_mini.dart';
 import 'skin_category_sheet.dart';
@@ -96,14 +97,16 @@ class SkinCategoryPicker extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppTokens.fontBody,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
             Text(
               '${selected == downloadedSkinFilterId ? remoteCount : counts[selected] ?? 0}',
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                  fontSize: AppTokens.fontMeta,
+                  color: scheme.onSurfaceVariant),
             ),
             const SizedBox(width: 4),
             Icon(
