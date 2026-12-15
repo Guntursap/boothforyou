@@ -57,7 +57,8 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
   /// Batas atas tinggi panel sebagai bagian dari tinggi layar.
   static const _maxScreenFraction = 0.45;
 
-  /// Theme terpilih di baris chip Bingkai; `'all'` = tanpa saring.
+  /// Theme terpilih di tombol kategori Bingkai; `'all'` = tanpa saring.
+  /// Diingat selama editor terbuka (ganti tool tidak mereset).
   String _skinTheme = 'all';
 
   /// Tinggi panel per tool. Baris opsional ikut menentukan tinggi (baris
@@ -68,7 +69,7 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
         EditorTool.foto => 120,
         // pad 10 + judul 21 + pad 8 + tile 100 + 4 + teks 18 + pad 10.
         EditorTool.layout => 171,
-        // chip tema 44 + pad 8 + carousel 140 + 2 baris warna (80 + 87)
+        // tombol kategori 44 + pad 8 + carousel 140 + 2 baris warna (80 + 87)
         // + pad bawah 12; tanpa caption baris warna tanggal hilang.
         EditorTool.bingkai => c.layout.caption != null ? 371 : 284,
         // strip 84 + 2 + label 18 + pad 8/4 + slider row 48 + bottom pad 8.
@@ -149,19 +150,28 @@ class _EditorPanelHostState extends State<EditorPanelHost> {
     };
   }
 
-  /// Carousel Bingkai + baris chip theme. Theme terpilih yang tidak ada
+  /// Carousel Bingkai + tombol kategori theme. Theme terpilih yang tidak ada
   /// lagi (mis. skin unduhan berubah setelah sync) jatuh ke 'all'.
   Widget _bingkaiPanel(BuildContext context, EditorController c) {
+    final season = widget.catalogue.activeEvent(DateTime.now())?.season;
+    final allSkins = widget.catalogue.bingkaiSkins(season);
+    final counts = <String, int>{'all': allSkins.length};
+    for (final s in allSkins) {
+      if (s.theme.isEmpty) continue;
+      counts.update(s.theme, (v) => v + 1, ifAbsent: () => 1);
+    }
+    final remoteCount = [for (final s in allSkins) if (s.isRemote) s].length;
     final themes = ['all', ...widget.catalogue.skinThemes];
-    final theme = themes.contains(_skinTheme) ? _skinTheme : 'all';
+    final canPickRemote =
+        _skinTheme == downloadedSkinFilterId && remoteCount > 0;
+    final theme = themes.contains(_skinTheme) || canPickRemote
+        ? _skinTheme
+        : 'all';
     return SkinPanel(
-      skins: filterSkinsByTheme(
-        widget.catalogue.bingkaiSkins(
-          widget.catalogue.activeEvent(DateTime.now())?.season,
-        ),
-        theme,
-      ),
+      skins: filterSkinsByTheme(allSkins, theme),
       themes: themes,
+      themeCounts: counts,
+      remoteCount: remoteCount,
       selectedTheme: theme,
       onPickTheme: (t) => setState(() => _skinTheme = t),
       activeSkinId: c.skin.id,

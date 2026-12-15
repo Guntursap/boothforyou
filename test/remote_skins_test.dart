@@ -177,7 +177,25 @@ void main() {
     // Id bundled menang: body API tidak menimpa skin bawaan.
     expect(merged.skinById('plain')!.name, bundled.skinById('plain')!.name);
     expect(merged.skinById('remote_x'), isNotNull);
-    expect(merged.skinThemes, contains('remote'));
+    // Theme placeholder API ('remote') tidak jadi kategori sendiri: skin
+    // unduhan masuk 'basic' dan ditandai remote.
+    expect(merged.skinThemes, isNot(contains('remote')));
+    final x = merged.skinById('remote_x')!;
+    expect(x.theme, 'basic');
+    expect(x.isRemote, isTrue);
+    expect(merged.skinById('plain')!.isRemote, isFalse);
+  });
+
+  test('theme unduhan yang sudah ada tetap dipakai', () async {
+    final merged = await loadCatalogue(
+      extraSkins: [
+        SkinDef.fromJson(
+          {'id': 'remote_h', 'name': 'Harvest', 'theme': 'thanksgiving'},
+        ),
+      ],
+    );
+    expect(merged.skinById('remote_h')!.theme, 'thanksgiving');
+    expect(merged.skinById('remote_h')!.isRemote, isTrue);
   });
 
   test('filterSkinsByTheme menyaring tanpa mengubah urutan', () {
@@ -189,5 +207,25 @@ void main() {
     expect([for (final s in filterSkinsByTheme(skins, 'batik')) s.id], ['a', 'c']);
     expect(filterSkinsByTheme(skins, 'all'), hasLength(3));
     expect(filterSkinsByTheme(skins, 'missing'), isEmpty);
+    final remote = SkinDef.fromJson({
+      'id': 'r',
+      'name': 'R',
+      'theme': 'batik',
+    });
+    final mixed = [
+      ...skins,
+      SkinDef(
+        id: remote.id,
+        name: remote.name,
+        theme: remote.theme,
+        isPro: false,
+        isRemote: true,
+        raw: remote.raw,
+      ),
+    ];
+    expect(
+      [for (final s in filterSkinsByTheme(mixed, downloadedSkinFilterId)) s.id],
+      ['r'],
+    );
   });
 }

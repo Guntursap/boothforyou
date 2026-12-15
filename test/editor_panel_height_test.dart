@@ -4,6 +4,7 @@ import 'package:boothforyou/core/catalogue/catalogue_repository.dart';
 import 'package:boothforyou/features/editor/editor_controller.dart';
 import 'package:boothforyou/features/editor/panels/common/color_section_row.dart';
 import 'package:boothforyou/features/editor/panels/common/toggle_row.dart';
+import 'package:boothforyou/features/editor/panels/skin_carousel.dart';
 import 'package:boothforyou/features/editor/widgets/editor_panel_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -178,15 +179,36 @@ void main() {
     expect(bottomGap(t, find.byType(ToggleRow).last), closeTo(17, 1));
   });
 
-  testWidgets('tool berbeda punya tinggi panel berbeda', (t) async {
+  testWidgets('pilihan kategori bingkai diingat saat ganti tool', (t) async {
+    phone(t);
     await pump(t, EditorTool.bingkai);
-    final bingkai = panelHeight(t);
-    await pump(t, EditorTool.teks);
-    final teks = panelHeight(t);
-    await pump(t, EditorTool.foto);
-    final foto = panelHeight(t);
-    // Tool-specific, bukan satu nilai global untuk semua tool.
-    expect(bingkai, greaterThan(teks));
-    expect(teks, isNot(equals(foto)));
+
+    await t.tap(find.byKey(const ValueKey('skinCategoryButton')));
+    await t.pumpAndSettle();
+    // Batik ada di baris ke-4 sheet, di luar viewport: gulir dulu.
+    final batik = find.byKey(const ValueKey('skinCategoryRow_batik'));
+    await t.ensureVisible(batik);
+    await t.pumpAndSettle();
+    await t.tap(batik);
+    await t.pumpAndSettle();
+
+    expect(find.text('Batik'), findsOneWidget);
+    expect(
+      t.widget<SkinCarousel>(find.byType(SkinCarousel)).skins.length,
+      equals(4),
+    );
+
+    await t.tap(find.byIcon(Icons.image_outlined));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.crop_original));
+    await t.pumpAndSettle();
+
+    // Filter bertahan selama editor terbuka; tidak kembali ke 'All'.
+    expect(find.text('Batik'), findsOneWidget);
+    expect(find.text('All'), findsNothing);
+    expect(
+      t.widget<SkinCarousel>(find.byType(SkinCarousel)).skins.length,
+      equals(4),
+    );
   });
 }

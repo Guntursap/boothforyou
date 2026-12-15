@@ -2,21 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/models.dart';
 import '../../../l10n/strings.dart';
-import '../picker/category_chips.dart';
 import 'common/caption_swatch_preview.dart';
 import 'common/color_section_row.dart';
 import 'skin_carousel.dart';
-import 'skin_theme_label.dart';
+import 'skin_category_picker.dart';
 
-/// Bingkai panel: baris chip kategori (theme) + skin carousel +
+/// Bingkai panel: tombol kategori (theme) + sheet + skin carousel +
 /// Latar/Warna-tanggal overrides. Semua opsi + seleksi dihitung caller
 /// (lihat `EditorController` dan `EditorPanelHost`); panel hanya render +
 /// teruskan tap.
 class SkinPanel extends StatelessWidget {
   final List<SkinDef> skins;
 
-  /// Id theme untuk chip, `'all'` di posisi 0.
+  /// Id theme untuk tombol kategori, `'all'` di posisi 0.
   final List<String> themes;
+
+  /// Jumlah skin per id theme, termasuk `'all'`.
+  final Map<String, int> themeCounts;
+
+  /// Jumlah skin unduhan (API); 0 = baris filter unduhan disembunyikan.
+  final int remoteCount;
   final String selectedTheme;
   final ValueChanged<String> onPickTheme;
   final String activeSkinId;
@@ -35,6 +40,8 @@ class SkinPanel extends StatelessWidget {
     super.key,
     required this.skins,
     required this.themes,
+    required this.themeCounts,
+    required this.remoteCount,
     required this.selectedTheme,
     required this.onPickTheme,
     required this.activeSkinId,
@@ -64,16 +71,25 @@ class SkinPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SkinDef? activeSkin;
+    for (final s in skins) {
+      if (s.id == activeSkinId) {
+        activeSkin = s;
+        break;
+      }
+    }
     return ListView(
       padding: const EdgeInsets.only(bottom: 12),
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 4),
-          child: CategoryChips(
-            labels: themes,
-            titleOf: (id) =>
-                id == 'all' ? tr(context, 'all') : skinThemeLabel(id),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          child: SkinCategoryPicker(
+            themes: themes,
+            counts: themeCounts,
+            remoteCount: remoteCount,
             selected: selectedTheme,
+            activeSkin: activeSkin,
+            layout: layout,
             onPick: onPickTheme,
           ),
         ),
