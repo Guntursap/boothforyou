@@ -115,6 +115,19 @@ List<SkinDef> dedupeSkins(List<SkinDef> ordered) {
   return byId.values.toList();
 }
 
+/// Skin unduhan: ditandai remote, dan theme yang tidak dikenal bundled
+/// (mis. placeholder API `remote`) masuk ke `basic` supaya picker tidak
+/// menampilkan kategori palsu.
+SkinDef _downloaded(SkinDef s, Set<String> bundledThemes) => SkinDef(
+      id: s.id,
+      name: s.name,
+      theme: bundledThemes.contains(s.theme) ? s.theme : 'basic',
+      isPro: s.isPro,
+      isNew: s.isNew,
+      isRemote: true,
+      raw: s.raw,
+    );
+
 Catalogue _parseBundled({
   required Map<String, dynamic> templatesJson,
   required Map<String, dynamic> skinsJson,
@@ -146,10 +159,11 @@ Catalogue _parseBundled({
   // Skin unduhan bersifat aditif: id yang sudah ada di bundled menang,
   // jadi API tidak bisa menimpa skin bawaan.
   final bundledIds = {for (final s in skins) s.id};
+  final bundledThemes = {for (final s in skins) s.theme};
   final mergedSkins = dedupeSkins([
     ...skins,
     for (final s in extraSkins)
-      if (!bundledIds.contains(s.id)) s,
+      if (!bundledIds.contains(s.id)) _downloaded(s, bundledThemes),
   ]);
   final filters = ((filtersJson['filters'] as List?) ?? const [])
       .map((e) => FilterDef.fromJson(e as Map<String, dynamic>))
@@ -176,11 +190,21 @@ Future<Catalogue> loadCatalogue({List<SkinDef> extraSkins = const []}) async =>
       extraSkins: extraSkins,
     );
 
-/// Saring carousel ke satu theme; `'all'` = tanpa saring.
+/// Saring carousel ke satu theme; `'all'` = tanpa saring, dan
+/// [downloadedSkinFilterId] = hanya skin unduhan (bukan kategori theme).
 List<SkinDef> filterSkinsByTheme(List<SkinDef> skins, String theme) =>
-    theme == 'all'
-        ? skins
-        : [
-            for (final s in skins)
-              if (s.theme == theme) s,
-          ];
+    switch (theme) {
+      'all' => skins,
+      downloadedSkinFilterId => [
+          for (final s in skins)
+            if (s.isRemote) s,
+        ],
+      _ => [
+          for (final s in skins)
+            if (s.theme == theme) s,
+        ],
+    };
+
+/// Id filter khusus daftar skin unduhan; tidak pernah muncul sebagai kategori
+/// theme dan tidak bentrok dengan id theme bundled.
+const downloadedSkinFilterId = 'downloaded';
