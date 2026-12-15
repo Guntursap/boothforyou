@@ -2,24 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 
-/// Compact PRO marker for panel minis.
-class ProBadge extends StatelessWidget {
-  const ProBadge({super.key});
+/// Penanda skin kurasi Mode Spesial: hati saat terbuka, gembok saat terkunci.
+class SpecialBadge extends StatelessWidget {
+  final bool locked;
+  const SpecialBadge({super.key, required this.locked});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFA8A25E),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: const Text(
-        'PRO',
-        style: TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.bold,
-          color: Colors.black87,
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: tr(context, 'specialSkin'),
+      child: Container(
+        width: 18,
+        height: 18,
+        decoration: BoxDecoration(
+          color: locked
+              ? scheme.surfaceContainerHighest
+              : const Color(0xFFE64650),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          locked ? Icons.lock : Icons.favorite,
+          size: 11,
+          color: locked ? scheme.onSurface : Colors.white,
         ),
       ),
     );

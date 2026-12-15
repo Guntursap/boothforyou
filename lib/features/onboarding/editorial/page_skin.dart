@@ -81,6 +81,7 @@ class PageSkin extends StatelessWidget {
               child: EditorialEnter(
                 active: active,
                 offset: const Offset(0, 0.10),
+                delay: const Duration(milliseconds: 90),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

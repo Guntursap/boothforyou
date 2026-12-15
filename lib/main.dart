@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/env/app_env.dart';
+import 'core/special/anniversary.dart';
 import 'data/providers/app_providers.dart';
 import 'data/services/preferences_service.dart';
 import 'preview_app.dart';
@@ -57,6 +58,12 @@ void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
         exportFormatProvider.overrideWith(() => Seed(svc.exportFormat)),
         exportSizeProvider.overrideWith(() => Seed(svc.exportSize)),
         themeModeProvider.overrideWith(() => Seed(svc.themeMode)),
+        specialAnniversaryProvider.overrideWith(
+          () => Seed(parseIsoDay(svc.specialAnniversary)),
+        ),
+        specialPinProvider.overrideWith(() => Seed(svc.specialPin)),
+        specialMessageProvider.overrideWith(() => Seed(svc.specialMessage)),
+        specialUnlockedProvider.overrideWith(() => Seed(svc.specialUnlocked)),
         languageChosenProvider.overrideWith(
           () => Seed(forceOnboarding ? false : svc.languageChosen),
         ),

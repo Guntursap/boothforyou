@@ -9,12 +9,14 @@ class LayoutPanel extends StatelessWidget {
   final List<LayoutTemplate> templates;
   final String activeId;
   final void Function(LayoutTemplate) onPick;
+  final Set<String> lockedTemplateIds;
 
   const LayoutPanel({
     super.key,
     required this.templates,
     required this.activeId,
     required this.onPick,
+    this.lockedTemplateIds = const {},
   });
 
   @override
@@ -44,6 +46,7 @@ class LayoutPanel extends StatelessWidget {
               return LayoutTile(
                 template: t,
                 active: t.id == activeId,
+                locked: lockedTemplateIds.contains(t.id),
                 onTap: () => onPick(t),
               );
             },

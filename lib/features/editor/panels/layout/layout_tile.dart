@@ -1,22 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/catalogue/models.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../widgets/strip_thumb.dart';
+import '../../../../widgets/ui/press_scale.dart';
 import '../common/panel_badges.dart';
 import '../common/panel_tile_bg.dart';
 
-/// One layout carousel tile: dressed strip thumb, active ring, PRO badge,
+/// One layout carousel tile: dressed strip thumb, active ring, lock badge
 /// and the photo-count caption.
 class LayoutTile extends StatelessWidget {
   final LayoutTemplate template;
   final bool active;
+  final bool locked;
   final VoidCallback onTap;
 
   const LayoutTile({
     super.key,
     required this.template,
     required this.active,
+    this.locked = false,
     required this.onTap,
   });
 
@@ -30,11 +34,14 @@ class LayoutTile extends StatelessWidget {
     return Semantics(
       label: '${template.name}, $count',
       button: true,
-      child: InkWell(
+      child: PressScale(
+        child: InkWell(
         onTap: onTap,
         child: Column(
           children: [
-            Container(
+            AnimatedContainer(
+              duration: AppTokens.motionFast,
+              curve: Curves.easeOut,
               width: 76,
               height: 100,
               padding: const EdgeInsets.all(6),
@@ -50,11 +57,11 @@ class LayoutTile extends StatelessWidget {
               child: Stack(
                 children: [
                   Center(child: StripThumb(template: template, width: 56)),
-                  if (template.isPro)
+                  if (locked)
                     const Positioned(
                       top: 0,
                       right: 0,
-                      child: ProBadge(),
+                      child: SpecialBadge(locked: true),
                     ),
                 ],
               ),
@@ -72,6 +79,7 @@ class LayoutTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
