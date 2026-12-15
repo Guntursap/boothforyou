@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,78 +114,80 @@ final specialHttpClientProvider = Provider<http.Client>((ref) {
   return client;
 });
 
-/// Poll `GET /v1/special` tiap 5 detik supaya tanggal jadian, PIN, dan pesan
-/// bisa diubah dari server tanpa restart. Nilai lokal dipakai bila API mati.
+/// Long-poll `GET /v1/special/wait`: setiap perubahan dari API langsung
+/// diterapkan, tanpa menunggu interval poll. Nilai lokal hanya cache offline.
 final specialSyncProvider =
     NotifierProvider<SpecialSyncController, int>(SpecialSyncController.new);
 
 class SpecialSyncController extends Notifier<int> {
-  static const pollInterval = Duration(seconds: 5);
-
-  Timer? _timer;
-  bool _busy = false;
   bool _disposed = false;
 
   @override
   int build() {
     final base = ref.watch(envProvider).skinsApiBase;
-    ref.onDispose(() {
-      _disposed = true;
-      _timer?.cancel();
-    });
+    ref.onDispose(() => _disposed = true);
     if (base.isEmpty) return 0;
     final sync = SpecialSync(
       base: base,
       client: ref.read(specialHttpClientProvider),
     );
-    _poll(sync);
-    _timer = Timer.periodic(pollInterval, (_) => _poll(sync));
+    _run(sync);
     return 0;
   }
 
-  Future<void> _poll(SpecialSync sync) async {
-    if (_busy || _disposed) return;
-    _busy = true;
-    try {
-      final cfg = await sync.fetch();
-      if (cfg != null && !_disposed) await _apply(cfg);
-    } finally {
-      _busy = false;
+  Future<void> _run(SpecialSync sync) async {
+    var version = -1;
+    while (!_disposed) {
+      SpecialSnapshot? snap;
+      try {
+        snap = version < 0
+            ? await sync.fetch()
+            : await sync.wait(since: version) ?? await sync.fetch();
+      } catch (_) {
+        // Jaringan mati: coba lagi tanpa menghapus cache lokal.
+      }
+      if (_disposed) return;
+      if (snap == null) {
+        await Future<void>.delayed(const Duration(seconds: 3));
+        continue;
+      }
+      version = snap.version;
+      await _apply(snap.config);
+      // Server lama tanpa header versi: fallback polling lambat.
+      if (version < 0 && !_disposed) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+      }
     }
   }
 
   Future<void> _apply(SpecialConfig cfg) async {
     final prefs = ref.read(prefsServiceProvider);
-    if (cfg.hasAnniversary) {
-      final next = parseIsoDay(cfg.anniversary);
-      final iso = next == null ? '' : formatIsoDay(next);
-      if (prefs.specialAnniversary != iso) {
-        await prefs.setSpecialAnniversary(iso);
-      }
-      if (!_disposed && ref.read(specialAnniversaryProvider) != next) {
-        ref.read(specialAnniversaryProvider.notifier).value = next;
+
+    final iso = cfg.anniversary == null ? '' : formatIsoDay(cfg.anniversary!);
+    if (prefs.specialAnniversary != iso) {
+      await prefs.setSpecialAnniversary(iso);
+    }
+    if (!_disposed && ref.read(specialAnniversaryProvider) != cfg.anniversary) {
+      ref.read(specialAnniversaryProvider.notifier).value = cfg.anniversary;
+    }
+
+    final pinChanged = prefs.specialPin != cfg.pin;
+    if (pinChanged) {
+      await prefs.setSpecialPin(cfg.pin);
+      if (prefs.specialUnlocked) await prefs.setSpecialUnlocked(false);
+      if (!_disposed) {
+        ref.read(specialUnlockedProvider.notifier).value = false;
       }
     }
-    if (cfg.hasPin) {
-      final changed = prefs.specialPin != cfg.pin;
-      if (changed) {
-        await prefs.setSpecialPin(cfg.pin);
-        if (prefs.specialUnlocked) await prefs.setSpecialUnlocked(false);
-        if (!_disposed) {
-          ref.read(specialUnlockedProvider.notifier).value = false;
-        }
-      }
-      if (!_disposed && ref.read(specialPinProvider) != cfg.pin) {
-        ref.read(specialPinProvider.notifier).value = cfg.pin;
-      }
+    if (!_disposed && ref.read(specialPinProvider) != cfg.pin) {
+      ref.read(specialPinProvider.notifier).value = cfg.pin;
     }
-    if (cfg.hasMessage) {
-      if (prefs.specialMessage != cfg.message) {
-        await prefs.setSpecialMessage(cfg.message);
-      }
-      if (!_disposed && ref.read(specialMessageProvider) != cfg.message) {
-        ref.read(specialMessageProvider.notifier).value = cfg.message;
-      }
+
+    if (prefs.specialMessage != cfg.message) {
+      await prefs.setSpecialMessage(cfg.message);
+    }
+    if (!_disposed && ref.read(specialMessageProvider) != cfg.message) {
+      ref.read(specialMessageProvider.notifier).value = cfg.message;
     }
   }
 }
