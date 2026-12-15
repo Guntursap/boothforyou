@@ -12,6 +12,7 @@ import '../../core/env/app_env.dart';
 import '../../core/image/photo_capture.dart';
 import '../../core/image/photo_import.dart';
 import '../../core/render/photo_adjust.dart';
+import '../../core/special/anniversary.dart';
 import '../../core/widgets/rename_project_dialog.dart';
 import '../../data/models/project.dart';
 import '../../data/providers/app_providers.dart';
@@ -19,6 +20,7 @@ import '../../data/repositories/project_photos.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../l10n/strings.dart';
 import '../capture/booth_capture.dart';
+import '../settings/special_lock_sheet.dart';
 import 'editor_controller.dart';
 import 'editor_export.dart';
 import 'widgets/editor_app_bar.dart';
@@ -290,6 +292,16 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   Widget build(BuildContext context) {
     final storedName = ref.watch(projectsProvider.select(_storedName));
+    final locked = specialLocked(
+      pin: ref.watch(specialPinProvider),
+      unlocked: ref.watch(specialUnlockedProvider),
+    );
+    final lockedSkinIds = locked
+        ? lockedSkinIdsFor([for (final s in widget.catalogue.skins) s.id])
+        : const <String>{};
+    final lockedLayoutIds = locked
+        ? lockedTemplateIdsFor([for (final t in widget.catalogue.templates) t.id])
+        : const <String>{};
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
@@ -316,6 +328,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   boundaryKey: _boundary,
                   onCropChanged: _onCropChanged,
                   exporting: _exporting,
+                  heroTag: 'project-${widget.projectId}',
                 ),
               ),
               EditorPanelHost(
@@ -327,8 +340,26 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 onCrop: _cropSelected,
                 onReset: _resetSelected,
                 onPhotosChanged: _syncProjectPhotos,
-                onPickLayout: _pickLayout,
-                onPickSkin: _pickSkin,
+                onPickLayout: (t) async {
+                  if (lockedLayoutIds.contains(t.id) && t.id != _c.layout.id) {
+                    await showSpecialLockSheet(context, ref);
+                    if (!context.mounted || !ref.read(specialUnlockedProvider)) {
+                      return;
+                    }
+                  }
+                  _pickLayout(t);
+                },
+                onPickSkin: (s) async {
+                  if (lockedSkinIds.contains(s.id) && s.id != _c.skin.id) {
+                    await showSpecialLockSheet(context, ref);
+                    if (!context.mounted || !ref.read(specialUnlockedProvider)) {
+                      return;
+                    }
+                  }
+                  _pickSkin(s);
+                },
+                lockedSkinIds: lockedSkinIds,
+                lockedTemplateIds: lockedLayoutIds,
               ),
             ],
           ),

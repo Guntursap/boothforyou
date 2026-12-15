@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_tokens.dart';
+import '../widgets/ui/press_scale.dart';
 
 /// Vertical project card: preview + title + subtitle, optional "..." menu.
 /// Preview is a caller-built widget (home passes the dressed
@@ -23,7 +24,8 @@ class ProjectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
+      child: InkWell(
       borderRadius:
           BorderRadius.circular(AppTokens.radiusCard),
       onTap: onOpen,
@@ -102,6 +104,7 @@ class ProjectTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

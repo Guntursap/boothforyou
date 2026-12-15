@@ -18,12 +18,16 @@ class Catalogue {
   final List<FilterDef> filters;
   final List<BoothEvent> events;
   final Map<String, String> aliases;
+
+  /// Skin kurasi Mode Spesial; dari `assets/templates/special.json`.
+  final Set<String> specialSkinIds;
   const Catalogue({
     required this.templates,
     required this.skins,
     required this.filters,
     required this.events,
     required this.aliases,
+    this.specialSkinIds = const {},
   });
 
   String resolveId(String id) => aliases[id] ?? id;
@@ -103,6 +107,15 @@ Future<Map<String, dynamic>> _bundledJson(String path) async {
   return jsonDecode(s) as Map<String, dynamic>;
 }
 
+/// File katalog opsional: hilang/rusak → map kosong.
+Future<Map<String, dynamic>> _optionalJson(String path) async {
+  try {
+    return await _bundledJson(path);
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// One entry per skin id. [ordered] is the desired carousel order
 /// (Play: themes.json first, then skins.json-only); on id conflict the
 /// later body wins while the first position is kept.
@@ -134,6 +147,7 @@ Catalogue _parseBundled({
   required Map<String, dynamic> themesJson,
   required Map<String, dynamic> filtersJson,
   required Map<String, dynamic> eventsJson,
+  Map<String, dynamic> specialJson = const {},
   List<SkinDef> extraSkins = const [],
 }) {
   final aliases = <String, String>{};
@@ -171,12 +185,17 @@ Catalogue _parseBundled({
   final events = ((eventsJson['events'] as List?) ?? const [])
       .map((e) => BoothEvent.fromJson(e as Map<String, dynamic>))
       .toList();
+  final specialIds = {
+    for (final id in (specialJson['skins'] as List? ?? const []))
+      id.toString()
+  };
   return Catalogue(
     templates: templates,
     skins: mergedSkins,
     filters: filters,
     events: events,
     aliases: aliases,
+    specialSkinIds: specialIds,
   );
 }
 
@@ -187,6 +206,7 @@ Future<Catalogue> loadCatalogue({List<SkinDef> extraSkins = const []}) async =>
       themesJson: await _bundledJson('assets/templates/skins/themes.json'),
       filtersJson: await _bundledJson('assets/templates/filters.json'),
       eventsJson: await _bundledJson('assets/templates/events.json'),
+      specialJson: await _optionalJson('assets/templates/special.json'),
       extraSkins: extraSkins,
     );
 

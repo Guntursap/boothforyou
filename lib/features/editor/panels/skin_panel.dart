@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/models.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/strings.dart';
 import 'common/caption_swatch_preview.dart';
 import 'common/color_section_row.dart';
@@ -35,6 +36,7 @@ class SkinPanel extends StatelessWidget {
   final void Function(SkinDef) onPickSkin;
   final void Function(Color) onPickBackground;
   final void Function(Color) onPickCaptionColor;
+  final Set<String> lockedSkinIds;
 
   const SkinPanel({
     super.key,
@@ -55,6 +57,7 @@ class SkinPanel extends StatelessWidget {
     required this.onPickSkin,
     required this.onPickBackground,
     required this.onPickCaptionColor,
+    this.lockedSkinIds = const {},
   });
 
   /// Pill background of the active skin (`plate.color`); legacy skins ship
@@ -93,11 +96,16 @@ class SkinPanel extends StatelessWidget {
             onPick: onPickTheme,
           ),
         ),
-        SkinCarousel(
-          skins: skins,
-          activeSkinId: activeSkinId,
-          layout: layout,
-          onPickSkin: onPickSkin,
+        AnimatedSwitcher(
+          duration: AppTokens.motionBase,
+          child: SkinCarousel(
+            key: ValueKey(selectedTheme),
+            skins: skins,
+            activeSkinId: activeSkinId,
+            layout: layout,
+            onPickSkin: onPickSkin,
+            lockedSkinIds: lockedSkinIds,
+          ),
         ),
         ColorSectionRow(
           title: tr(context, 'bgTitle'),

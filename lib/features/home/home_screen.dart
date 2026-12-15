@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../components/empty_state.dart';
+import '../../core/special/anniversary.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../data/repositories/project_repository.dart';
@@ -56,14 +57,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr(context, 'homeTitle'),
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(context, 'homeTitle'),
+                        style: TextStyle(
+                          fontSize: AppTokens.fontTitle,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      if (ref.watch(specialAnniversaryProvider) != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppTokens.gapS),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.favorite,
+                                size: 14,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const SizedBox(width: AppTokens.gapS),
+                              Text(
+                                tr(context, 'daysTogetherCount').replaceAll(
+                                  '{n}',
+                                  '${daysTogether(ref.watch(specialAnniversaryProvider)!, DateTime.now())}',
+                                ),
+                                style: TextStyle(
+                                  fontSize: AppTokens.fontMeta,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                   const Spacer(),
                   IconButton(

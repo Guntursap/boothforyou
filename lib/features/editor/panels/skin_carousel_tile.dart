@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/models.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../widgets/ui/press_scale.dart';
 import 'common/panel_badges.dart';
 import 'common/skin_thumb_mini.dart';
 
@@ -10,6 +12,7 @@ class SkinCarouselTile extends StatelessWidget {
   final LayoutTemplate layout;
   final SkinDef skin;
   final bool active;
+  final bool locked;
   final VoidCallback onTap;
 
   /// Ring tile aktif, terukur di panel original.
@@ -24,12 +27,14 @@ class SkinCarouselTile extends StatelessWidget {
     required this.layout,
     required this.skin,
     required this.active,
+    this.locked = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
+      child: InkWell(
       onTap: onTap,
       child: SizedBox(
         width: tileW,
@@ -41,7 +46,9 @@ class SkinCarouselTile extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Container(
+                  AnimatedContainer(
+                    duration: AppTokens.motionFast,
+                    curve: Curves.easeOut,
                     width: tileW,
                     height: tileH,
                     padding: const EdgeInsets.all(2),
@@ -60,7 +67,9 @@ class SkinCarouselTile extends StatelessWidget {
                   if (active)
                     Positioned.fill(
                       child: IgnorePointer(
-                        child: DecoratedBox(
+                        child: AnimatedContainer(
+                          duration: AppTokens.motionFast,
+                          curve: Curves.easeOut,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: green, width: 2),
@@ -74,7 +83,13 @@ class SkinCarouselTile extends StatelessWidget {
                       left: 0,
                       child: RemoteBadge(),
                     ),
-                  if (skin.isNew)
+                  if (locked)
+                    const Positioned(
+                      top: 0,
+                      right: 0,
+                      child: SpecialBadge(locked: true),
+                    )
+                  else if (skin.isNew)
                     const Positioned(
                       top: 0,
                       right: 0,
@@ -90,7 +105,7 @@ class SkinCarouselTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppTokens.fontMeta,
                 fontWeight: active ? FontWeight.w600 : FontWeight.normal,
                 color: active
                     ? green
@@ -99,6 +114,7 @@ class SkinCarouselTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

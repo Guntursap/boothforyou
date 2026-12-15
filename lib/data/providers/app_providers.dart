@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/catalogue/catalogue_repository.dart';
 import '../../core/catalogue/skin_cache.dart';
 import '../../core/catalogue/skin_sync.dart';
 import '../../core/env/app_env.dart';
+import '../../core/special/anniversary.dart';
+import '../../core/special/special_sync.dart';
 import '../../l10n/strings.dart';
 import '../services/preferences_service.dart';
 
@@ -67,6 +71,15 @@ final exportSizeProvider =
 final themeModeProvider =
     NotifierProvider<Seed<String>, String>(() => Seed('dark'));
 
+final specialAnniversaryProvider =
+    NotifierProvider<Seed<DateTime?>, DateTime?>(() => Seed(null));
+final specialPinProvider =
+    NotifierProvider<Seed<String>, String>(() => Seed(''));
+final specialMessageProvider =
+    NotifierProvider<Seed<String>, String>(() => Seed(''));
+final specialUnlockedProvider =
+    NotifierProvider<Seed<bool>, bool>(() => Seed(false));
+
 /// Single-flight bundled catalogue + skin unduhan dari cache disk. Semua
 /// screen watch ini, bukan `loadCatalogue()` sendiri. Refresh paksa:
 /// `ref.invalidate(catalogueProvider)`.
@@ -94,3 +107,86 @@ final skinSyncProvider = FutureProvider<void>((ref) async {
     sync.close();
   }
 });
+
+/// Client HTTP untuk sync Mode Spesial; bisa di-override di test.
+final specialHttpClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
+/// Poll `GET /v1/special` tiap 5 detik supaya tanggal jadian, PIN, dan pesan
+/// bisa diubah dari server tanpa restart. Nilai lokal dipakai bila API mati.
+final specialSyncProvider =
+    NotifierProvider<SpecialSyncController, int>(SpecialSyncController.new);
+
+class SpecialSyncController extends Notifier<int> {
+  static const pollInterval = Duration(seconds: 5);
+
+  Timer? _timer;
+  bool _busy = false;
+  bool _disposed = false;
+
+  @override
+  int build() {
+    final base = ref.watch(envProvider).skinsApiBase;
+    ref.onDispose(() {
+      _disposed = true;
+      _timer?.cancel();
+    });
+    if (base.isEmpty) return 0;
+    final sync = SpecialSync(
+      base: base,
+      client: ref.read(specialHttpClientProvider),
+    );
+    _poll(sync);
+    _timer = Timer.periodic(pollInterval, (_) => _poll(sync));
+    return 0;
+  }
+
+  Future<void> _poll(SpecialSync sync) async {
+    if (_busy || _disposed) return;
+    _busy = true;
+    try {
+      final cfg = await sync.fetch();
+      if (cfg != null && !_disposed) await _apply(cfg);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _apply(SpecialConfig cfg) async {
+    final prefs = ref.read(prefsServiceProvider);
+    if (cfg.hasAnniversary) {
+      final next = parseIsoDay(cfg.anniversary);
+      final iso = next == null ? '' : formatIsoDay(next);
+      if (prefs.specialAnniversary != iso) {
+        await prefs.setSpecialAnniversary(iso);
+      }
+      if (!_disposed && ref.read(specialAnniversaryProvider) != next) {
+        ref.read(specialAnniversaryProvider.notifier).value = next;
+      }
+    }
+    if (cfg.hasPin) {
+      final changed = prefs.specialPin != cfg.pin;
+      if (changed) {
+        await prefs.setSpecialPin(cfg.pin);
+        if (prefs.specialUnlocked) await prefs.setSpecialUnlocked(false);
+        if (!_disposed) {
+          ref.read(specialUnlockedProvider.notifier).value = false;
+        }
+      }
+      if (!_disposed && ref.read(specialPinProvider) != cfg.pin) {
+        ref.read(specialPinProvider.notifier).value = cfg.pin;
+      }
+    }
+    if (cfg.hasMessage) {
+      if (prefs.specialMessage != cfg.message) {
+        await prefs.setSpecialMessage(cfg.message);
+      }
+      if (!_disposed && ref.read(specialMessageProvider) != cfg.message) {
+        ref.read(specialMessageProvider.notifier).value = cfg.message;
+      }
+    }
+  }
+}

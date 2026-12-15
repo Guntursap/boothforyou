@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/special/anniversary.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
 import 'settings_pickers.dart';
@@ -49,6 +50,19 @@ class SettingsScreen extends ConsumerWidget {
                       'themeDark',
                 ),
                 onTap: () => pickThemeMode(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SettingsGroup(
+            title: 'SPESIAL',
+            children: [
+              SettingsNavRow(
+                icon: Icons.auto_awesome_outlined,
+                title: tr(context, 'specialMode'),
+                subtitle:
+                    '${ref.watch(catalogueProvider).asData?.value.skins.where((s) => isSkinLocked(s.id)).length ?? 0} ${tr(context, 'specialSkin')}',
+                onTap: () => context.push('/settings/special'),
               ),
             ],
           ),

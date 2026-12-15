@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalogue/catalogue_repository.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/strings.dart';
 import 'skin_theme_label.dart';
 
@@ -69,7 +70,7 @@ class _SkinCategorySheetState extends State<SkinCategorySheet> {
                     child: Text(
                       tr(context, 'skinCategoryTitle'),
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: AppTokens.fontSection,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -161,7 +162,7 @@ class _CategoryRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppTokens.fontBody,
                   fontWeight: FontWeight.w600,
                   color: selected ? scheme.primary : scheme.onSurface,
                 ),
@@ -169,7 +170,9 @@ class _CategoryRow extends StatelessWidget {
             ),
             Text(
               '$count',
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                  fontSize: AppTokens.fontMeta,
+                  color: scheme.onSurfaceVariant),
             ),
           ],
         ),
