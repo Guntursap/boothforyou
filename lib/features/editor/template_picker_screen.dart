@@ -85,7 +85,6 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                         skin: skin,
                         dressed: true,
                         titleOverride: skin.name,
-                        proOverride: skin.isPro,
                       );
                     }
                     return PickerCard(

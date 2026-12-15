@@ -5,9 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/catalogue/catalogue_repository.dart';
 import '../../../core/catalogue/models.dart';
 import '../../../core/env/app_env.dart';
+import '../../../core/special/anniversary.dart';
+import '../../../data/providers/app_providers.dart';
 import '../../../data/repositories/project_repository.dart';
 import '../../../l10n/strings.dart';
-import 'picker_badge.dart';
+import '../../../widgets/ui/press_scale.dart';
+import '../../settings/special_lock_sheet.dart';
+import '../panels/common/panel_badges.dart';
 import 'picker_preview.dart';
 
 /// Kartu picker template: preview + judul + jumlah foto. Tap membuat
@@ -25,9 +29,6 @@ class PickerCard extends ConsumerWidget {
   /// Kartu preset menampilkan nama skin, bukan Classic Strip.
   final String? titleOverride;
 
-  /// Badge PRO kartu preset mengikuti skin, bukan template dasar.
-  final bool? proOverride;
-
   const PickerCard({
     super.key,
     required this.template,
@@ -36,16 +37,24 @@ class PickerCard extends ConsumerWidget {
     required this.skin,
     this.dressed = true,
     this.titleOverride,
-    this.proOverride,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showPro = proOverride ?? template.isPro;
     final title = titleOverride ?? template.name;
-    return InkWell(
-      onTap: () async {
-        final repo = ref.read(projectsProvider.notifier);
+    final locked = specialLocked(
+          pin: ref.watch(specialPinProvider),
+          unlocked: ref.watch(specialUnlockedProvider),
+        ) &&
+        isTemplateLocked(template.id);
+    return PressScale(
+      child: InkWell(
+        onTap: () async {
+          if (locked) {
+            await showSpecialLockSheet(context, ref);
+            return;
+          }
+          final repo = ref.read(projectsProvider.notifier);
         final now = DateTime.now();
         final day = now.day.toString().padLeft(2, '0');
         final month = now.month.toString().padLeft(2, '0');
@@ -85,9 +94,12 @@ class PickerCard extends ConsumerWidget {
                       width: constraints.maxWidth,
                     ),
                   ),
-                  if (showPro)
+                  if (locked)
                     const Positioned(
-                        top: 6, right: 6, child: ProBadge()),
+                      top: 6,
+                      right: 6,
+                      child: SpecialBadge(locked: true),
+                    ),
                 ],
               ),
             ),
@@ -111,6 +123,7 @@ class PickerCard extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

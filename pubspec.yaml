@@ -92,6 +92,7 @@ flutter:
     - assets/templates/skins.json
     - assets/templates/events.json
     - assets/templates/skins/themes.json
+    - assets/templates/special.json
     - assets/templates/events/
     - assets/templates/skins/halloween/
     - assets/templates/skins/kawung/

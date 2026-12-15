@@ -49,4 +49,26 @@ class PreferencesService {
   /// 'system', 'light' or 'dark'. Keep dark as the default.
   String get themeMode => _prefs.getString(_kThemeMode) ?? 'dark';
   Future<void> setThemeMode(String v) => _prefs.setString(_kThemeMode, v);
+
+  static const _kSpecialDate = 'special_anniversary';
+  static const _kSpecialPin = 'special_pin';
+  static const _kSpecialMessage = 'special_message';
+  static const _kSpecialUnlocked = 'special_unlocked';
+
+  /// 'yyyy-MM-dd'; '' = belum diatur.
+  String get specialAnniversary => _prefs.getString(_kSpecialDate) ?? '';
+  Future<void> setSpecialAnniversary(String iso) =>
+      _prefs.setString(_kSpecialDate, iso);
+
+  /// '' atau 4 digit.
+  String get specialPin => _prefs.getString(_kSpecialPin) ?? '';
+  Future<void> setSpecialPin(String pin) => _prefs.setString(_kSpecialPin, pin);
+
+  String get specialMessage => _prefs.getString(_kSpecialMessage) ?? '';
+  Future<void> setSpecialMessage(String m) =>
+      _prefs.setString(_kSpecialMessage, m);
+
+  bool get specialUnlocked => _prefs.getBool(_kSpecialUnlocked) ?? false;
+  Future<void> setSpecialUnlocked(bool v) =>
+      _prefs.setBool(_kSpecialUnlocked, v);
 }

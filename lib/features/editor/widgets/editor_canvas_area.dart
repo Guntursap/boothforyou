@@ -18,12 +18,16 @@ class EditorCanvasArea extends StatelessWidget {
   final void Function(int slot, SlotCrop crop)? onCropChanged;
   final bool exporting;
 
+  /// Hero tag untuk transisi Home → editor; null = tanpa Hero.
+  final String? heroTag;
+
   const EditorCanvasArea({
     super.key,
     required this.controller,
     required this.boundaryKey,
     this.onCropChanged,
     required this.exporting,
+    this.heroTag,
   });
 
   @override
@@ -42,6 +46,41 @@ class EditorCanvasArea extends StatelessWidget {
         var s = vph / preview.canvasH;
         s = math.min(s, vpw / preview.canvasW);
         s = s.clamp(0.05, 4.0);
+        final canvas = TemplateCanvas(
+          hideChrome: exporting,
+          layout: preview,
+          skin: controller.skin,
+          filters: [
+            for (var i = 0; i < preview.slots.length; i++)
+              controller.slotFilter(i),
+          ],
+          adjusts: [
+            for (var i = 0; i < preview.slots.length; i++)
+              controller.slotAdjust(i),
+          ],
+          mirrored: [
+            for (var i = 0; i < preview.slots.length; i++)
+              controller.slotMirrored(i),
+          ],
+          initialCrops: [
+            for (var i = 0; i < preview.slots.length; i++)
+              controller.slotCrop(i),
+          ],
+          onCropChanged: onCropChanged,
+          photos: [
+            for (final f in controller.photos)
+              f == null ? null : PhotoSource.file(f),
+          ],
+          selectedSlot: controller.selected,
+          captionText: controller.captionText(
+            DateTime.now(),
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+          backgroundOverride: controller.backgroundOverride,
+          captionColor: controller.captionColor,
+          onSlotTap: controller.selectSlot,
+          displayWidth: preview.canvasW * s,
+        );
         return SingleChildScrollView(
           padding: EdgeInsets.zero,
           child: ConstrainedBox(
@@ -53,41 +92,9 @@ class EditorCanvasArea extends StatelessWidget {
             child: Center(
               child: RepaintBoundary(
                 key: boundaryKey,
-                child: TemplateCanvas(
-                  hideChrome: exporting,
-                  layout: preview,
-                  skin: controller.skin,
-                  filters: [
-                    for (var i = 0; i < preview.slots.length; i++)
-                      controller.slotFilter(i),
-                  ],
-                  adjusts: [
-                    for (var i = 0; i < preview.slots.length; i++)
-                      controller.slotAdjust(i),
-                  ],
-                  mirrored: [
-                    for (var i = 0; i < preview.slots.length; i++)
-                      controller.slotMirrored(i),
-                  ],
-                  initialCrops: [
-                    for (var i = 0; i < preview.slots.length; i++)
-                      controller.slotCrop(i),
-                  ],
-                  onCropChanged: onCropChanged,
-                  photos: [
-                    for (final f in controller.photos)
-                      f == null ? null : PhotoSource.file(f),
-                  ],
-                  selectedSlot: controller.selected,
-                  captionText: controller.captionText(
-                    DateTime.now(),
-                    locale: Localizations.localeOf(context).languageCode,
-                  ),
-                  backgroundOverride: controller.backgroundOverride,
-                  captionColor: controller.captionColor,
-                  onSlotTap: controller.selectSlot,
-                  displayWidth: preview.canvasW * s,
-                ),
+                child: heroTag == null
+                    ? canvas
+                    : Hero(tag: heroTag!, child: canvas),
               ),
             ),
           ),
