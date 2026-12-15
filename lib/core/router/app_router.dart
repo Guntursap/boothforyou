@@ -15,7 +15,6 @@ import '../../features/onboarding/splash_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
 import '../../features/preview/preview_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../features/settings/special_mode_screen.dart';
 
 /// Meneruskan perubahan gate onboarding ke GoRouter tanpa membangun ulang
 /// router (kalau router dibangun ulang, `initialLocation: '/splash'` tampil
@@ -93,10 +92,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'language',
             builder: (_, _) => const LanguageScreen(settingsMode: true),
-          ),
-          GoRoute(
-            path: 'special',
-            builder: (_, _) => const SpecialModeScreen(),
           ),
         ],
       ),

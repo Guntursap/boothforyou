@@ -6,80 +6,34 @@ import 'package:http/http.dart' as http;
 import 'anniversary.dart';
 
 /// Konfigurasi Mode Spesial dari API (`GET <SKINS_API_BASE>/v1/special`).
-/// Field yang tidak ada di JSON dibiarkan seperti nilai lokal; field kosong
-/// atau `null` berarti menghapus nilai.
+/// API adalah sumber kebenaran: field yang tidak ada berarti kosong.
 class SpecialConfig {
-  final bool hasAnniversary;
-  final String anniversary; // 'yyyy-MM-dd' atau ''
-  final bool hasPin;
+  final DateTime? anniversary;
   final String pin; // '' atau 4 digit
-  final bool hasMessage;
   final String message;
 
   const SpecialConfig({
-    this.hasAnniversary = false,
-    this.anniversary = '',
-    this.hasPin = false,
+    this.anniversary,
     this.pin = '',
-    this.hasMessage = false,
     this.message = '',
   });
 
-  bool get isEmpty => !hasAnniversary && !hasPin && !hasMessage;
-
   factory SpecialConfig.parse(Map<String, dynamic> json) {
-    var hasA = false;
-    var a = '';
-    if (json.containsKey('anniversary')) {
-      final raw = json['anniversary'];
-      final s = raw == null ? '' : raw.toString().trim();
-      if (s.isEmpty) {
-        hasA = true;
-      } else {
-        final d = parseIsoDay(s);
-        // Tanggal rusak diabaikan supaya payload jelek tidak menghapus data.
-        if (d != null) {
-          hasA = true;
-          a = formatIsoDay(d);
-        }
-      }
-    }
-
-    var hasP = false;
-    var p = '';
-    if (json.containsKey('pin')) {
-      final raw = json['pin'];
-      if (raw == null) {
-        hasP = true;
-      } else {
-        final s = raw is int
-            ? raw.toString().padLeft(4, '0')
-            : raw.toString().trim();
-        if (s.isEmpty) {
-          hasP = true;
-        } else if (RegExp(r'^\d{4}$').hasMatch(s)) {
-          hasP = true;
-          p = s;
-        }
-      }
-    }
-
-    var hasM = false;
-    var m = '';
-    if (json.containsKey('message')) {
-      hasM = true;
-      m = json['message']?.toString() ?? '';
-    }
-
+    final rawDate = json['anniversary']?.toString().trim() ?? '';
+    final rawPin = json['pin']?.toString().trim() ?? '';
     return SpecialConfig(
-      hasAnniversary: hasA,
-      anniversary: a,
-      hasPin: hasP,
-      pin: p,
-      hasMessage: hasM,
-      message: m,
+      anniversary: parseIsoDay(rawDate),
+      pin: RegExp(r'^\d{4}$').hasMatch(rawPin) ? rawPin : '',
+      message: json['message']?.toString() ?? '',
     );
   }
+}
+
+class SpecialSnapshot {
+  final int version;
+  final SpecialConfig config;
+
+  const SpecialSnapshot({required this.version, required this.config});
 }
 
 class SpecialSync {
@@ -89,16 +43,30 @@ class SpecialSync {
   final String base;
   final http.Client _client;
 
-  /// null = fitur mati / gagal / payload tidak valid (nilai lokal dipertahankan).
-  Future<SpecialConfig?> fetch() async {
+  /// GET biasa; null = fitur mati / gagal / payload tidak valid.
+  Future<SpecialSnapshot?> fetch() =>
+      _get(Uri.parse('$base/v1/special'), timeout: const Duration(seconds: 10));
+
+  /// Long-poll: server menahan request sampai versi berubah (atau timeout
+  /// 25 detik di server). null = endpoint tidak ada / gagal.
+  Future<SpecialSnapshot?> wait({required int since}) => _get(
+        Uri.parse('$base/v1/special/wait?since=$since'),
+        timeout: const Duration(seconds: 35),
+      );
+
+  Future<SpecialSnapshot?> _get(Uri uri, {required Duration timeout}) async {
     if (base.isEmpty) return null;
     try {
-      final res = await _client.get(Uri.parse('$base/v1/special'));
+      final res = await _client.get(uri).timeout(timeout);
       if (res.statusCode != 200) return null;
       final decoded = jsonDecode(utf8.decode(res.bodyBytes));
       if (decoded is! Map<String, dynamic>) return null;
-      final cfg = SpecialConfig.parse(decoded);
-      return cfg.isEmpty ? null : cfg;
+      final version =
+          int.tryParse(res.headers['x-special-version'] ?? '') ?? -1;
+      return SpecialSnapshot(
+        version: version,
+        config: SpecialConfig.parse(decoded),
+      );
     } catch (err) {
       debugPrint('special sync gagal: $err');
       return null;
