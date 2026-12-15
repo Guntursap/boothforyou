@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/strings.dart';
+
 /// Compact PRO marker for panel minis.
 class ProBadge extends StatelessWidget {
   const ProBadge({super.key});
@@ -18,6 +20,31 @@ class ProBadge extends StatelessWidget {
           fontSize: 9,
           fontWeight: FontWeight.bold,
           color: Colors.black87,
+        ),
+      ),
+    );
+  }
+}
+
+/// Penanda skin unduhan (dari API, bukan bundled).
+class RemoteBadge extends StatelessWidget {
+  const RemoteBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: tr(context, 'skinRemote'),
+      child: Container(
+        width: 18,
+        height: 18,
+        decoration: const BoxDecoration(
+          color: Color(0xFF5A8CF0),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.cloud_download_outlined,
+          size: 11,
+          color: Colors.black,
         ),
       ),
     );
