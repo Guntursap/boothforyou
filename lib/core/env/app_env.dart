@@ -12,11 +12,15 @@ class AppEnv {
   /// Kosong = fitur mati; app hanya memakai skin bundled.
   final String skinsApiBase;
 
+  /// Repo GitHub (`owner/name`) sumber rilis APK. Kosong = fitur update mati.
+  final String appUpdateRepo;
+
   const AppEnv({
     required this.sentryDsn,
     required this.sentryTracesRate,
     required this.debugOverlay,
     this.skinsApiBase = '',
+    this.appUpdateRepo = '',
   });
 
   factory AppEnv.fromDotEnv() {
@@ -27,6 +31,7 @@ class AppEnv {
       debugOverlay:
           (dotenv.env['DEBUG_OVERLAY'] ?? 'false').toLowerCase() == 'true',
       skinsApiBase: dotenv.env['SKINS_API_BASE'] ?? '',
+      appUpdateRepo: dotenv.env['APP_UPDATE_REPO'] ?? '',
     );
   }
 }

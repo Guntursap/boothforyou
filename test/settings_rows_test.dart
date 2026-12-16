@@ -1,4 +1,6 @@
+import 'package:boothforyou/core/env/app_env.dart';
 import 'package:boothforyou/core/theme/app_theme.dart';
+import 'package:boothforyou/data/providers/app_providers.dart';
 import 'package:boothforyou/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,13 @@ void main() {
   testWidgets('baris About yang tersisa', (t) async {
     await t.pumpWidget(
       ProviderScope(
+        overrides: [
+          envProvider.overrideWithValue(const AppEnv(
+            sentryDsn: '',
+            sentryTracesRate: 0,
+            debugOverlay: false,
+          )),
+        ],
         child: MaterialApp(
           theme: buildAppTheme(Brightness.light),
           locale: const Locale('id'),

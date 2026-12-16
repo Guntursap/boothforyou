@@ -44,6 +44,13 @@ class PreferencesService {
   String get exportSize => _prefs.getString(_kExportSize) ?? 'medsos';
   Future<void> setExportSize(String v) => _prefs.setString(_kExportSize, v);
 
+  static const _kUpdateSkippedTag = 'update_skipped_tag';
+
+  /// Tag rilis yang user pilih "Lewati versi ini"; '' = tidak ada.
+  String get updateSkippedTag => _prefs.getString(_kUpdateSkippedTag) ?? '';
+  Future<void> setUpdateSkippedTag(String tag) =>
+      _prefs.setString(_kUpdateSkippedTag, tag);
+
   static const _kThemeMode = 'theme_mode';
 
   /// 'system', 'light' or 'dark'. Keep dark as the default.

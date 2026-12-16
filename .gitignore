@@ -47,6 +47,9 @@ app.*.map.json
 # Local env carries real keys (see .env.example); never commit it.
 .env
 
+# Android release signing (keystore + password); never commit.
+android/key.properties
+
 # Tooling artifacts (graphify-out/ IS tracked on purpose: audit evidence).
 .mimocode/
 /android/build/
