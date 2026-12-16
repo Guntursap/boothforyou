@@ -12,6 +12,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      # .env gitignored tapi terdaftar sebagai asset di pubspec; build gagal
+      # tanpanya. Semua key punya default di kode, jadi contoh cukup.
+      - run: cp .env.example .env
       - run: flutter pub get
       - run: flutter analyze lib test
       - run: flutter test
