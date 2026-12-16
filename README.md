@@ -10,7 +10,7 @@ seasonal skins, grade with LUT filters, export a strip.
 - State: Riverpod 3 + GoRouter (`/splash → /language → /welcome → /home`)
 
 Agent docs: `AGENTS.md` (aturan kerja), `docs/ARCHITECTURE.md` (alur data),
-`docs/DESIGN_SYSTEM.md` (UI).
+`docs/DESIGN_SYSTEM.md` (UI), `docs/DEPLOY.md` (rilis APK + update Android).
 
 ## Setup
 
@@ -35,6 +35,7 @@ flutter test               # unit + widget suites, incl. boot smoke test
 - `AGENTS.md` — source of truth for AI agents (commands, architecture,
   conventions, reusability contract). Read it first.
 - `docs/DESIGN_SYSTEM.md` — theme tokens + component API.
+- `docs/DEPLOY.md` — rilis APK + self-update Android via GitHub Releases.
 - `docs/REUSE_AUDIT.md` — per-component reuse status.
 - `lib/core/image/` — image services (`ImageLoader`, `PhotoSource`,
   `PhotoImageCache`, `PhotoCapture`, `photo_import`).

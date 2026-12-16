@@ -73,6 +73,10 @@ flutter run --dart-define=FORCE_ONBOARDING=true   # debug gate onboarding tanpa 
 `.env` dibundle sebagai asset; semua key punya default kode (`AppEnv`), app tetap
 jalan tanpa `.env`.
 
+Rilis APK + update Android: ikuti `docs/DEPLOY.md` (keystore
+`android/key.properties`, tag `vX.Y.Z+B`, GitHub Release + digest SHA-256,
+`.env` `APP_UPDATE_REPO`).
+
 ## 5. Arsitektur
 
 ```

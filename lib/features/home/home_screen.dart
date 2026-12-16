@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../components/empty_state.dart';
 import '../../core/special/anniversary.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/update/update_controller.dart';
+import '../../core/update/update_sheet.dart';
 import '../../data/providers/app_providers.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../l10n/strings.dart';
@@ -26,6 +28,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _promoArmed = true;
+  bool _updateCheckArmed = true;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +41,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         maybeShowEventPromo(context, event, ref.read(prefsServiceProvider));
+      });
+    }
+    if (_updateCheckArmed) {
+      _updateCheckArmed = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final release = await ref
+            .read(appUpdateControllerProvider.notifier)
+            .checkOnStart();
+        if (release != null && context.mounted) {
+          showUpdateSheet(context, auto: true);
+        }
       });
     }
     return Scaffold(
