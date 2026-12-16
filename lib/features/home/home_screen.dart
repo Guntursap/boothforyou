@@ -6,7 +6,8 @@ import '../../components/empty_state.dart';
 import '../../core/special/anniversary.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/update/update_controller.dart';
-import '../../core/update/update_sheet.dart';
+import '../../core/update/update_hint_button.dart';
+import '../../core/update/update_page.dart';
 import '../../data/providers/app_providers.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../l10n/strings.dart';
@@ -51,7 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             .read(appUpdateControllerProvider.notifier)
             .checkOnStart();
         if (release != null && context.mounted) {
-          showUpdateSheet(context, auto: true);
+          openUpdatePage(context, auto: true);
         }
       });
     }
@@ -114,6 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                   const Spacer(),
+                  const UpdateHintButton(),
                   IconButton(
                     icon: const Icon(Icons.settings_outlined),
                     color: Theme.of(context).colorScheme.onSurface,

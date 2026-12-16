@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/env/app_env.dart';
 import 'core/special/anniversary.dart';
+import 'core/update/update_controller.dart';
+import 'core/update/update_debug.dart';
 import 'data/providers/app_providers.dart';
 import 'data/services/preferences_service.dart';
 import 'preview_app.dart';
@@ -70,6 +72,13 @@ void _run(AppEnv env, PreferencesService svc, SharedPreferences prefs) {
         onboardingDoneProvider.overrideWith(
           () => Seed(forceOnboarding ? false : svc.onboardingDone),
         ),
+        // Debug UI update tanpa GitHub: `--dart-define=UPDATE_DEBUG=found`
+        // (lihat lib/core/update/update_debug.dart). Kosong = normal.
+        if (debugUpdatePhase.isNotEmpty) ...[
+          appUpdateSupportedProvider.overrideWithValue(true),
+          appUpdateControllerProvider
+              .overrideWith(() => DebugUpdateController(debugUpdatePhase)),
+        ],
       ],
       child: const BoothForYouApp(),
     ),

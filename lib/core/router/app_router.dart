@@ -1,10 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/catalogue/catalogue_repository.dart';
 import '../../core/catalogue/models.dart';
 import '../../core/env/app_env.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../features/capture/booth_screen.dart';
 import '../../features/editor/editor_page.dart';
@@ -60,9 +61,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: '/new',
-        builder: (_, _) => Consumer(
-          builder: (_, ref, _) =>
-              TemplatePickerScreen(env: ref.watch(envProvider)),
+        pageBuilder: (_, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: AppTokens.motionBase,
+          reverseTransitionDuration: AppTokens.motionFast,
+          child: Consumer(
+            builder: (_, ref, _) =>
+                TemplatePickerScreen(env: ref.watch(envProvider)),
+          ),
+          transitionsBuilder: (_, anim, _, child) {
+            final curved =
+                CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.06),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(
@@ -74,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             catalogue: extra['catalogue'] as Catalogue,
             template: extra['template'] as LayoutTemplate,
             projectId: extra['projectId'] as String,
+            heroTag: extra['heroTag'] as String?,
           );
         },
       ),

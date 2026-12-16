@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Baris chip kategori picker template.
+import '../../../core/theme/app_tokens.dart';
+
+/// Baris chip kategori picker template; tinggi mengikuti skala font sistem.
 class CategoryChips extends StatelessWidget {
   final List<String> labels;
   final String Function(String) titleOf;
@@ -17,42 +19,41 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+    final s = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.gapL,
+        vertical: AppTokens.gapS,
+      ),
+      child: Row(
         children: [
           for (final id in labels)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: AppTokens.gap),
               child: InkWell(
                 onTap: () => onPick(id),
-                borderRadius: BorderRadius.circular(24),
-                child: Container(
+                borderRadius: BorderRadius.circular(999),
+                child: AnimatedContainer(
+                  duration: AppTokens.motionFast,
+                  curve: Curves.easeOut,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
+                    horizontal: 18,
+                    vertical: 9,
                   ),
                   decoration: BoxDecoration(
-                    color: id == selected
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
+                    color: id == selected ? s.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: id == selected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outlineVariant,
+                      color: id == selected ? s.primary : s.outline,
                     ),
                   ),
                   child: Text(
                     titleOf(id),
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppTokens.fontBody,
                       fontWeight: FontWeight.w600,
-                      color: id == selected
-                          ? Theme.of(context).colorScheme.onPrimary
-                          : Theme.of(context).colorScheme.onSurface,
+                      color: id == selected ? s.onPrimary : s.onSurface,
                     ),
                   ),
                 ),

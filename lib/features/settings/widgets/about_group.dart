@@ -4,7 +4,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/update/update_controller.dart';
 import '../../../core/update/update_error_text.dart';
-import '../../../core/update/update_sheet.dart';
+import '../../../core/update/update_page.dart';
+import '../../../data/providers/app_providers.dart';
 import '../../../l10n/strings.dart';
 import '../settings_io.dart';
 import 'basic_rows.dart';
@@ -46,7 +47,7 @@ class SettingsAboutGroup extends ConsumerWidget {
             icon: Icons.system_update_outlined,
             title: tr(context, 'updateTitle'),
             subtitle: _updateSubtitle(context, update),
-            onTap: () => showUpdateSheet(context, auto: false),
+            onTap: () => openUpdatePage(context, auto: false),
           ),
         FutureBuilder<String>(
           future: appVersionLabel(),
@@ -59,8 +60,11 @@ class SettingsAboutGroup extends ConsumerWidget {
         SettingsNavRow(
           icon: Icons.share_outlined,
           title: tr(context, 'shareApp'),
-          onTap: () => SharePlus.instance
-              .share(ShareParams(text: settingsStoreUrl)),
+          onTap: () => SharePlus.instance.share(
+            ShareParams(
+              text: settingsShareUrl(ref.watch(envProvider).appUpdateRepo),
+            ),
+          ),
         ),
         SettingsNavRow(
           icon: Icons.info_outlined,

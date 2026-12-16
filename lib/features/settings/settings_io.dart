@@ -5,8 +5,13 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../data/repositories/project_photos.dart';
 
-const settingsStoreUrl =
-    'https://play.google.com/store/apps/details?id=com.boothforyou.app';
+/// Repo cadangan untuk link bagikan bila `APP_UPDATE_REPO` kosong.
+const settingsFallbackRepo = 'Guntursap/boothforyou';
+
+/// Link bagikan aplikasi: halaman rilis APK di GitHub, bukan Play Store
+/// (app tidak dipasarkan di sana).
+String settingsShareUrl(String repo) =>
+    'https://github.com/${repo.isEmpty ? settingsFallbackRepo : repo}/releases';
 
 /// `versi (build)` dari package info, string kosong bila gagal.
 Future<String> appVersionLabel() async {
