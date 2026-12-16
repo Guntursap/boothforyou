@@ -3,12 +3,14 @@ import 'dart:ui' as ui;
 
 import 'package:boothforyou/features/onboarding/splash_screen.dart';
 import 'package:boothforyou/features/onboarding/welcome_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/rendering.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Capture visual splash + welcome ke `$BRAND_OUT/brand-splash.png` dan
 /// `brand-welcome.png` (layar HP 390x844).
@@ -92,7 +94,7 @@ void main() {
             theme: ThemeData.dark(),
             locale: const Locale('id'),
             supportedLocales: const [Locale('id'), Locale('en')],
-            localizationsDelegates: const [
+            localizationsDelegates: [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
