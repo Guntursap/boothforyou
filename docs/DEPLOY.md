@@ -79,6 +79,24 @@ Android membaca GitHub Releases repo `Guntursap/boothforyou` (lihat
 - `APP_UPDATE_REPO` hanya dibaca dari `.env` saat build; mengubahnya di repo
   tanpa rebuild APK tidak berpengaruh.
 
+## Debug UI tanpa GitHub
+
+Hook debug opt-in (tidak aktif saat define kosong): `--dart-define=UPDATE_DEBUG=<spec>`
+mengganti controller update dengan state/transisi palsu tanpa network, repo, atau
+tag rilis. Nilai: `found`, `downloading`, `ready`, `installing`, `installed`,
+`checking`, `upToDate`, `idle`, `failed:<error>` (mis. `failed:permissionDenied`,
+`failed:checksum`). Buka lewat Settings → `Perbarui aplikasi`.
+
+```sh
+flutter run --dart-define=UPDATE_DEBUG=found
+```
+
+Spec `found`/`failed`/`downloading`/`ready`/`installing`/`installed` membuka
+halaman update otomatis di Home seperti update asli; `checking`/`upToDate`/`idle` dibuka
+manual dari Settings → `Perbarui aplikasi`. Tap `Perbarui` meniru unduh 2 detik
+lalu pasang 1 detik; `Coba lagi` dari `failed` kembali ke `found`. Lihat
+`lib/core/update/update_debug.dart`.
+
 ## Troubleshooting
 
 - Sheet tidak muncul saat start: cek repo public, release bukan draft/pre, tag

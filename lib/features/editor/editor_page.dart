@@ -41,6 +41,9 @@ class EditorPage extends ConsumerStatefulWidget {
   /// Durable photo store; null = the real app-support folder.
   final ProjectPhotos? photos;
 
+  /// Hero tag kanvas; default `'project-$projectId'` (Home -> Editor).
+  final String? heroTag;
+
   const EditorPage({
     super.key,
     required this.env,
@@ -48,6 +51,7 @@ class EditorPage extends ConsumerStatefulWidget {
     required this.template,
     required this.projectId,
     this.photos,
+    this.heroTag,
   });
 
   @override
@@ -328,7 +332,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   boundaryKey: _boundary,
                   onCropChanged: _onCropChanged,
                   exporting: _exporting,
-                  heroTag: 'project-${widget.projectId}',
+                  heroTag: widget.heroTag ?? 'project-${widget.projectId}',
                 ),
               ),
               EditorPanelHost(

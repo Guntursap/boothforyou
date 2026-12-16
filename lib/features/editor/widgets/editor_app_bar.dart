@@ -28,8 +28,10 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onExport,
   });
 
+  /// Toolbar + satu baris subtitle selebar layar (layout · jumlah foto),
+  /// supaya tidak terpotong oleh tombol export di actions.
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 20);
 
   @override
   Widget build(BuildContext context) {
@@ -54,46 +56,50 @@ class EditorAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  projectName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 17),
-                ),
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: onRename,
-                tooltip: tr(context, 'renameTitle'),
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 14,
-                  color: scheme.onSurfaceVariant,
-                ),
-                iconSize: 14,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-              ),
-            ],
-          ),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.normal,
+          Flexible(
+            child: Text(
+              projectName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17),
             ),
           ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: onRename,
+            tooltip: tr(context, 'renameTitle'),
+            icon: Icon(
+              Icons.edit_outlined,
+              size: 14,
+              color: scheme.onSurfaceVariant,
+            ),
+            iconSize: 14,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+          ),
         ],
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(20),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 4),
+            child: Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ),
+        ),
       ),
       actions: [
         Center(

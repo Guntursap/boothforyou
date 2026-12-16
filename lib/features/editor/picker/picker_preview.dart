@@ -6,6 +6,8 @@ import '../../../widgets/strip_thumb.dart';
 import '../../../widgets/template_canvas.dart';
 
 /// Isi kartu picker: canvas dressed (preset) atau skema StripThumb.
+/// Keduanya dibungkus padding + `FittedBox(contain)` supaya strip tinggi,
+/// kotak, maupun landscape 3:1 tampil proporsional tanpa terpotong.
 class PickerPreview extends StatelessWidget {
   final LayoutTemplate template;
   final SkinDef skin;
@@ -28,39 +30,37 @@ class PickerPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return dressed
-        ? ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: TemplateCanvas(
-                  layout: template,
-                  skin: skin,
-                  filters: [filter],
-                  photos: const [],
-                  captionText: template.caption?.resolve(
-                        DateTime.now(),
-                        locale: Localizations.localeOf(context).languageCode,
-                      ) ??
-                      '',
-                  displayWidth: width,
-                  loader: loader,
-                ),
-              ),
-            ),
-          )
-        : ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            child: Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: StripThumb(
-                  template: template,
-                  width: width * 0.42,
-                ),
-              ),
-            ),
-          );
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: dressed
+                ? TemplateCanvas(
+                    layout: template,
+                    skin: skin,
+                    filters: [filter],
+                    photos: const [],
+                    captionText: template.caption?.resolve(
+                          DateTime.now(),
+                          locale: Localizations.localeOf(context).languageCode,
+                        ) ??
+                        '',
+                    displayWidth: width,
+                    loader: loader,
+                  )
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: StripThumb(
+                      template: template,
+                      width: width,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
   }
 }

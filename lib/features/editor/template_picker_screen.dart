@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/catalogue/models.dart';
 import '../../core/env/app_env.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../data/providers/app_providers.dart';
 import '../../l10n/strings.dart';
 import 'picker/category_chips.dart';
@@ -25,6 +26,19 @@ class TemplatePickerScreen extends ConsumerStatefulWidget {
 class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
   /// 'presets', 'all', or a template category. Default matches Play.
   String _category = 'presets';
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _pickCategory(String next) {
+    if (next == _category) return;
+    setState(() => _category = next);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +47,8 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
       appBar: AppBar(title: Text(tr(context, 'templatesTitle'))),
       body: catalogueAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Catalogue failed: $e')),
+        error: (_, _) =>
+            Center(child: Text(tr(context, 'updateErrorGeneric'))),
         data: (cat) {
           final season = cat.activeEvent(DateTime.now())?.season;
           final presetSkins = [
@@ -62,11 +77,17 @@ class _TemplatePickerScreenState extends ConsumerState<TemplatePickerScreen> {
                 labels: pickerChipOrder,
                 titleOf: (c) => tr(context, pickerCategoryKeys[c] ?? 'all'),
                 selected: _category,
-                onPick: (c) => setState(() => _category = c),
+                onPick: _pickCategory,
               ),
               Expanded(
                 child: GridView.builder(
-                  padding: const EdgeInsets.all(12),
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.gapL,
+                    AppTokens.gap,
+                    AppTokens.gapL,
+                    AppTokens.pad,
+                  ),
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
